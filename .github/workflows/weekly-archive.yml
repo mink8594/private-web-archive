@@ -297,54 +297,40 @@ jobs:
           PY
           # Keep all source WACZ files: revisit records in newer crawls depend on them.
           python3 - <<'PY'
-          import hashlib, json, os, subprocess
+          import hashlib, json, os, zipfile
           from pathlib import Path
+
+          def crawl_id_from_wacz(path):
+              with zipfile.ZipFile(path) as archive:
+                  candidates = [
+                      name for name in archive.namelist()
+                      if name.lower().endswith(("crawlids/ids.txt", "crawlids.txt", "ids.txt"))
+                  ]
+                  parsed = []
+                  for name in candidates:
+                      parsed.extend(
+                          line.strip()
+                          for line in archive.read(name).decode("utf-8-sig").splitlines()
+                          if line.strip()
+                      )
+                  parsed = list(dict.fromkeys(parsed))
+                  if len(parsed) != 1:
+                      raise SystemExit(
+                          f"Expected exactly one embedded crawl ID in {path.name}; "
+                          f"files={candidates}, IDs={parsed}"
+                      )
+                  return parsed[0]
+
           index = json.loads(Path("archives/index.json").read_text())
           manifest_path = Path("archives/multiwacz.json")
-          previous = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
-          previous_ids = {r["name"]: r.get("crawlId") for r in previous.get("resources", [])}
-          current_name = os.environ["ARCHIVE_NAME"]
-          source_name = os.environ["SOURCE_NAME"]
-          found = []
-          for root in (os.environ["RUNNER_TEMP"], os.environ["GITHUB_WORKSPACE"]):
-              result = subprocess.run(
-                  ["find", root, "-type", "f", "(", "-iname", "ids.txt", "-o", "-iname", "crawlIds.txt", ")"],
-                  text=True, capture_output=True, check=True
-              )
-              found.extend(result.stdout.splitlines())
-          current_ids = []
-          for filename in found:
-              vals = [x.strip() for x in Path(filename).read_text().splitlines() if x.strip()]
-              if vals:
-                  current_ids = vals
-                  break
-          if len(current_ids) != 1:
-              raise SystemExit(f"Expected exactly one current crawl ID, found {current_ids}")
-          redis_result = subprocess.run(
-              ["redis-cli", "-h", "127.0.0.1", "-p", "6379", "-n", "1",
-               "--scan", "--pattern", "h:*:counts"],
-              text=True, capture_output=True, check=True
-          )
-          redis_ids = sorted({
-              key.split(":")[1] for key in redis_result.stdout.splitlines()
-              if key.count(":") >= 2
-          })
           resources = []
-          used_ids = set()
           for item in sorted(index, key=lambda x:(x["date"],x["name"])):
               path = Path("archives") / item["name"]
-              crawl_id = previous_ids.get(item["name"])
-              if item["name"] == current_name:
-                  crawl_id = current_ids[0]
-              elif not crawl_id and item["name"] == source_name:
-                  known_ids = set(previous_ids.values()) | {current_ids[0]}
-                  candidates = [x for x in redis_ids if x not in known_ids and x not in used_ids]
-                  if len(candidates) != 1:
-                      raise SystemExit(f"Cannot uniquely resolve source WACZ crawl ID: {candidates}")
-                  crawl_id = candidates[0]
-              if not crawl_id:
-                  raise SystemExit(f"Missing preserved crawlId for dependency archive {item['name']}")
-              used_ids.add(crawl_id)
+              if not path.is_file():
+                  raise SystemExit(f"Indexed WACZ is missing: {path}")
+              # The authoritative crawl ID is embedded in each WACZ.
+              # Redis indexer keys may use the local source path and are NOT crawl IDs.
+              crawl_id = crawl_id_from_wacz(path)
               digest = hashlib.sha256(path.read_bytes()).hexdigest()
               resources.append({
                   "name": item["name"], "path": "./" + item["name"],
