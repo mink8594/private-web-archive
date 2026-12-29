@@ -291,14 +291,24 @@ jobs:
           resources = []
           for item in sorted(index, key=lambda x: x["date"]):
               path = Path("archives") / item["name"]
+              ids = []
               with zipfile.ZipFile(path) as zf:
                   candidates = [n for n in zf.namelist() if n.endswith("crawlIds.txt")]
-                  if not candidates:
-                      raise SystemExit(f"Missing crawlIds.txt in {path}")
-                  ids = [line.strip() for line in zf.read(candidates[0]).decode("utf-8").splitlines() if line.strip()]
-                  if len(ids) != 1:
-                      raise SystemExit(f"Expected one crawl ID in {path}, got {ids}")
-                  crawl_id = ids[0]
+                  if candidates:
+                      ids = [line.strip() for line in zf.read(candidates[0]).decode("utf-8").splitlines() if line.strip()]
+              # Browsertrix writes crawlIds/crawlIds.txt in the collection
+              # directory; this metadata is not guaranteed to be copied into
+              # the generated WACZ. Use it for the current crawl when needed.
+              if not ids and item["date"] == os.environ["ARCHIVE_DATE"]:
+                  collection_ids = (
+                      Path(os.environ["RUNNER_TEMP"]) / "crawls" / "collections" /
+                      f"taniecerotycznygdansk-{item['date']}" / "crawlIds" / "crawlIds.txt"
+                  )
+                  if collection_ids.is_file():
+                      ids = [line.strip() for line in collection_ids.read_text().splitlines() if line.strip()]
+              if len(ids) != 1:
+                  raise SystemExit(f"Expected one crawl ID for {path}, got {ids or 'none'}")
+              crawl_id = ids[0]
               digest = hashlib.sha256(path.read_bytes()).hexdigest()
               resources.append({
                   "name": item["name"], "path": "./" + item["name"],
