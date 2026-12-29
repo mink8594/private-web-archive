@@ -20,10 +20,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set archive date
         id: date
         shell: bash
         run: echo "value=$(date -u +'%Y-%m-%d')" >> "$GITHUB_OUTPUT"
+
       - name: Run Browsertrix Crawler
         run: |
           mkdir -p "$RUNNER_TEMP/crawls"
@@ -40,16 +42,20 @@ jobs:
             --text to-pages \
             --generateWACZ \
             --collection "taniecerotycznygdansk-${{ steps.date.outputs.value }}"
-      - name: Locate and validate WACZ
+
+      - name: Locate, name and validate WACZ
         id: archive
         shell: bash
         run: |
           set -euo pipefail
-          FILE="$(find "$RUNNER_TEMP/crawls/collections" -type f -name '*.wacz' -size +0c | head -n 1)"
+          FILE="$(find "$RUNNER_TEMP/crawls" -type f -name '*.wacz' -size +0c | head -n 1)"
           test -n "$FILE"
-          echo "path=$FILE" >> "$GITHUB_OUTPUT"
-          echo "size=$(stat -c%s "$FILE")" >> "$GITHUB_OUTPUT"
-          sha256sum "$FILE"
+          TARGET="$RUNNER_TEMP/taniecerotycznygdansk-${{ steps.date.outputs.value }}.wacz"
+          cp "$FILE" "$TARGET"
+          echo "path=$TARGET" >> "$GITHUB_OUTPUT"
+          echo "size=$(stat -c%s "$TARGET")" >> "$GITHUB_OUTPUT"
+          sha256sum "$TARGET"
+
       - name: Upload archive to technical Google Drive
         env:
           ARCHIVE_UPLOAD_URL: ${{ secrets.ARCHIVE_UPLOAD_URL }}
@@ -58,6 +64,7 @@ jobs:
           test -n "$ARCHIVE_UPLOAD_URL" || (echo "Missing ARCHIVE_UPLOAD_URL secret" && exit 1)
           test -n "$ARCHIVE_UPLOAD_TOKEN" || (echo "Missing ARCHIVE_UPLOAD_TOKEN secret" && exit 1)
           python3 scripts/upload_to_gas.py "${{ steps.archive.outputs.path }}"
+
       - name: Summary
         if: always()
         run: |
