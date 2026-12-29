@@ -63,7 +63,7 @@ jobs:
           cp "${{ steps.archive.outputs.path }}" "archives/taniecerotycznygdansk-${{ steps.date.outputs.value }}.wacz"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "archives/taniecerotycznygdansk-${{ steps.date.outputs.value }}.wacz"
+          git add -f "archives/taniecerotycznygdansk-${{ steps.date.outputs.value }}.wacz"
           git commit -m "Publish archive ${{ steps.date.outputs.value }}"
           git push
 
