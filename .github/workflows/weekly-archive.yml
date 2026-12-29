@@ -295,7 +295,7 @@ jobs:
                   "hash": digest, "size": path.stat().st_size, "crawlId": crawl_id
               })
           Path("archives/multiwacz.json").write_text(
-              json.dumps({"resources": resources}, ensure_ascii=False, indent=2) + "\\n"
+              json.dumps({"resources": resources}, ensure_ascii=False, indent=2) + "\n"
           )
           print(f"MultiWACZ manifest: {len(resources)} archives")
           PY
