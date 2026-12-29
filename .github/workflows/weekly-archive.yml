@@ -290,7 +290,7 @@ jobs:
           # Build a MultiWACZ manifest so replay can resolve revisit records
           # from every earlier snapshot. Keep every indexed archive available.
           python3 - <<'PY'
-          import hashlib, json, zipfile
+          import hashlib, json, os, zipfile
           from pathlib import Path
           index = json.loads(Path("archives/index.json").read_text())
           resources = []
