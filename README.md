@@ -44,6 +44,8 @@ Biblioteka ReplayWeb.page jest przypięta do wersji 2.6.0.
 
 ## Weryfikacja i utrzymanie
 
+Jeśli audyt wykryje pominięte lub nieutrwalone adresy wewnętrzne, workflow automatycznie uruchamia maksymalnie dwie dodatkowe rundy Browsertrix, przekazując crawlerowi wyłącznie listę brakujących URL-i (bez ponownego skanowania całej witryny). Każda runda korzysta z tej samej kolekcji, aby dołączyć uzupełniające materiały do archiwum. Nie ponawiamy adresów odrzuconych przez `robots.txt`, przekierowanych poza zakres ani duplikatów.
+
 Każda próba kończy się audytem pokrycia. „Kompletne” oznacza: wszystkie adresy podstron odkryte przez Browsertrix w obrębie hosta zostały uwzględnione, nie ma nierozwiązanych wpisów w `skippedPages.jsonl`, a oba adresy startowe są obecne. Duplikaty są wyszczególnione oddzielnie. Audyt nie dowodzi istnienia stron, do których crawler nie dotarł (np. ukrytych za formularzem, logowaniem lub skryptem bez linków).
 
 Po każdej zmianie workflow należy sprawdzić:
