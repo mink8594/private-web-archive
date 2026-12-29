@@ -308,11 +308,24 @@ jobs:
                   # Resolve the crawl ID from the actual Browsertrix collection
                   # output. Do not assume the collection's parent directory.
                   import subprocess
-                  collection_files = subprocess.check_output(
+                  search_roots = [
+                      os.environ["RUNNER_TEMP"],
+                      os.environ["GITHUB_WORKSPACE"],
+                  ]
+                  collection_files = []
+                  for root in search_roots:
+                      result = subprocess.run(
+                          ["find", root, "-type", "f", "-iname", "crawlIds.txt"],
+                          text=True, capture_output=True, check=True
+                      )
+                      collection_files.extend(result.stdout.splitlines())
+                  print("crawlIds.txt candidates:", collection_files or "NONE")
+                  print("Browsertrix collection directories:")
+                  subprocess.run(
                       ["find", os.environ["RUNNER_TEMP"] + "/crawls",
-                       "-type", "f", "-iname", "crawlIds.txt"],
-                      text=True
-                  ).splitlines()
+                       "-maxdepth", "4", "-type", "d"],
+                      check=False
+                  )
                   for filename in collection_files:
                       candidate_ids = [
                           line.strip() for line in Path(filename).read_text().splitlines()
