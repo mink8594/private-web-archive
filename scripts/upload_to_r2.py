@@ -52,7 +52,7 @@ def main() -> int:
             key,
             ExtraArgs={
                 "ContentType": "application/wacz",
-                "CacheControl": "public, max-age=31536000, immutable",
+                "CacheControl": "public, max-age=3600",
                 "Metadata": {"archive-date": key.removeprefix("taniecerotycznygdansk-").removesuffix(".wacz")},
             },
         )
