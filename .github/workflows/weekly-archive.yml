@@ -21,6 +21,38 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Decide whether an archive attempt is due
+        id: gate
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from datetime import datetime, timezone, timedelta
+          from pathlib import Path
+          p = Path("archives/retry-state.json")
+          state = json.loads(p.read_text()) if p.exists() else {
+              "last_scheduled_date": None, "retry_after": None, "retry_count": 0
+          }
+          now = datetime.now(timezone.utc)
+          manual = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+          due_retry = bool(state.get("retry_after")) and now >= datetime.fromisoformat(state["retry_after"])
+          weekly = now.weekday() == 5 and 1 <= now.hour <= 3 and state.get("last_scheduled_date") != now.date().isoformat()
+          run = manual or due_retry or weekly
+          reason = "manual" if manual else ("retry" if due_retry else ("weekly" if weekly else "not-due"))
+          if weekly:
+              state["last_scheduled_date"] = now.date().isoformat()
+          if due_retry:
+              state["retry_after"] = None
+          p.parent.mkdir(parents=True, exist_ok=True)
+          p.write_text(json.dumps(state, indent=2) + "\n")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"run={'true' if run else 'false'}\n")
+              out.write(f"reason={reason}\n")
+          print(f"UTC={now.isoformat()} run={run} reason={reason} retry_count={state.get('retry_count',0)}")
+          PY
+        env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+
       # Persistent cross-run content index. GitHub Actions runners are ephemeral,
       # so the Redis RDB is restored/saved through the Actions cache.
       - name: Restore Browsertrix dedupe index
@@ -61,38 +93,6 @@ jobs:
               --redisDedupeUrl redis://127.0.0.1:6379/1
           done
         # The cache restore step is named so its hit status can gate the initial import.
-      - name: Decide whether an archive attempt is due
-        id: gate
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          import json, os
-          from datetime import datetime, timezone, timedelta
-          from pathlib import Path
-          p = Path("archives/retry-state.json")
-          state = json.loads(p.read_text()) if p.exists() else {
-              "last_scheduled_date": None, "retry_after": None, "retry_count": 0
-          }
-          now = datetime.now(timezone.utc)
-          manual = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
-          due_retry = bool(state.get("retry_after")) and now >= datetime.fromisoformat(state["retry_after"])
-          weekly = now.weekday() == 5 and 1 <= now.hour <= 3 and state.get("last_scheduled_date") != now.date().isoformat()
-          run = manual or due_retry or weekly
-          reason = "manual" if manual else ("retry" if due_retry else ("weekly" if weekly else "not-due"))
-          if weekly:
-              state["last_scheduled_date"] = now.date().isoformat()
-          if due_retry:
-              state["retry_after"] = None
-          p.parent.mkdir(parents=True, exist_ok=True)
-          p.write_text(json.dumps(state, indent=2) + "\n")
-          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              out.write(f"run={'true' if run else 'false'}\n")
-              out.write(f"reason={reason}\n")
-          print(f"UTC={now.isoformat()} run={run} reason={reason} retry_count={state.get('retry_count',0)}")
-          PY
-        env:
-          GITHUB_EVENT_NAME: ${{ github.event_name }}
-
       - name: Persist attempt state
         if: steps.gate.outputs.run == 'true'
         shell: bash
