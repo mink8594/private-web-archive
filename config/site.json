@@ -1,0 +1,9 @@
+{
+  "name": "taniecerotycznygdansk.pl",
+  "start_urls": [
+    "https://taniecerotycznygdansk.pl/",
+    "https://taniecerotycznygdansk.pl/stronaglowna.htm"
+  ],
+  "scope": "host",
+  "description": "Public website; archive same-host pages and page resources only."
+}
