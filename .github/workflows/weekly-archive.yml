@@ -35,6 +35,8 @@ jobs:
             crawl \
             --url "https://taniecerotycznygdansk.pl/" \
             --url "https://taniecerotycznygdansk.pl/stronaglowna.htm" \
+            --url "https://taniecerotycznygdansk.pl/galeria.htm" \\
+            --url "https://taniecerotycznygdansk.pl/tantryczny.htm" \\
             --scopeType host \
             --workers 1 \
             --timeLimit 1200 \
