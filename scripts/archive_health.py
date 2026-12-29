@@ -32,7 +32,7 @@ result={
  "size_warning":total>=500*1024*1024,"size_critical":total>=900*1024*1024
 }
 a.output.parent.mkdir(parents=True,exist_ok=True)
-a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 print(f"Porównanie: +{result['new_url_count']} nowych URL, -{result['no_longer_captured_count']} względem poprzedniej migawki")
 print(f"WACZ w indeksie: {result['indexed_archive_count']}, łącznie {result['indexed_wacz_total_mib']} MiB")
 if result["size_critical"]: print("OSTRZEŻENIE KRYTYCZNE: suma WACZ przekroczyła 900 MiB")
