@@ -4,40 +4,52 @@ Cotygodniowe archiwum publicznej witryny https://taniecerotycznygdansk.pl/.
 
 ## Założenia
 
-- Archiwum jest niezależne od hostingu i infrastruktury strony.
+- Archiwum jest niezależne od hostingu źródłowej witryny.
 - Nie korzystamy z Google Drive, Cloudflare R2, FTP ani SFTP.
-- Nie są wymagane dane płatnicze.
-- WACZ jest przechowywany jako zasób GitHub Release.
-- Odtwarzanie ma odbywać się bez ręcznego pobierania pliku na komputer.
-- Sama witryna jest publiczna, więc publiczne są również jej migawki.
+- Nie są wymagane dane płatnicze ani dodatkowe sekrety.
+- Migawki WACZ są publikowane w repozytorium i jako GitHub Releases.
+- Odtwarzanie odbywa się w przeglądarce, bez ręcznego pobierania pliku na komputer.
+- Witryna źródłowa jest publiczna; publiczne są również jej migawki.
 
 ## Automatyzacja
 
-Workflow `.github/workflows/weekly-archive.yml`:
+Workflow: `.github/workflows/weekly-archive.yml`.
+
 1. Uruchamia Browsertrix Crawler w GitHub Actions.
-2. Archiwizuje host `taniecerotycznygdansk.pl`.
+2. Archiwizuje host `taniecerotycznygdansk.pl`, zaczynając od strony głównej i `/stronaglowna.htm`.
 3. Tworzy plik `taniecerotycznygdansk-YYYY-MM-DD.wacz`.
-4. Publikuje plik jako zasób wydania GitHub Release z tagiem `archive-YYYY-MM-DD`.
+4. Sprawdza, czy plik jest poprawnym archiwum ZIP, czy zawartość przechodzi test CRC i czy zawiera `datapackage.json`.
+5. Publikuje WACZ w katalogu `archives/`, aktualizuje `archives/index.json` i tworzy GitHub Release.
 
-Harmonogram: sobota 01:00 UTC (02:00 w Polsce zimą, 03:00 latem). Można też uruchomić workflow ręcznie przez zakładkę Actions.
+Harmonogram: sobota 01:00 UTC (02:00 w Polsce zimą, 03:00 latem). Workflow można uruchomić ręcznie w zakładce Actions.
 
-## Publiczny dostęp
+## Publiczny panel
 
-Repozytorium musi mieć widoczność **Public**, aby pliki Release były dostępne bez logowania. Zmiana widoczności dotyczy całego repozytorium, ale nie ujawnia wartości GitHub Secrets. W repozytorium nie wolno umieszczać haseł, tokenów ani danych logowania.
+GitHub Pages:
+https://mink8594.github.io/private-web-archive/
 
-Po pierwszym udanym uruchomieniu plik będzie dostępny pod adresem:
-`https://github.com/mink8594/private-web-archive/releases/download/archive-YYYY-MM-DD/taniecerotycznygdansk-YYYY-MM-DD.wacz`
+Panel pobiera listę z `archives/index.json`. Kalendarz pokazuje dni, dla których istnieje migawka.
 
 ## Odtwarzanie
 
-Adres pliku WACZ można przekazać do ReplayWeb.page jako źródło HTTPS. Trzeba wykonać test w przeglądarce: GitHub/CDN musi zezwolić na odczyt między domenami (CORS) i obsłużyć pobieranie zakresowe, jeśli wymaga go odtwarzacz. Jeśli GitHub Release nie przejdzie testu CORS, pozostanie alternatywa z osobnym publicznym magazynem plików, ale nie będziemy aktywować usług wymagających karty bez wyraźnej zgody.
+Plik jest otwierany przez lokalny `replay.html`, który osadza ReplayWeb.page. Źródło WACZ jest pobierane ze ścieżki względnej `./archives/nazwa-pliku.wacz`, czyli z tej samej domeny GitHub Pages co panel. Rozwiązanie omija problem CORS występujący przy próbie bezpośredniego wczytania pliku z `raw.githubusercontent.com` lub z GitHub Releases.
 
-## Ograniczenia
+Pliki odtwarzacza:
+- `replay.html` – interfejs odtwarzania.
+- `replay/sw.js` – Service Worker ReplayWeb.page.
 
-- Repozytorium jest obecnie prywatne. Dopóki jego widoczność nie zostanie zmieniona na Public, zasoby wydań nie będą publicznie dostępne dla ReplayWeb.page.
-- Automatyzacja nie jest jeszcze potwierdzona end-to-end. Należy uruchomić workflow i sprawdzić, czy crawler kończy pracę oraz czy release zawiera poprawny WACZ.
-- WACZ może przekroczyć limity czasu lub rozmiaru; workflow kończy się błędem zamiast publikować pusty plik.
+Biblioteka ReplayWeb.page jest przypięta do wersji 2.6.0.
 
-## Prywatność i sekrety
+## Weryfikacja i utrzymanie
 
-Nie zapisuj w repozytorium tokenów ani haseł. Do publikowania wydań workflow korzysta z wbudowanego `GITHUB_TOKEN` i uprawnienia `contents: write`. Nie wymaga to dodatkowych sekretów ani kont zewnętrznych.
+Po każdej zmianie workflow należy sprawdzić:
+- wynik uruchomienia GitHub Actions;
+- obecność nowego WACZ i wpisu w `archives/index.json`;
+- czy panel pokazuje nowy dzień;
+- czy odtwarzacz uruchamia archiwum i pozwala przechodzić po zapisanych stronach.
+
+WACZ jest przechowywany również w historii Git, dlatego rozmiar repozytorium będzie rósł wraz z kolejnymi migawkami. Workflow odrzuca pliki większe niż 90 MiB, aby nie przekroczyć typowego limitu pojedynczego pliku GitHub.
+
+## Bezpieczeństwo
+
+Repozytorium jest publiczne. Nie wolno umieszczać w nim haseł, tokenów, danych logowania ani prywatnych danych. Publikacja korzysta z wbudowanego `GITHUB_TOKEN` i uprawnienia `contents: write`; nie wymaga zewnętrznych usług ani danych płatniczych.
