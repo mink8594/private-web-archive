@@ -315,11 +315,12 @@ jobs:
                   collection_files = []
                   for root in search_roots:
                       result = subprocess.run(
-                          ["find", root, "-type", "f", "-iname", "crawlIds.txt"],
+                          ["find", root, "-type", "f",
+                           "(", "-iname", "ids.txt", "-o", "-iname", "crawlIds.txt", ")"],
                           text=True, capture_output=True, check=True
                       )
                       collection_files.extend(result.stdout.splitlines())
-                  print("crawlIds.txt candidates:", collection_files or "NONE")
+                  print("Browsertrix crawl ID files:", collection_files or "NONE")
                   collection_root = Path(os.environ["RUNNER_TEMP"]) / "crawls" / "collections" / f"taniecerotycznygdansk-{item['date']}"
                   for subdir in ("crawlIds", "archive", "warc-cdx", "indexes", "logs"):
                       target_dir = collection_root / subdir
