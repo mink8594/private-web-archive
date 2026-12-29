@@ -73,7 +73,7 @@ jobs:
           date = os.environ['ARCHIVE_DATE']
           name = f'taniecerotycznygdansk-{date}.wacz'
           tag = f'archive-{date}-{os.environ["GITHUB_RUN_NUMBER"]}'
-          url = f'https://mink8594.github.io/private-web-archive/archives/{name}'
+          url = f'https://raw.githubusercontent.com/mink8594/private-web-archive/main/archives/{name}'
           size = Path('archives', name).stat().st_size
           items = [x for x in items if x.get('date') != date]
           items.append({'date': date, 'name': name, 'size': size, 'url': url})
