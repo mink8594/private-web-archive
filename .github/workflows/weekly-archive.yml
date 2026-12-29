@@ -51,9 +51,26 @@ jobs:
           test -n "$FILE"
           TARGET="$RUNNER_TEMP/taniecerotycznygdansk-${{ steps.date.outputs.value }}.wacz"
           cp "$FILE" "$TARGET"
+          python3 - "$TARGET" <<'PY'
+          import sys, zipfile
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          if not zipfile.is_zipfile(path):
+              raise SystemExit("WACZ validation failed: file is not a ZIP archive")
+          with zipfile.ZipFile(path) as archive:
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit(f"WACZ validation failed: corrupted entry {bad}")
+              if "datapackage.json" not in archive.namelist():
+                  raise SystemExit("WACZ validation failed: datapackage.json is missing")
+          size = path.stat().st_size
+          if size <= 0 or size >= 90 * 1024 * 1024:
+              raise SystemExit(f"WACZ size outside safe GitHub repository limit: {size} bytes")
+          print(f"Validated WACZ: {size} bytes")
+          PY
           echo "path=$TARGET" >> "$GITHUB_OUTPUT"
           echo "size=$(stat -c%s "$TARGET")" >> "$GITHUB_OUTPUT"
-          sha256sum "$TARGET"
+          echo "sha256=$(sha256sum "$TARGET" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
       - name: Publish WACZ and archive manifest
         shell: bash
@@ -73,7 +90,7 @@ jobs:
           date = os.environ['ARCHIVE_DATE']
           name = f'taniecerotycznygdansk-{date}.wacz'
           tag = f'archive-{date}-{os.environ["GITHUB_RUN_NUMBER"]}'
-          url = f'https://raw.githubusercontent.com/mink8594/private-web-archive/main/archives/{name}'
+          url = f'./archives/{name}'
           size = Path('archives', name).stat().st_size
           items = [x for x in items if x.get('date') != date]
           items.append({'date': date, 'name': name, 'size': size, 'url': url})
@@ -103,3 +120,4 @@ jobs:
           echo "## Website archive" >> "$GITHUB_STEP_SUMMARY"
           echo "- Date (UTC): ${{ steps.date.outputs.value }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- WACZ bytes: ${{ steps.archive.outputs.size || 'not created' }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- SHA-256: ${{ steps.archive.outputs.sha256 || 'not calculated' }}" >> "$GITHUB_STEP_SUMMARY"
