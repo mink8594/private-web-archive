@@ -31,7 +31,7 @@ button{font:inherit;cursor:pointer}.nav{border:1px solid var(--line);background:
 <div id="status" class="status" role="status">Pobieranie listy archiwów…</div>
 </section>
 <section class="card" id="details"><div class="empty">Wybierz zielony dzień w kalendarzu.</div></section>
-<p class="notice">Archiwum jest publiczne. Odtwarzanie odbywa się w ReplayWeb.page.</p>
+<p class="notice">Archiwum jest publiczne. Odtwarzanie odbywa się w odtwarzaczu ReplayWeb.page osadzonym na tej samej domenie, co archiwum.</p>
 </main>
 <script>
 const API='./archives/index.json';
@@ -39,8 +39,8 @@ const SITE='https://taniecerotycznygdansk.pl/';
 let archives=[],months=[],monthIndex=0,selected=null;
 const cal=document.getElementById('calendar'),title=document.getElementById('monthTitle'),statusEl=document.getElementById('status');
 const pad=n=>String(n).padStart(2,'0');
-function archiveUrl(a){return a.url||new URL('archives/'+encodeURIComponent(a.name),location.href).href;}
-function replayLink(a){return 'https://replayweb.page/?source='+encodeURIComponent(archiveUrl(a));}
+function archiveUrl(a){return new URL('archives/'+encodeURIComponent(a.name),location.href).href;}
+function replayLink(a){return new URL('replay.html?file='+encodeURIComponent(a.name),location.href).href;}
 function render(){
  cal.replaceChildren();
  if(!months.length){title.textContent='Brak archiwów';document.getElementById('prev').disabled=true;document.getElementById('next').disabled=true;return;}
@@ -58,7 +58,7 @@ function choose(a){
  h.textContent='Migawka z '+a.date;meta.className='meta';meta.textContent=mb+' MB · '+a.name;info.append(h,meta);
  const actions=document.createElement('div');actions.className='actions';const open=document.createElement('a');open.className='primary';open.href=link;open.target='_blank';open.rel='noopener';open.textContent='Otwórz w ReplayWeb.page';
  const raw=document.createElement('a');raw.className='secondary';raw.href=archiveUrl(a);raw.target='_blank';raw.rel='noopener';raw.textContent='Plik WACZ na GitHub';actions.append(open,raw);head.append(info,actions);d.append(head);
- const note=document.createElement('p');note.className='notice';note.textContent='Odtwarzacz otworzy publiczny plik WACZ bez logowania do Google i bez dostępu do Dysku.';d.append(note);
+ const note=document.createElement('p');note.className='notice';note.textContent='Odtwarzacz działa na naszej stronie i pobiera migawkę z tego samego hostingu — bez Google Drive.';d.append(note);
 }
 async function load(){
  try{
