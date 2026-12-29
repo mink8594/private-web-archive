@@ -200,15 +200,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          redis-cli -h 127.0.0.1 -p 6379 SAVE
-          REDIS_DIR="$(redis-cli --raw -h 127.0.0.1 -p 6379 CONFIG GET dir | tail -n 1)"
-          REDIS_FILE="$(redis-cli --raw -h 127.0.0.1 -p 6379 CONFIG GET dbfilename | tail -n 1)"
-          SOURCE_RDB="$REDIS_DIR/$REDIS_FILE"
           TARGET_RDB="$RUNNER_TEMP/browsertrix-dedupe/dump.rdb"
-          test -s "$SOURCE_RDB"
-          if [ "$SOURCE_RDB" != "$TARGET_RDB" ]; then
-            cp "$SOURCE_RDB" "$TARGET_RDB"
-          fi
+          mkdir -p "$(dirname "$TARGET_RDB")"
+          # Export the live Redis database directly; do not assume Redis's
+          # configured on-disk dir is the runner cache directory.
+          redis-cli -h 127.0.0.1 -p 6379 --rdb "$TARGET_RDB"
           test -s "$TARGET_RDB"
           echo "Redis RDB saved for cache: $TARGET_RDB ($(stat -c%s "$TARGET_RDB") bytes)"
 
