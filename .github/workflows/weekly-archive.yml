@@ -107,7 +107,9 @@ jobs:
           if not seed_file.exists(): raise SystemExit("PAGE AUDIT FAILED: pages/pages.jsonl is missing.")
           seeds=read_jsonl(seed_file)
           extras=read_jsonl(pages / "extraPages.jsonl")
-          skipped=read_jsonl(reports / "skippedPages.jsonl")
+          skipped_file=reports / "skippedPages.jsonl"
+          if not skipped_file.exists(): raise SystemExit("PAGE AUDIT FAILED: reports/skippedPages.jsonl is missing; cannot prove crawl coverage.")
+          skipped=read_jsonl(skipped_file)
           host="taniecerotycznygdansk.pl"
           def in_scope(row):
               hostname=(urlparse(row.get("url","")).hostname or "").lower()
