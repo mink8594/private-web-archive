@@ -1,5 +1,6 @@
 const PROP_FOLDER = "ARCHIVE_FOLDER_ID";
 const PROP_TOKEN = "UPLOAD_TOKEN";
+const MAX_ARCHIVE_BYTES = 30 * 1024 * 1024;
 
 function doGet() {
   const folderId = PropertiesService.getScriptProperties().getProperty(PROP_FOLDER);
@@ -23,12 +24,18 @@ function doPost(e) {
       return json_({ok:false, error:"Invalid archive filename"});
     const encoded = String(body.base64 || "");
     if (!encoded) return json_({ok:false, error:"Missing archive payload"});
+    const estimatedBytes = Math.floor(encoded.length * 3 / 4);
+    if (estimatedBytes > MAX_ARCHIVE_BYTES)
+      return json_({ok:false, error:"Archive exceeds the configured 30 MB upload safety limit"});
     const bytes = Utilities.base64Decode(encoded);
     if (!bytes.length) return json_({ok:false, error:"Empty archive"});
     const folder = DriveApp.getFolderById(props.getProperty(PROP_FOLDER));
+    // Idempotent retry: replace only an existing file for the same snapshot date.
+    const existing = folder.getFilesByName(filename);
+    while (existing.hasNext()) existing.next().setTrashed(true);
     const blob = Utilities.newBlob(bytes, "application/wacz", filename);
     const file = folder.createFile(blob);
-    file.setDescription("Weekly website snapshot. Check the GitHub Actions run for crawl status.");
+    file.setDescription("Weekly website snapshot. Verify the associated GitHub Actions run and replay before treating it as complete.");
     return json_({ok:true, fileId:file.getId(), name:file.getName(), size:file.getSize(), url:file.getUrl()});
   } catch (err) {
     return json_({ok:false, error:String(err && err.message || err)});
