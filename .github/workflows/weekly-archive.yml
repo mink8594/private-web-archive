@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   schedule:
     # Hourly scheduler: weekly run plus exponential retries after failures.
-    - cron: "0 * * * *"
+    - cron: "*/15 * * * *"
 
 permissions:
   contents: write
@@ -33,7 +33,7 @@ jobs:
           state = json.loads(p.read_text()) if p.exists() else {
               "last_scheduled_date": None, "retry_after": None, "retry_count": 0
           }
-          now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
+          now = datetime.now(timezone.utc)
           manual = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
           due_retry = bool(state.get("retry_after")) and now >= datetime.fromisoformat(state["retry_after"])
           weekly = now.weekday() == 5 and 1 <= now.hour <= 3 and state.get("last_scheduled_date") != now.date().isoformat()
