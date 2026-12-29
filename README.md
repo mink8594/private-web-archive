@@ -53,3 +53,15 @@ WACZ jest przechowywany również w historii Git, dlatego rozmiar repozytorium b
 ## Bezpieczeństwo
 
 Repozytorium jest publiczne. Nie wolno umieszczać w nim haseł, tokenów, danych logowania ani prywatnych danych. Publikacja korzysta z wbudowanego `GITHUB_TOKEN` i uprawnienia `contents: write`; nie wymaga zewnętrznych usług ani danych płatniczych.
+
+
+## Nawigacja historyczna
+
+- Strona główna ma pasek adresu i przycisk Go oraz roczną i miesięczną oś czasu w stylu Wayback Machine.
+- Odtwarzacz pokazuje własną oś lat/miesięcy oraz strzałki poprzedniej i następnej migawki.
+- Zmiana migawki zachowuje aktualny adres strony (np. `/grafik.htm`), o ile ReplayWeb.page udostępnia go w stanie osadzonego odtwarzacza. Jeśli danej podstrony nie ma w starszej migawce, odtwarzacz pokaże informację o braku tej strony.
+- Po kliknięciu Go na stronie głównej można otworzyć najnowszą migawkę od razu pod wskazanym adresem.
+
+## Ponawianie nieudanego backupu
+
+Workflow sprawdza harmonogram co godzinę. Po nieudanej próbie (w tym niedostępności adresów startowych) zapisuje termin kolejnej próby z opóźnieniem 1, 2, 4, 8, 16, a następnie maksymalnie 24 godziny. Stan jest przechowywany w `archives/retry-state.json`; po udanym backupie licznik i termin ponowienia są resetowane. Godzinowy harmonogram nie uruchamia crawlów bez potrzeby — poza sobotnim terminem wykonuje jedynie kontrolę stanu.
