@@ -2,6 +2,10 @@ name: Weekly website archive
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/weekly-archive.yml"
   schedule:
     # Hourly scheduler: weekly run plus exponential retries after failures.
     - cron: "*/15 * * * *"
@@ -34,11 +38,12 @@ jobs:
               "last_scheduled_date": None, "retry_after": None, "retry_count": 0
           }
           now = datetime.now(timezone.utc)
-          manual = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+          event_name = os.environ.get("GITHUB_EVENT_NAME")
+          manual = event_name in ("workflow_dispatch", "push")
           due_retry = bool(state.get("retry_after")) and now >= datetime.fromisoformat(state["retry_after"])
           weekly = now.weekday() == 5 and 1 <= now.hour <= 3 and state.get("last_scheduled_date") != now.date().isoformat()
           run = manual or due_retry or weekly
-          reason = "manual" if manual else ("retry" if due_retry else ("weekly" if weekly else "not-due"))
+          reason = ("workflow-update" if event_name == "push" else "manual") if manual else ("retry" if due_retry else ("weekly" if weekly else "not-due"))
           if weekly:
               state["last_scheduled_date"] = now.date().isoformat()
           if due_retry:
