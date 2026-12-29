@@ -1,0 +1,68 @@
+name: Archive recovery agent
+
+on:
+  workflow_run:
+    workflows: ["Weekly website archive"]
+    types: [completed]
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+  issues: write
+
+concurrency:
+  group: archive-recovery-agent
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout current main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install GitHub CLI
+        run: |
+          type -p gh >/dev/null || (sudo apt-get update && sudo apt-get install -y gh)
+
+      - name: Process completed archive run
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          FAILED_RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          AGENT_MODE: event
+        run: python scripts/archive_agent.py
+
+      - name: Dispatch due recovery attempt
+        if: github.event_name != 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          AGENT_MODE: scheduled
+        run: python scripts/archive_agent.py
+
+      - name: Report unknown or exhausted failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "Archive recovery agent needs attention" \
+            --label "automation" \
+            --body "The automated recovery controller stopped safely. Inspect the latest Archive recovery agent run and archives/agent-state.json. No existing WACZ files were deleted."
