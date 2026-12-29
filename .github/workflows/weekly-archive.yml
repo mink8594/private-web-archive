@@ -149,7 +149,7 @@ jobs:
             --reportSkipped \
             --generateWACZ \
             --collection "taniecerotycznygdansk-$DATE"
-          COLLECTION="$RUNNER_TEMP/crawls/collections/taniecerotycznygdansk-$DATE"
+          COLLECTION="$RUNNER_TEMP/crawls/collection/taniecerotycznygdansk-$DATE"
           AUDIT="$GITHUB_WORKSPACE/page-audit.json"
           RETRY_LIST="$RUNNER_TEMP/retry-urls.txt"
           for RETRY_ROUND in 0 1 2; do
@@ -275,16 +275,22 @@ jobs:
           ARCHIVE_DATE: ${{ steps.capture.outputs.date }}
           FULL_BACKUP: ${{ steps.gate.outputs.full_backup }}
           BACKUP_QUARTER: ${{ steps.gate.outputs.quarter }}
-          COLLECTION_DIR: ${{ runner.temp }}/crawls/collections/taniecerotycznygdansk-${{ steps.capture.outputs.date }}
+          COLLECTION_DIR: ${{ runner.temp }}/crawls/collection/taniecerotycznygdansk-${{ steps.capture.outputs.date }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p archives
           SOURCE_NAME="taniecerotycznygdansk-2026-12-29-source-6.wacz"
           if [ ! -s "archives/$SOURCE_NAME" ]; then
-            curl --retry 5 --retry-delay 5 --fail --location --silent --show-error \
-              "https://github.com/mink8594/private-web-archive/releases/download/archive-2026-12-29-6/taniecerotycznygdansk-2026-12-29.wacz" \
-              -o "archives/$SOURCE_NAME"
+            mkdir -p "$RUNNER_TEMP/source-archive"
+            GH_TOKEN="${{ github.token }}" gh release download archive-2026-12-29-6 \
+              --repo mink8594/private-web-archive \
+              --pattern "taniecerotycznygdansk-2026-12-29.wacz" \
+              --dir "$RUNNER_TEMP/source-archive"
+            test -s "$RUNNER_TEMP/source-archive/taniecerotycznygdansk-2026-12-29.wacz"
+            cp "$RUNNER_TEMP/source-archive/taniecerotycznygdansk-2026-12-29.wacz" "archives/$SOURCE_NAME"
           fi
+          test -s "archives/$SOURCE_NAME"
           ARCHIVE_NAME="taniecerotycznygdansk-${{ steps.capture.outputs.date }}-${GITHUB_RUN_NUMBER}.wacz"
           cp "${{ steps.capture.outputs.path }}" "archives/$ARCHIVE_NAME"
           export ARCHIVE_NAME SOURCE_NAME
