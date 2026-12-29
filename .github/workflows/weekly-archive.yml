@@ -320,12 +320,21 @@ jobs:
                       )
                       collection_files.extend(result.stdout.splitlines())
                   print("crawlIds.txt candidates:", collection_files or "NONE")
-                  print("Browsertrix collection directories:")
-                  subprocess.run(
-                      ["find", os.environ["RUNNER_TEMP"] + "/crawls",
-                       "-maxdepth", "4", "-type", "d"],
-                      check=False
+                  collection_root = Path(os.environ["RUNNER_TEMP"]) / "crawls" / "collections" / f"taniecerotycznygdansk-{item['date']}"
+                  for subdir in ("crawlIds", "archive", "warc-cdx", "indexes", "logs"):
+                      target_dir = collection_root / subdir
+                      print(f"FILES IN {target_dir}:")
+                      if target_dir.exists():
+                          for entry in sorted(target_dir.rglob("*")):
+                              if entry.is_file():
+                                  print(f"  {entry.relative_to(collection_root)} ({entry.stat().st_size} bytes)")
+                  print("Redis crawl keys:")
+                  redis_keys = subprocess.run(
+                      ["redis-cli", "-h", "127.0.0.1", "-p", "6379", "-n", "1",
+                       "--scan", "--pattern", "h:*:counts"],
+                      text=True, capture_output=True, check=True
                   )
+                  print(redis_keys.stdout or "  NONE")
                   for filename in collection_files:
                       candidate_ids = [
                           line.strip() for line in Path(filename).read_text().splitlines()
