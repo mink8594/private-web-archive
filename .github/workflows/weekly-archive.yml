@@ -37,8 +37,7 @@ jobs:
             --url "https://taniecerotycznygdansk.pl/stronaglowna.htm" \
             --scopeType host \
             --workers 1 \
-            --limit 300 \
-            --timeLimit 900 \
+            --timeLimit 1200 \
             --text to-pages \
             --generateWACZ \
             --collection "taniecerotycznygdansk-${{ steps.date.outputs.value }}"
