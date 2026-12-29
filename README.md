@@ -64,4 +64,4 @@ Repozytorium jest publiczne. Nie wolno umieszczać w nim haseł, tokenów, danyc
 
 ## Ponawianie nieudanego backupu
 
-Workflow sprawdza harmonogram co godzinę. Po nieudanej próbie (w tym niedostępności adresów startowych) zapisuje termin kolejnej próby z opóźnieniem 1, 2, 4, 8, 16, a następnie maksymalnie 24 godziny. Stan jest przechowywany w `archives/retry-state.json`; po udanym backupie licznik i termin ponowienia są resetowane. Godzinowy harmonogram nie uruchamia crawlów bez potrzeby — poza sobotnim terminem wykonuje jedynie kontrolę stanu.
+Workflow sprawdza harmonogram co 15 minut, dzięki czemu ponowienie następuje blisko wyznaczonego terminu. Po nieudanej próbie (w tym niedostępności adresów startowych) zapisuje termin kolejnej próby z opóźnieniem 1, 2, 4, 8, 16, a następnie maksymalnie 24 godziny. Stan jest przechowywany w `archives/retry-state.json`; po udanym backupie licznik i termin ponowienia są resetowane. Godzinowy harmonogram nie uruchamia crawlów bez potrzeby — poza sobotnim terminem wykonuje jedynie kontrolę stanu.
