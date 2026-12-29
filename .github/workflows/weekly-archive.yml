@@ -23,7 +23,8 @@ jobs:
 
       # Persistent cross-run content index. GitHub Actions runners are ephemeral,
       # so the Redis RDB is restored/saved through the Actions cache.
-      - name: Restore Browsertrix dedupe index\n        id: restore-dedupe
+      - name: Restore Browsertrix dedupe index
+        id: restore-dedupe
         if: steps.gate.outputs.run == 'true'
         uses: actions/cache/restore@v4
         with:
