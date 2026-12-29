@@ -337,7 +337,8 @@ jobs:
               if item["name"] == current_name:
                   crawl_id = current_ids[0]
               elif not crawl_id and item["name"] == source_name:
-                  candidates = [x for x in redis_ids if x not in used_ids and x != current_ids[0]]
+                  known_ids = set(previous_ids.values()) | {current_ids[0]}
+                  candidates = [x for x in redis_ids if x not in known_ids and x not in used_ids]
                   if len(candidates) != 1:
                       raise SystemExit(f"Cannot uniquely resolve source WACZ crawl ID: {candidates}")
                   crawl_id = candidates[0]
