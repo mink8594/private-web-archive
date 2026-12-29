@@ -89,14 +89,14 @@ function choose(a){
  selected=a.date;
  const requestedUrl=document.getElementById('homeUrl').value.trim();
  let url=requestedUrl;
- if(url&&!/^https?:\\/\\//i.test(url))url='https://taniecerotycznygdansk.pl/'+url.replace(/^\\/+/, '');
+ if(url&&!/^https?:\/\//i.test(url))url='https://taniecerotycznygdansk.pl/'+url.replace(/^\/+/, '');
  window.location.href=replayLink(a,url);
 }
 async function load(){
  try{
   const response=await fetch(API,{cache:'no-store'});if(!response.ok)throw new Error('GitHub API zwróciło HTTP '+response.status);
   const items=await response.json();
-  archives=items.filter(x=>/^taniecerotycznygdansk-\\d{4}-\\d{2}-\\d{2}(?:-\\d+)?\\.wacz$/i.test(x.name)).map(x=>({name:x.name,date:x.date,size:x.size,url:x.url}));
+  archives=items.filter(x=>/^taniecerotycznygdansk-\d{4}-\d{2}-\d{2}(?:-\d+)?\.wacz$/i.test(x.name)).map(x=>({name:x.name,date:x.date,size:x.size,url:x.url}));
   archives.sort((a,b)=>b.date.localeCompare(a.date)||b.name.localeCompare(a.name));
   years=[...new Set(archives.map(a=>a.date.slice(0,4)))].sort();
   yearIndex=Math.max(0,years.length-1);
@@ -106,7 +106,7 @@ async function load(){
 }
 document.getElementById('prev').addEventListener('click',()=>{if(yearIndex>0){yearIndex--;render();}});
 document.getElementById('next').addEventListener('click',()=>{if(yearIndex<years.length-1){yearIndex++;render();}});
-document.getElementById('homeGo').addEventListener('click',()=>{if(!archives.length)return;let u=document.getElementById('homeUrl').value.trim();if(!/^https?:\\/\\//i.test(u))u='https://taniecerotycznygdansk.pl/'+u.replace(/^\\/+/, '');window.location.href=replayLink(archives[0],u);});
+document.getElementById('homeGo').addEventListener('click',()=>{if(!archives.length)return;let u=document.getElementById('homeUrl').value.trim();if(!/^https?:\/\//i.test(u))u='https://taniecerotycznygdansk.pl/'+u.replace(/^\/+/, '');window.location.href=replayLink(archives[0],u);});
 document.getElementById('homeUrl').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('homeGo').click();});
 load();
 </script></body></html>
