@@ -7,80 +7,84 @@ Prywatne archiwum tygodniowych migawek witryny https://taniecerotycznygdansk.pl/
 - GitHub Actions uruchamia Browsertrix Crawler w każdą sobotę.
 - Browsertrix zapisuje migawkę WACZ.
 - GitHub Actions wysyła WACZ do Google Apps Script na koncie technicznym.
-- Apps Script zapisuje plik na Google Drive konta technicznego.
-- Drugi deployment Apps Script pokazuje prywatny panel kalendarza użytkownikowi zalogowanemu na główne konto Google.
+- Aplikacja A zapisuje plik na prywatnym Google Drive konta technicznego.
+- Oddzielna Aplikacja B pokazuje kalendarz i uruchamia ReplayWeb.page dla wybranej migawki — bez ręcznego pobierania pliku.
 
-## Ważne: stan projektu
+## Aktualny stan
 
-Pliki startowe są już w repozytorium. **Automatyzacja nie jest jeszcze aktywna**: wymaga wdrożenia dwóch wersji web app Apps Script, ustawienia sekretów GitHub i pierwszego testowego przebiegu. Nie wpisuj haseł, tokenów ani danych OAuth do repozytorium.
+- Aplikacja A (odbiornik): wdrożona i przetestowana.
+- GitHub Actions: test zakończony powodzeniem; pierwsze archiwum WACZ zostało przesłane.
+- Pierwsze archiwum: pobrane i poprawnie odtworzone w ReplayWeb.page.
+- Panel kalendarza: kod przygotowany w `gas/Index.html` i `gas/panel/Code.gs`; wymaga utworzenia osobnego projektu Apps Script i wdrożenia.
 
-## 1. Przygotowanie folderu Google Drive
+Nie zapisuj haseł, tokenów ani danych OAuth w repozytorium.
 
-Na koncie technicznym utwórz folder `WebsiteArchive`. Udostępnij go głównemu kontu Google jako **Czytelnik**. Skopiuj identyfikator folderu z adresu Drive.
+## 1. Google Drive
 
-## 2. Przygotowanie Apps Script
+Folder z archiwami należy do konta technicznego. Konto główne ma do niego dostęp jako Edytor (zgodnie z wybraną konfiguracją użytkownika). Panel wykonuje odczyt jako zalogowany użytkownik, dlatego konto otwierające panel musi mieć dostęp do folderu.
 
-Zaloguj się na konto techniczne i utwórz projekt na https://script.google.com/.
+## 2. Aplikacja A — odbiornik uploadu
+
+Plik źródłowy: `gas/Code.gs`.
+
+W osobnym projekcie Apps Script na koncie technicznym ustaw właściwości:
+- `ARCHIVE_FOLDER_ID` = identyfikator folderu z archiwami;
+- `UPLOAD_TOKEN` = tajny losowy token.
+
+Wdróż jako Aplikacja internetowa:
+- wykonuj jako: Ja (konto techniczne);
+- dostęp: Każdy.
+
+URL kończący się na `/exec` jest wartością sekretu GitHub `ARCHIVE_UPLOAD_URL`. Token musi być identyczny z sekretem GitHub `ARCHIVE_UPLOAD_TOKEN`.
+
+Aplikacja A ma prostą odpowiedź GET i przyjmuje pliki WACZ przez POST z tokenem. Nie pokazuje listy plików.
+
+## 3. Aplikacja B — panel kalendarza i odtwarzacz
+
+Utwórz **nowy, oddzielny projekt Apps Script** na koncie technicznym (nie zmieniaj projektu A).
 
 Skopiuj:
-- `gas/Code.gs` do pliku `Code.gs`
-- `gas/Index.html` do pliku HTML o nazwie `Index`
+- zawartość `gas/panel/Code.gs` do pliku `Code.gs`;
+- zawartość `gas/Index.html` do pliku HTML o nazwie `Index`.
 
-W Ustawienia projektu → Właściwości skryptu dodaj:
-- `ARCHIVE_FOLDER_ID` = identyfikator folderu `WebsiteArchive`
-- `UPLOAD_TOKEN` = długi losowy sekret (minimum 32 znaki)
+Właściwości projektu B:
+- `ARCHIVE_FOLDER_ID` = ten sam identyfikator folderu Google Drive.
 
-### Deployment A – odbiornik uploadu
+Wdróż projekt B jako Aplikacja internetowa:
+- wykonuj jako: **Użytkownik uzyskujący dostęp do aplikacji internetowej**;
+- kto ma dostęp: **Każdy użytkownik z kontem Google** (lub równoważna opcja dostępna w interfejsie).
 
-Utwórz wdrożenie typu Aplikacja internetowa:
-- wykonuj jako: **Ja** (konto techniczne)
-- kto ma dostęp: **Każdy**
+Otwieraj panel po zalogowaniu na konto główne, któremu udostępniono folder archiwum. Nie ustawiaj panelu jako publicznego bez logowania.
 
-Ten endpoint jest publicznie osiągalny, ale operacja zapisu wymaga tajnego `UPLOAD_TOKEN`. Nie udostępnia listy plików przez POST. Zachowaj URL wdrożenia kończący się na `/exec` jako URL uploadu.
+### Odtwarzanie bez pobierania
 
-### Deployment B – prywatny panel
+Panel pobiera z Drive identyfikatory, daty i rozmiary plików WACZ. Kliknięcie zielonego dnia otwiera odtwarzacz ReplayWeb.page z adresem źródłowym `googledrive://FILE_ID`. ReplayWeb.page obsługuje archiwa z Google Drive i może poprosić o autoryzację Google.
 
-Utwórz drugie wdrożenie tej samej wersji kodu jako Aplikacja internetowa:
-- wykonuj jako: **Użytkownik uzyskujący dostęp do aplikacji internetowej**
-- kto ma dostęp: **Każdy użytkownik z kontem Google**
+Zainstaluj integrację ReplayWeb.page z Google Drive:
+https://workspace.google.com/marketplace/app/replaywebpage/160798412227
 
-Otwieraj ten panel po zalogowaniu na główne konto Google, któremu udostępniono folder jako Czytelnik. Ten deployment wykonuje odczyt Drive z uprawnieniami zalogowanego użytkownika. Nie używaj URL uploadu jako panelu.
+Panel osadza ReplayWeb.page w ramce i równolegle udostępnia przycisk otwarcia odtwarzacza w nowej karcie. Jeśli przeglądarka lub przepływ autoryzacji Google zablokuje odtwarzanie w ramce, użyj przycisku nowej karty — plik nadal jest odtwarzany bez ręcznego pobierania.
 
-Jeśli Google nie oferuje jednego z powyższych poziomów dostępu w Twoim typie konta, zatrzymaj konfigurację i prześlij zrzut – nie wybieraj szerszych uprawnień na chybił trafił.
+## 4. GitHub Actions
 
-## 3. Sekrety GitHub
+W repozytorium: Settings → Secrets and variables → Actions:
+- `ARCHIVE_UPLOAD_URL` = URL wdrożenia A (/exec);
+- `ARCHIVE_UPLOAD_TOKEN` = ten sam sekret co `UPLOAD_TOKEN` w Aplikacji A.
 
-W repozytorium przejdź do Settings → Secrets and variables → Actions → New repository secret i dodaj:
-- `ARCHIVE_UPLOAD_URL` = URL Deployment A (/exec)
-- `ARCHIVE_UPLOAD_TOKEN` = ten sam sekret co `UPLOAD_TOKEN`
+## 5. Harmonogram i limity
 
-Nie zapisuj tych wartości w plikach repozytorium ani w zgłoszeniach.
-
-## 4. Pierwszy test
-
-Actions → Weekly website archive → Run workflow.
-
-Workflow ma limit 25 minut, a crawler ma limit 20 minut. Po zakończeniu:
-1. Sprawdź logi crawlowania i liczbę zapisanych stron.
-2. Sprawdź, czy plik WACZ pojawił się w folderze Drive.
-3. Pobierz WACZ i otwórz go w https://replayweb.page/.
-4. Sprawdź stronę główną, menu, podstrony, obrazy i pliki.
-5. Dopiero po ręcznym potwierdzeniu poprawności uznaj pierwszą migawkę za bazową.
-
-## 5. Darmowe limity i ograniczenia
-
-- Harmonogram GitHub Actions używa UTC: sobota 01:00 UTC odpowiada 02:00 w Polsce zimą i 03:00 latem.
-- Ustaw limit wydatków GitHub Actions na 0 USD, aby odrzucać płatne użycie. Darmowy limit minut nadal obowiązuje.
-- Google Drive musi zmieścić się w obecnej przestrzeni konta technicznego.
-- Apps Script ma limity czasu i rozmiaru żądań. Odbiornik ma dodatkowy limit bezpieczeństwa 30 MB na pojedynczy WACZ. Jeśli plik będzie większy, upload zostanie jawnie odrzucony – nie będzie dzielony ani po cichu pomijany.
-- Browsertrix ma limit 20 minut w jednym przebiegu. Jeśli strona będzie większa lub wolniejsza, należy zwiększyć zakres w ramach dostępnego darmowego limitu, a nie obiecywać pełnej kopii bez testu.
-- Zakres crawla jest ograniczony do hosta `taniecerotycznygdansk.pl`. Nie omija logowania, CAPTCHA ani zabezpieczeń i nie wykonuje działań zmieniających dane.
-- Prywatny plik Drive nie może być bezpośrednio odczytany przez publiczny odtwarzacz ReplayWeb.page. Z panelu otwórz plik w Drive, pobierz WACZ i wczytaj go w ReplayWeb.page. Dostęp do pliku nadal kontroluje Google Drive.
-- Archiwizuj wyłącznie materiały, do których przechowywania masz prawo.
+- Harmonogram: sobota 01:00 UTC, czyli 02:00 w Polsce zimą i 03:00 latem.
+- Crawler: limit 20 minut; job: limit 25 minut.
+- Odbiornik ma limit bezpieczeństwa 30 MB na jeden WACZ. Apps Script ma także własne limity czasu i rozmiaru żądań, więc rzeczywisty upload należy testować.
+- Folder Drive musi mieć wystarczającą przestrzeń.
+- Zakres crawla jest ograniczony do hosta `taniecerotycznygdansk.pl`; crawler nie omija logowania ani CAPTCHA.
+- Po każdym przebiegu należy sprawdzić wynik GitHub Actions i obecność pliku w Drive. Pełność archiwum potwierdza test odtworzenia.
 
 ## Struktura
 
-- `.github/workflows/weekly-archive.yml` – cotygodniowy workflow.
-- `scripts/upload_to_gas.py` – przesyłanie WACZ.
-- `gas/Code.gs` i `gas/Index.html` – odbiornik Drive i panel.
-- `config/site.json` – ustawienia witryny.
+- `.github/workflows/weekly-archive.yml` — cotygodniowy workflow.
+- `scripts/upload_to_gas.py` — przesyłanie WACZ.
+- `gas/Code.gs` — odbiornik Aplikacji A.
+- `gas/panel/Code.gs` — logika panelu B.
+- `gas/Index.html` — kalendarz i osadzony odtwarzacz.
+- `config/site.json` — ustawienia witryny.
