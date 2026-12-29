@@ -310,7 +310,7 @@ jobs:
                   import subprocess
                   collection_files = subprocess.check_output(
                       ["find", os.environ["RUNNER_TEMP"] + "/crawls",
-                       "-type", "f", "-path", "*/crawlIds/crawlIds.txt"],
+                       "-type", "f", "-iname", "crawlIds.txt"],
                       text=True
                   ).splitlines()
                   for filename in collection_files:
