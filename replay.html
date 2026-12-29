@@ -65,7 +65,9 @@ button{cursor:pointer;font:inherit}#go{height:27px;padding:2px 13px;border:1px s
   viewer.setAttribute('replayBase','./replay/');viewer.setAttribute('embed','default');
   viewer.setAttribute('source',new URL(multiWaczAvailable?'./archives/multiwacz.json':'./archives/'+encodeURIComponent(items[index].name),location.href).href);
   viewer.setAttribute('url',currentUrl);
-  viewer.setAttribute('ts',items[index].date+'T23:59:59Z');viewer.setAttribute('deepLink','');
+  // Let ReplayWeb.page select the latest capture in this WACZ/MultiWACZ.
+  // A synthetic end-of-day timestamp can point past the actual crawl capture.
+  viewer.setAttribute('deepLink','');
   host.append(viewer);renderTimeline();
   const q=new URLSearchParams();q.set('file',items[index].name);const hash=new URLSearchParams();hash.set('url',currentUrl);history.replaceState(null,'','?'+q.toString()+'#'+hash.toString());
  }
