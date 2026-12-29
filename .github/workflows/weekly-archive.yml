@@ -122,7 +122,7 @@ jobs:
           echo "audit_unresolved=$(python3 -c 'import json;print(json.load(open("page-audit.json"))["retryable_missing_count"])')" >> "$GITHUB_OUTPUT"
           
           
-          FILE="$(find "$RUNNER_TEMP/crawls" -type f -name '*.wacz' -size +0c | head -n 1)"
+          FILE="$(find "$RUNNER_TEMP/crawls" -type f -name '*.wacz' -size +0c -printf '%T@ %p\\n' | sort -nr | head -n 1 | cut -d' ' -f2-)"
           test -n "$FILE"
           TARGET="$RUNNER_TEMP/taniecerotycznygdansk-$DATE.wacz"
           cp "$FILE" "$TARGET"
