@@ -54,6 +54,38 @@ def deterministic_repair(log):
         WORKFLOW.write_text(text)
     return changed, repairs
 
+def verify_published():
+    import hashlib, zipfile
+    index_path=Path("archives/index.json")
+    manifest_path=Path("archives/multiwacz.json")
+    if not index_path.is_file() or not manifest_path.is_file():
+        raise RuntimeError("index.json or multiwacz.json is missing")
+    items=json.loads(index_path.read_text())
+    manifest=json.loads(manifest_path.read_text())
+    resources={r.get("name"):r for r in manifest.get("resources",[]) if isinstance(r,dict)}
+    if not items or not resources:
+        raise RuntimeError("archive index or MultiWACZ resource list is empty")
+    for item in items:
+        name=item.get("name")
+        path=Path("archives")/name
+        r=resources.get(name)
+        if not path.is_file() or not r:
+            raise RuntimeError(f"archive missing from disk or MultiWACZ: {name}")
+        digest=hashlib.sha256(path.read_bytes()).hexdigest()
+        if digest != r.get("hash") or path.stat().st_size != int(r.get("size",-1)):
+            raise RuntimeError(f"hash/size mismatch in MultiWACZ: {name}")
+        if not isinstance(r.get("crawlId"),str) or not r["crawlId"]:
+            raise RuntimeError(f"crawlId missing in MultiWACZ: {name}")
+        with zipfile.ZipFile(path) as zf:
+            bad=zf.testzip()
+            if bad:
+                raise RuntimeError(f"corrupt WACZ {name}: {bad}")
+            if "datapackage.json" not in zf.namelist():
+                raise RuntimeError(f"datapackage.json missing in {name}")
+    if not Path("replay.html").is_file() or not Path("index.html").is_file():
+        raise RuntimeError("archive viewer entry points are missing")
+    print(f"Verified {len(items)} indexed WACZ files and {len(resources)} MultiWACZ resources.")
+
 def main():
     s=load()
     mode=os.environ.get("AGENT_MODE","event")
@@ -63,9 +95,20 @@ def main():
             return
         s["last_processed_run"]=RUN_ID
         if CONCLUSION=="success":
-            s.update({"failure_streak":0,"next_retry_at":None,"last_success_run":RUN_ID,"last_success_at":NOW.isoformat()})
-            save(s); git_commit([str(STATE)],"Reset archive recovery state after successful run")
-            print("Successful archive run observed; retry counter reset.")
+            try:
+                verify_published()
+            except Exception as exc:
+                s["failure_streak"]=int(s.get("failure_streak",0))+1
+                delay=min(5*(2**(s["failure_streak"]-1)),60)
+                s.update({"next_retry_at":(NOW+timedelta(minutes=delay)).isoformat(),
+                          "last_failure_run":RUN_ID,"last_error_excerpt":str(exc),
+                          "status":"publication-verification-failed"})
+                save(s); git_commit([str(STATE)],"Agent: schedule retry after archive publication verification failure")
+                print(f"Publication verification failed: {exc}; retry in {delay} minutes")
+                return
+            s.update({"failure_streak":0,"next_retry_at":None,"last_success_run":RUN_ID,"last_success_at":NOW.isoformat(),"status":"verified"})
+            save(s); git_commit([str(STATE)],"Agent: mark archive publication verified")
+            print("Archive files, MultiWACZ hashes, crawl IDs and replay entry points verified.")
             return
         log=log_text()
         Path(os.environ.get("RUNNER_TEMP","/tmp"),"archive-failure.log").write_text(log)
