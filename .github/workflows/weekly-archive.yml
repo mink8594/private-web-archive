@@ -7,7 +7,7 @@ on:
     - cron: "0 1 * * 6"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: weekly-website-archive
@@ -55,14 +55,18 @@ jobs:
           echo "size=$(stat -c%s "$TARGET")" >> "$GITHUB_OUTPUT"
           sha256sum "$TARGET"
 
-      - name: Upload archive to technical Google Drive
-        env:
-          ARCHIVE_UPLOAD_URL: ${{ secrets.ARCHIVE_UPLOAD_URL }}
-          ARCHIVE_UPLOAD_TOKEN: ${{ secrets.ARCHIVE_UPLOAD_TOKEN }}
-        run: |
-          test -n "$ARCHIVE_UPLOAD_URL" || (echo "Missing ARCHIVE_UPLOAD_URL secret" && exit 1)
-          test -n "$ARCHIVE_UPLOAD_TOKEN" || (echo "Missing ARCHIVE_UPLOAD_TOKEN secret" && exit 1)
-          python3 scripts/upload_to_gas.py "${{ steps.archive.outputs.path }}"
+      - name: Publish public archive release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: archive-${{ steps.date.outputs.value }}
+          name: Migawka ${{ steps.date.outputs.value }}
+          body: |
+            Automatyczna migawka publicznej witryny https://taniecerotycznygdansk.pl/.
+            Plik WACZ można otworzyć bezpośrednio w ReplayWeb.page.
+          files: ${{ steps.archive.outputs.path }}
+          draft: false
+          prerelease: false
+          make_latest: true
 
       - name: Summary
         if: always()
