@@ -1,57 +1,73 @@
 <!DOCTYPE html>
-<html lang="pl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="pl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Publiczne archiwum strony taniecerotycznygdansk.pl – cotygodniowe migawki WACZ.">
 <title>Archiwum strony – taniecerotycznygdansk.pl</title>
 <style>
-:root{color-scheme:light;--ink:#202124;--muted:#5f6368;--line:#dadce0;--blue:#1a73e8;--green:#188038;--bg:#f7f9fc}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-.wrap{max-width:1050px;margin:30px auto;padding:0 18px}h1{font-size:27px;margin:0 0 5px}.sub{color:var(--muted);margin:0 0 22px}
-.card{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0;box-shadow:0 1px 2px #0000000a}
-.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.month{font-size:19px;font-weight:700;text-transform:capitalize}
-button{font:inherit;cursor:pointer}.nav{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 13px}.nav:disabled{opacity:.35;cursor:default}
-.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.weekday{text-align:center;color:var(--muted);font-size:12px;padding:5px}
-.day{min-height:48px;border:1px solid transparent;border-radius:9px;background:#f1f3f4;color:#9aa0a6}.day.available{background:#e6f4ea;color:var(--green);border-color:#c4e3ce;font-weight:700}.day.available:hover{background:#d7f0df}.day.selected{outline:2px solid var(--blue);background:#d2e3fc;color:#174ea6}.day:disabled{cursor:default}
-.legend,.notice,.meta{color:var(--muted);font-size:13px}.legend{display:flex;gap:8px;align-items:center;margin-top:12px}.dot{width:11px;height:11px;border-radius:3px;background:#e6f4ea;border:1px solid #c4e3ce}
-.empty{text-align:center;padding:25px 10px;color:var(--muted)}.archive-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.archive-head h2{font-size:18px;margin:0 0 4px}
-.actions{display:flex;gap:9px;flex-wrap:wrap}.primary,.secondary{display:inline-block;text-decoration:none;border-radius:9px;padding:10px 14px;font-weight:650}.primary{background:var(--blue);color:white}.secondary{border:1px solid var(--line);color:#174ea6;background:white}
-.notice{line-height:1.5;margin:14px 0 0}.status{padding:12px 14px;border-radius:9px;background:#eef3fd;color:#174ea6;margin:12px 0}.status.error{background:#fce8e6;color:#b3261e}
-@media(max-width:600px){.wrap{margin:16px auto;padding:0 10px}.card{padding:14px}.calendar{gap:4px}.day{min-height:40px}}
-
-#waybackHome{background:#eee;border:1px solid #ccc;padding:8px;margin:0 0 16px}\n#waybackHome .address{display:flex;gap:6px;margin-bottom:6px}\n#waybackHome input{height:28px;flex:1;min-width:80px;padding:3px 7px;border:1px solid #999;font:14px Arial}\n#waybackHome .go{height:28px;padding:2px 14px;border:1px solid #888;background:#fff}
-#waybackHome .years{display:flex;gap:14px;align-items:center;overflow-x:auto;white-space:nowrap}
-#waybackHome .years button{border:0;background:transparent;color:#174ea6;font-weight:700;font-size:17px;padding:4px 8px}
-#waybackHome .years button.active{background:#ffe95c;color:#111;font-size:20px}
-#waybackHome .yearline{display:flex;gap:2px;height:30px;background:#ddd;margin-top:5px}
-#waybackHome .yearline button{flex:1;min-width:12px;border:1px solid #ccc;background:#fff;position:relative;padding:0}
-#waybackHome .yearline button.has:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#222 0 3px,#fff 3px 6px)}
-#waybackHome .yearline button.active{outline:2px solid #ffe95c;z-index:1}
-</style>
-</head>
+:root{color-scheme:light;--ink:#202124;--muted:#5f6368;--line:#c8c8c8;--blue:#174ea6;--green:#188038;--bg:#f7f9fc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,Helvetica,sans-serif}
+.wrap{max-width:1100px;margin:26px auto;padding:0 16px}h1{font-size:27px;margin:0 0 5px}.sub{color:var(--muted);margin:0 0 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;margin:14px 0}
+#wayback{background:#eee;border:1px solid #bbb;padding:8px;margin-bottom:14px}
+.address{display:flex;gap:6px}.address input{height:29px;flex:1;min-width:80px;padding:3px 7px;border:1px solid #999;font:14px Arial}
+.address button{height:29px;padding:2px 14px;border:1px solid #888;background:#fff;cursor:pointer}
+.years{display:flex;gap:12px;align-items:center;overflow-x:auto;white-space:nowrap;margin-top:5px}
+.years button{border:0;background:transparent;color:var(--blue);font-weight:bold;font-size:17px;padding:3px 8px;cursor:pointer}
+.years button.active{background:#ffe95c;color:#111;font-size:20px}
+.yearline{display:flex;gap:2px;height:31px;background:#ddd;margin-top:3px;overflow:hidden}
+.yearline button{flex:1;min-width:12px;border:1px solid #ccc;background:#fff;position:relative;padding:0;cursor:pointer}
+.yearline button.has:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#222 0 3px,#fff 3px 6px)}
+.yearline button.active{outline:2px solid #ffe95c;z-index:1}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.month{font-size:19px;font-weight:bold;text-transform:capitalize}
+.nav{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 13px;cursor:pointer}.nav:disabled{opacity:.35;cursor:default}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.weekday{text-align:center;color:var(--muted);font-size:12px;padding:5px}
+.day{min-height:46px;border:1px solid transparent;border-radius:8px;background:#f1f3f4;color:#9aa0a6}
+.day.available{background:#e6f4ea;color:var(--green);border-color:#c4e3ce;font-weight:bold;cursor:pointer}
+.day.available:hover{background:#d7f0df}.day.selected{outline:2px solid #1a73e8;background:#d2e3fc;color:#174ea6}
+.legend,.notice,.meta{color:var(--muted);font-size:13px}.legend{display:flex;gap:8px;align-items:center;margin-top:12px}
+.dot{width:11px;height:11px;border-radius:3px;background:#e6f4ea;border:1px solid #c4e3ce}
+.empty{text-align:center;padding:24px 10px;color:var(--muted)}
+.archive-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.archive-head h2{font-size:18px;margin:0 0 4px}.actions{display:flex;gap:9px;flex-wrap:wrap}
+.primary,.secondary{display:inline-block;text-decoration:none;border-radius:8px;padding:10px 14px;font-weight:bold}
+.primary{background:#1a73e8;color:#fff}.secondary{border:1px solid var(--line);color:#174ea6;background:#fff}
+.notice{line-height:1.5;margin:13px 0 0}.status{padding:12px 14px;border-radius:8px;background:#eef3fd;color:#174ea6;margin:12px 0}
+.status.error{background:#fce8e6;color:#b3261e}
+@media(max-width:600px){.wrap{margin:14px auto;padding:0 9px}.card{padding:12px}.calendar{gap:4px}.day{min-height:39px}.years{gap:4px}}
+</style></head>
 <body><main class="wrap">
 <h1>Archiwum strony</h1><p class="sub">taniecerotycznygdansk.pl · cotygodniowe migawki strony</p>
+<section id="wayback">
+ <div class="address"><input id="homeUrl" aria-label="Adres strony do otwarcia w archiwum" value="https://taniecerotycznygdansk.pl/grafik.htm"><button id="homeGo">Go</button></div>
+ <div class="years" id="yearNav"></div><div class="yearline" id="yearMonths"></div>
+</section>
 <section class="card">
-<div class="head"><button class="nav" id="prev" aria-label="Poprzedni miesiąc">‹</button><div class="month" id="monthTitle">Ładowanie archiwów…</div><button class="nav" id="next" aria-label="Następny miesiąc">›</button></div>
-<div class="calendar" id="calendar"></div>
-<div class="legend"><span class="dot"></span>Dzień z dostępną migawką — kliknij, aby ją otworzyć.</div>
-<p class="notice">Lista migawek jest pobierana bezpośrednio z publicznych GitHub Releases. Panel nie korzysta z Google Drive ani Apps Script.</p>
-<div id="status" class="status" role="status">Pobieranie listy archiwów…</div>
+ <div class="head"><button class="nav" id="prev" aria-label="Poprzedni miesiąc">‹</button><div class="month" id="monthTitle">Ładowanie archiwów…</div><button class="nav" id="next" aria-label="Następny miesiąc">›</button></div>
+ <div class="calendar" id="calendar"></div>
+ <div class="legend"><span class="dot"></span>Dzień z dostępną migawką — kliknij, aby ją otworzyć.</div>
+ <p class="notice">Pasek roczny i miesięczny pokazuje okresy, w których wykonano migawki. Lista jest pobierana z publicznego repozytorium.</p>
+ <div id="status" class="status" role="status">Pobieranie listy archiwów…</div>
 </section>
 <section class="card" id="details"><div class="empty">Wybierz zielony dzień w kalendarzu.</div></section>
-<p class="notice">Archiwum jest publiczne. Odtwarzanie odbywa się w odtwarzaczu ReplayWeb.page osadzonym na tej samej domenie, co archiwum.</p>
+<p class="notice">Odtwarzanie odbywa się w ReplayWeb.page. Strzałki w odtwarzaczu przełączają migawki z zachowaniem adresu aktualnej podstrony.</p>
 </main>
 <script>
 const API='./archives/index.json';
-const SITE='https://taniecerotycznygdansk.pl/';
 let archives=[],months=[],monthIndex=0,selected=null;
 const cal=document.getElementById('calendar'),title=document.getElementById('monthTitle'),statusEl=document.getElementById('status');
 const pad=n=>String(n).padStart(2,'0');
 function archiveUrl(a){return new URL('archives/'+encodeURIComponent(a.name),location.href).href;}
-function replayLink(a){return new URL('replay.html?file='+encodeURIComponent(a.name),location.href).href;}
+function replayLink(a,url){return new URL('replay.html?file='+encodeURIComponent(a.name)+(url?'&url='+encodeURIComponent(url):''),location.href).href;}
+function renderYearNav(){
+ const box=document.getElementById('yearNav'),line=document.getElementById('yearMonths');box.replaceChildren();line.replaceChildren();
+ const active=months[monthIndex]?.slice(0,4),years=[...new Set(archives.map(a=>a.date.slice(0,4)))].sort();
+ years.forEach(y=>{const b=document.createElement('button');b.textContent=y;if(y===active)b.className='active';b.addEventListener('click',()=>{const ix=months.findIndex(m=>m.startsWith(y));if(ix>=0){monthIndex=ix;render();}});box.append(b);});
+ for(let m=1;m<=12;m++){const b=document.createElement('button');if(archives.some(a=>a.date.slice(0,4)===active&&Number(a.date.slice(5,7))===m))b.classList.add('has');if(months[monthIndex]?.slice(5,7)===pad(m))b.classList.add('active');b.title=String(m);b.addEventListener('click',()=>{const ix=months.findIndex(k=>k===active+'-'+pad(m));if(ix>=0){monthIndex=ix;render();}});line.append(b);}
+}
 function render(){
- cal.replaceChildren();
+ renderYearNav();cal.replaceChildren();
  if(!months.length){title.textContent='Brak archiwów';document.getElementById('prev').disabled=true;document.getElementById('next').disabled=true;return;}
  const key=months[monthIndex],[y,m]=key.split('-').map(Number),first=new Date(Date.UTC(y,m-1,1)),count=new Date(Date.UTC(y,m,0)).getUTCDate(),offset=(first.getUTCDay()+6)%7;
  title.textContent=new Intl.DateTimeFormat('pl-PL',{month:'long',year:'numeric',timeZone:'UTC'}).format(first);
@@ -61,20 +77,18 @@ function render(){
  const byDate=new Map(archives.map(a=>[a.date,a]));
  for(let d=1;d<=count;d++){const date=key+'-'+pad(d),a=byDate.get(date),b=document.createElement('button');b.type='button';b.className='day'+(a?' available':'')+(date===selected?' selected':'');b.textContent=d;b.disabled=!a;b.setAttribute('aria-label',(a?'Otwórz migawkę ':'Brak migawki ')+date);if(a)b.addEventListener('click',()=>choose(a));cal.append(b);}
 }
-function renderYearNav(){\n const box=document.getElementById('yearNav'),line=document.getElementById('yearMonths');if(!box||!line)return;box.replaceChildren();line.replaceChildren();const years=[...new Set(archives.map(a=>a.date.slice(0,4)))].sort();const active=months[monthIndex]?.slice(0,4);years.forEach(y=>{const b=document.createElement('button');b.textContent=y;if(y===active)b.className='active';b.addEventListener('click',()=>{const ix=months.findIndex(m=>m.startsWith(y));if(ix>=0){monthIndex=ix;render();}});box.append(b);});for(let m=1;m<=12;m++){const b=document.createElement('button');const has=archives.some(a=>a.date.slice(0,4)===active&&Number(a.date.slice(5,7))===m);if(has)b.classList.add('has');if(months[monthIndex]?.slice(5,7)===pad(m))b.classList.add('active');b.title=String(m);b.addEventListener('click',()=>{const ix=months.findIndex(k=>k===active+'-'+pad(m));if(ix>=0){monthIndex=ix;render();}});line.append(b);}}\nfunction choose(a){
+function choose(a){
  selected=a.date;render();const d=document.getElementById('details'),link=replayLink(a),mb=(a.size/1024/1024).toFixed(2);d.replaceChildren();
  const head=document.createElement('div');head.className='archive-head';const info=document.createElement('div'),h=document.createElement('h2'),meta=document.createElement('div');
  h.textContent='Migawka z '+a.date;meta.className='meta';meta.textContent=mb+' MB · '+a.name;info.append(h,meta);
  const actions=document.createElement('div');actions.className='actions';const open=document.createElement('a');open.className='primary';open.href=link;open.target='_blank';open.rel='noopener';open.textContent='Otwórz w ReplayWeb.page';
  const raw=document.createElement('a');raw.className='secondary';raw.href=archiveUrl(a);raw.target='_blank';raw.rel='noopener';raw.textContent='Plik WACZ na GitHub';actions.append(open,raw);head.append(info,actions);d.append(head);
- const note=document.createElement('p');note.className='notice';note.textContent='Odtwarzacz działa na naszej stronie i pobiera migawkę z tego samego hostingu — bez Google Drive.';d.append(note);
+ const note=document.createElement('p');note.className='notice';note.textContent='Odtwarzacz otworzy grafik.htm. W nim można przechodzić do tej samej podstrony w poprzednich lub następnych migawkach.';d.append(note);
 }
 async function load(){
  try{
-  const response=await fetch(API,{cache:'no-store'});
-  if(!response.ok)throw new Error('GitHub API zwróciło HTTP '+response.status);
-  const items=await response.json();
-  archives=items.filter(x=>/^taniecerotycznygdansk-\d{4}-\d{2}-\d{2}\.wacz$/.test(x.name)).map(x=>({name:x.name,date:x.date,size:x.size,url:x.url}));
+  const response=await fetch(API,{cache:'no-store'});if(!response.ok)throw new Error('GitHub API zwróciło HTTP '+response.status);
+  const items=await response.json();archives=items.filter(x=>/^taniecerotycznygdansk-\d{4}-\d{2}-\d{2}\.wacz$/.test(x.name)).map(x=>({name:x.name,date:x.date,size:x.size,url:x.url}));
   archives.sort((a,b)=>b.date.localeCompare(a.date));months=[...new Set(archives.map(a=>a.date.slice(0,7)))].sort();monthIndex=Math.max(0,months.length-1);
   statusEl.textContent=archives.length?'Znaleziono '+archives.length+' migawek.':'Repozytorium nie zawiera jeszcze opublikowanych migawek.';
   render();if(archives.length)choose(archives[0]);
@@ -82,5 +96,7 @@ async function load(){
 }
 document.getElementById('prev').addEventListener('click',()=>{if(monthIndex>0){monthIndex--;render();}});
 document.getElementById('next').addEventListener('click',()=>{if(monthIndex<months.length-1){monthIndex++;render();}});
+document.getElementById('homeGo').addEventListener('click',()=>{if(!archives.length)return;let u=document.getElementById('homeUrl').value.trim();if(!/^https?:\/\//i.test(u))u='https://taniecerotycznygdansk.pl/'+u.replace(/^\/+/, '');window.location.href=replayLink(archives[0],u);});
+document.getElementById('homeUrl').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('homeGo').click();});
 load();
 </script></body></html>
