@@ -39,7 +39,7 @@ const SITE='https://taniecerotycznygdansk.pl/';
 let archives=[],months=[],monthIndex=0,selected=null;
 const cal=document.getElementById('calendar'),title=document.getElementById('monthTitle'),statusEl=document.getElementById('status');
 const pad=n=>String(n).padStart(2,'0');
-function archiveUrl(a){return new URL('archives/'+encodeURIComponent(a.name),location.href).href;}
+function archiveUrl(a){return a.url||new URL('archives/'+encodeURIComponent(a.name),location.href).href;}
 function replayLink(a){return 'https://replayweb.page/?source='+encodeURIComponent(archiveUrl(a));}
 function render(){
  cal.replaceChildren();
