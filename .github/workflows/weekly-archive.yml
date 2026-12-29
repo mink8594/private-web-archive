@@ -266,7 +266,15 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p archives
-          cp "${{ steps.capture.outputs.path }}" "archives/taniecerotycznygdansk-${{ steps.capture.outputs.date }}.wacz"
+          SOURCE_NAME="taniecerotycznygdansk-2026-12-29-source-6.wacz"
+          if [ ! -s "archives/$SOURCE_NAME" ]; then
+            curl --retry 5 --retry-delay 5 --fail --location --silent --show-error \
+              "https://github.com/mink8594/private-web-archive/releases/download/archive-2026-12-29-6/taniecerotycznygdansk-2026-12-29.wacz" \
+              -o "archives/$SOURCE_NAME"
+          fi
+          ARCHIVE_NAME="taniecerotycznygdansk-${{ steps.capture.outputs.date }}-${GITHUB_RUN_NUMBER}.wacz"
+          cp "${{ steps.capture.outputs.path }}" "archives/$ARCHIVE_NAME"
+          export ARCHIVE_NAME SOURCE_NAME
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python3 - <<'PY'
@@ -275,11 +283,11 @@ jobs:
           p=Path("archives/index.json")
           items=json.loads(p.read_text()) if p.exists() else []
           date=os.environ["ARCHIVE_DATE"]
-          name=f"taniecerotycznygdansk-{date}.wacz"
-          size=Path("archives",name).stat().st_size
-          items=[x for x in items if x.get("date") != date]
-          items.append({"date":date,"name":name,"size":size,"url":f"./archives/{name}"})
-          items.sort(key=lambda x:x["date"],reverse=True)
+          for name in (os.environ["SOURCE_NAME"], os.environ["ARCHIVE_NAME"]):
+              if not any(x.get("name") == name for x in items):
+                  size=Path("archives",name).stat().st_size
+                  items.append({"date":date,"name":name,"size":size,"url":f"./archives/{name}"})
+          items.sort(key=lambda x:(x["date"],x["name"]),reverse=True)
           p.write_text(json.dumps(items,ensure_ascii=False,indent=2)+"\n")
           state_path=Path("archives/retry-state.json")
           state=json.loads(state_path.read_text()) if state_path.exists() else {}
@@ -287,80 +295,67 @@ jobs:
           state.pop("last_error_at",None)
           state_path.write_text(json.dumps(state,indent=2)+"\n")
           PY
-          # Build a MultiWACZ manifest so replay can resolve revisit records
-          # from every earlier snapshot. Keep every indexed archive available.
+          # Keep all source WACZ files: revisit records in newer crawls depend on them.
           python3 - <<'PY'
-          import hashlib, json, os, zipfile
+          import hashlib, json, os, subprocess
           from pathlib import Path
           index = json.loads(Path("archives/index.json").read_text())
+          manifest_path = Path("archives/multiwacz.json")
+          previous = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+          previous_ids = {r["name"]: r.get("crawlId") for r in previous.get("resources", [])}
+          current_name = os.environ["ARCHIVE_NAME"]
+          source_name = os.environ["SOURCE_NAME"]
+          found = []
+          for root in (os.environ["RUNNER_TEMP"], os.environ["GITHUB_WORKSPACE"]):
+              result = subprocess.run(
+                  ["find", root, "-type", "f", "(", "-iname", "ids.txt", "-o", "-iname", "crawlIds.txt", ")"],
+                  text=True, capture_output=True, check=True
+              )
+              found.extend(result.stdout.splitlines())
+          current_ids = []
+          for filename in found:
+              vals = [x.strip() for x in Path(filename).read_text().splitlines() if x.strip()]
+              if vals:
+                  current_ids = vals
+                  break
+          if len(current_ids) != 1:
+              raise SystemExit(f"Expected exactly one current crawl ID, found {current_ids}")
+          redis_result = subprocess.run(
+              ["redis-cli", "-h", "127.0.0.1", "-p", "6379", "-n", "1",
+               "--scan", "--pattern", "h:*:counts"],
+              text=True, capture_output=True, check=True
+          )
+          redis_ids = sorted({
+              key.split(":")[1] for key in redis_result.stdout.splitlines()
+              if key.count(":") >= 2
+          })
           resources = []
-          for item in sorted(index, key=lambda x: x["date"]):
+          used_ids = set()
+          for item in sorted(index, key=lambda x:(x["date"],x["name"])):
               path = Path("archives") / item["name"]
-              ids = []
-              with zipfile.ZipFile(path) as zf:
-                  candidates = [n for n in zf.namelist() if n.endswith("crawlIds.txt")]
-                  if candidates:
-                      ids = [line.strip() for line in zf.read(candidates[0]).decode("utf-8").splitlines() if line.strip()]
-              # Browsertrix writes crawlIds/crawlIds.txt in the collection
-              # directory; this metadata is not guaranteed to be copied into
-              # the generated WACZ. Use it for the current crawl when needed.
-              if not ids and item["date"] == os.environ["ARCHIVE_DATE"]:
-                  # Resolve the crawl ID from the actual Browsertrix collection
-                  # output. Do not assume the collection's parent directory.
-                  import subprocess
-                  search_roots = [
-                      os.environ["RUNNER_TEMP"],
-                      os.environ["GITHUB_WORKSPACE"],
-                  ]
-                  collection_files = []
-                  for root in search_roots:
-                      result = subprocess.run(
-                          ["find", root, "-type", "f",
-                           "(", "-iname", "ids.txt", "-o", "-iname", "crawlIds.txt", ")"],
-                          text=True, capture_output=True, check=True
-                      )
-                      collection_files.extend(result.stdout.splitlines())
-                  print("Browsertrix crawl ID files:", collection_files or "NONE")
-                  collection_root = Path(os.environ["RUNNER_TEMP"]) / "crawls" / "collections" / f"taniecerotycznygdansk-{item['date']}"
-                  for subdir in ("crawlIds", "archive", "warc-cdx", "indexes", "logs"):
-                      target_dir = collection_root / subdir
-                      print(f"FILES IN {target_dir}:")
-                      if target_dir.exists():
-                          for entry in sorted(target_dir.rglob("*")):
-                              if entry.is_file():
-                                  print(f"  {entry.relative_to(collection_root)} ({entry.stat().st_size} bytes)")
-                  print("Redis crawl keys:")
-                  redis_keys = subprocess.run(
-                      ["redis-cli", "-h", "127.0.0.1", "-p", "6379", "-n", "1",
-                       "--scan", "--pattern", "h:*:counts"],
-                      text=True, capture_output=True, check=True
-                  )
-                  print(redis_keys.stdout or "  NONE")
-                  for filename in collection_files:
-                      candidate_ids = [
-                          line.strip() for line in Path(filename).read_text().splitlines()
-                          if line.strip()
-                      ]
-                      if candidate_ids:
-                          ids = candidate_ids
-                          break
-              if len(ids) != 1:
-                  raise SystemExit(f"Expected one crawl ID for {path}, got {ids or 'none'}")
-              crawl_id = ids[0]
+              crawl_id = previous_ids.get(item["name"])
+              if item["name"] == current_name:
+                  crawl_id = current_ids[0]
+              elif not crawl_id and item["name"] == source_name:
+                  candidates = [x for x in redis_ids if x not in used_ids and x != current_ids[0]]
+                  if len(candidates) != 1:
+                      raise SystemExit(f"Cannot uniquely resolve source WACZ crawl ID: {candidates}")
+                  crawl_id = candidates[0]
+              if not crawl_id:
+                  raise SystemExit(f"Missing preserved crawlId for dependency archive {item['name']}")
+              used_ids.add(crawl_id)
               digest = hashlib.sha256(path.read_bytes()).hexdigest()
               resources.append({
                   "name": item["name"], "path": "./" + item["name"],
                   "hash": digest, "size": path.stat().st_size, "crawlId": crawl_id
               })
-          Path("archives/multiwacz.json").write_text(
-              json.dumps({"resources": resources}, ensure_ascii=False, indent=2) + "\n"
-          )
-          print(f"MultiWACZ manifest: {len(resources)} archives")
+          manifest_path.write_text(json.dumps({"resources": resources}, ensure_ascii=False, indent=2) + "\n")
+          print(f"MultiWACZ manifest: {len(resources)} archives; preserved revisit dependencies")
           PY
           mkdir -p archives/audits
           cp "$RUNNER_TEMP/page-audit-${{ steps.capture.outputs.date }}.json" "archives/audits/page-audit-${{ steps.capture.outputs.date }}.json"
           cp archive-health.json "archives/audits/archive-health-${{ steps.capture.outputs.date }}.json"
-          git add -f "archives/taniecerotycznygdansk-${{ steps.capture.outputs.date }}.wacz" "archives/audits/page-audit-${{ steps.capture.outputs.date }}.json" "archives/audits/archive-health-${{ steps.capture.outputs.date }}.json" archives/index.json archives/multiwacz.json archives/retry-state.json
+          git add -f archives/*.wacz "archives/audits/page-audit-${{ steps.capture.outputs.date }}.json" "archives/audits/archive-health-${{ steps.capture.outputs.date }}.json" archives/index.json archives/multiwacz.json archives/retry-state.json
           git commit -m "Publish archive ${{ steps.capture.outputs.date }}"
           git push
 
@@ -373,7 +368,7 @@ jobs:
           body: |
             Automatyczna migawka publicznej witryny https://taniecerotycznygdansk.pl/.
             Plik WACZ można otworzyć bezpośrednio w ReplayWeb.page.
-          files: ${{ steps.capture.outputs.path }}
+          files: archives/taniecerotycznygdansk-${{ steps.capture.outputs.date }}-${{ github.run_number }}.wacz
           draft: false
           prerelease: false
           make_latest: true
