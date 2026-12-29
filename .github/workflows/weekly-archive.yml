@@ -115,14 +115,15 @@ jobs:
               h=(urlparse(row.get("url","")).hostname or "").lower()
               return h in (host,"www."+host)
           discovered=[r for r in seeds+extras if in_scope(r)]
-          archived={r.get("url") for r in discovered if r.get("url")}
+          # A URL is counted as archived only when Browsertrix recorded a payload filename; seed listing alone is not proof of capture.
+          archived={r.get("url") for r in discovered if r.get("url") and r.get("filename")}
           skipped_scope=[r for r in skipped if in_scope(r)]
           # Do not retry policy/scope exclusions or content duplicates.
           permanent={"duplicate","robotsTxt","outOfScope","redirectToExcluded"}
           unresolved=[r for r in skipped_scope if r.get("reason") not in permanent and r.get("url") not in archived]
           retry_urls=sorted({r.get("url") for r in unresolved if r.get("url")})
           required={"https://taniecerotycznygdansk.pl/stronaglowna.htm","https://taniecerotycznygdansk.pl/grafik.htm"}
-          missing=sorted(required-{r.get("url") for r in seeds})
+          missing=sorted(required-archived)
           report={"host":host,"discovered_count":len(archived),"discovered_urls":sorted(archived),
                   "skipped_count":len(skipped_scope),"duplicate_count":sum(r.get("reason")=="duplicate" for r in skipped_scope),
                   "unresolved_count":len(retry_urls),
