@@ -55,15 +55,32 @@ jobs:
           echo "size=$(stat -c%s "$TARGET")" >> "$GITHUB_OUTPUT"
           sha256sum "$TARGET"
 
-      - name: Publish WACZ on GitHub Pages
+      - name: Publish WACZ and archive manifest
         shell: bash
+        env:
+          ARCHIVE_DATE: ${{ steps.date.outputs.value }}
         run: |
           set -euo pipefail
           mkdir -p archives
           cp "${{ steps.archive.outputs.path }}" "archives/taniecerotycznygdansk-${{ steps.date.outputs.value }}.wacz"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f "archives/taniecerotycznygdansk-${{ steps.date.outputs.value }}.wacz"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          p = Path('archives/index.json')
+          items = json.loads(p.read_text()) if p.exists() else []
+          date = os.environ['ARCHIVE_DATE']
+          name = f'taniecerotycznygdansk-{date}.wacz'
+          tag = f'archive-{date}-{os.environ["GITHUB_RUN_NUMBER"]}'
+          url = f'https://github.com/mink8594/private-web-archive/releases/download/{tag}/{name}'
+          size = Path('archives', name).stat().st_size
+          items = [x for x in items if x.get('date') != date]
+          items.append({'date': date, 'name': name, 'size': size, 'url': url})
+          items.sort(key=lambda x: x['date'], reverse=True)
+          p.write_text(json.dumps(items, ensure_ascii=False, indent=2) + '\\n')
+          PY
+          git add -f "archives/taniecerotycznygdansk-${{ steps.date.outputs.value }}.wacz" archives/index.json
           git commit -m "Publish archive ${{ steps.date.outputs.value }}"
           git push
 
