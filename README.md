@@ -16,7 +16,7 @@ Cotygodniowe archiwum publicznej witryny https://taniecerotycznygdansk.pl/.
 Workflow: `.github/workflows/weekly-archive.yml`.
 
 1. Uruchamia Browsertrix Crawler w GitHub Actions.
-2. Archiwizuje host `taniecerotycznygdansk.pl`, zaczynając od strony głównej i `/stronaglowna.htm`.
+2. Archiwizuje host `taniecerotycznygdansk.pl`, zaczynając od `/stronaglowna.htm` (adresu docelowego przycisku „WCHODZĘ”) oraz `/grafik.htm`. Strona ostrzegawcza z bramką wejściową nie jest archiwizowana jako początek przeglądania. Odtwarzacz otwiera najpierw `/grafik.htm`, a kolejne podstrony są odkrywane z linków w obszarze strony po wejściu.
 3. Tworzy plik `taniecerotycznygdansk-YYYY-MM-DD.wacz`.
 4. Sprawdza, czy plik jest poprawnym archiwum ZIP, czy zawartość przechodzi test CRC i czy zawiera `datapackage.json`.
 5. Publikuje WACZ w katalogu `archives/`, aktualizuje `archives/index.json` i tworzy GitHub Release.
