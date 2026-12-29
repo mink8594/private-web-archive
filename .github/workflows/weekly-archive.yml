@@ -85,8 +85,55 @@ jobs:
             --workers 1 \
             --timeLimit 1200 \
             --text to-pages \
+            --reportSkipped \
             --generateWACZ \
             --collection "taniecerotycznygdansk-$DATE"
+          COLLECTION="$RUNNER_TEMP/crawls/collections/taniecerotycznygdansk-$DATE"
+          python3 - "$COLLECTION" "$GITHUB_WORKSPACE/page-audit.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          from urllib.parse import urlparse
+          collection, output = Path(sys.argv[1]), Path(sys.argv[2])
+          pages, reports = collection / "pages", collection / "reports"
+          def read_jsonl(path):
+              if not path.exists(): return []
+              result=[]
+              for number,line in enumerate(path.read_text(encoding="utf-8").splitlines(),1):
+                  if line.strip():
+                      try: result.append(json.loads(line))
+                      except json.JSONDecodeError as exc: raise SystemExit(f"Invalid JSONL {path}:{number}: {exc}")
+              return result
+          seed_file=pages / "pages.jsonl"
+          if not seed_file.exists(): raise SystemExit("PAGE AUDIT FAILED: pages/pages.jsonl is missing.")
+          seeds=read_jsonl(seed_file)
+          extras=read_jsonl(pages / "extraPages.jsonl")
+          skipped=read_jsonl(reports / "skippedPages.jsonl")
+          host="taniecerotycznygdansk.pl"
+          def in_scope(row):
+              hostname=(urlparse(row.get("url","")).hostname or "").lower()
+              return hostname in (host,"www."+host)
+          discovered=[row for row in seeds+extras if in_scope(row)]
+          skipped_scope=[row for row in skipped if in_scope(row)]
+          duplicate=[row for row in skipped_scope if row.get("reason")=="duplicate"]
+          unresolved=[row for row in skipped_scope if row.get("reason")!="duplicate"]
+          required={"https://taniecerotycznygdansk.pl/stronaglowna.htm","https://taniecerotycznygdansk.pl/grafik.htm"}
+          seed_urls={row.get("url") for row in seeds}
+          missing=sorted(required-seed_urls)
+          report={"host":host,"discovered_count":len({r.get("url") for r in discovered if r.get("url")}),
+                  "discovered_urls":sorted({r.get("url") for r in discovered if r.get("url")}),
+                  "skipped_count":len(skipped_scope),"duplicate_count":len(duplicate),
+                  "unresolved_count":len(unresolved),
+                  "unresolved":[{"url":r.get("url"),"reason":r.get("reason","unknown"),"seedUrl":r.get("seedUrl"),"depth":r.get("depth")} for r in unresolved],
+                  "missing_seeds":missing,"complete":not unresolved and not missing}
+          output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print("PAGE AUDIT: discovered",report["discovered_count"],"| skipped",report["skipped_count"],"| unresolved",report["unresolved_count"])
+          for row in report["unresolved"]: print("NOT ARCHIVED:",row["url"],"|",row["reason"])
+          if missing: print("MISSING REQUIRED SEEDS:",", ".join(missing))
+          if unresolved or missing: raise SystemExit("PAGE AUDIT FAILED: some discovered in-scope pages were not archived.")
+          PY
+          echo "audit_discovered=$(python3 -c 'import json;print(json.load(open("page-audit.json"))["discovered_count"])')" >> "$GITHUB_OUTPUT"
+          echo "audit_unresolved=$(python3 -c 'import json;print(json.load(open("page-audit.json"))["unresolved_count"])')" >> "$GITHUB_OUTPUT"
+          cp "$GITHUB_WORKSPACE/page-audit.json" "$RUNNER_TEMP/page-audit-$DATE.json"
           FILE="$(find "$RUNNER_TEMP/crawls" -type f -name '*.wacz' -size +0c | head -n 1)"
           test -n "$FILE"
           TARGET="$RUNNER_TEMP/taniecerotycznygdansk-$DATE.wacz"
@@ -167,7 +214,9 @@ jobs:
           state.pop("last_error_at",None)
           state_path.write_text(json.dumps(state,indent=2)+"\n")
           PY
-          git add -f "archives/taniecerotycznygdansk-${{ steps.capture.outputs.date }}.wacz" archives/index.json archives/retry-state.json
+          mkdir -p archives/audits
+          cp "$RUNNER_TEMP/page-audit-${{ steps.capture.outputs.date }}.json" "archives/audits/page-audit-${{ steps.capture.outputs.date }}.json"
+          git add -f "archives/taniecerotycznygdansk-${{ steps.capture.outputs.date }}.wacz" "archives/audits/page-audit-${{ steps.capture.outputs.date }}.json" archives/index.json archives/retry-state.json
           git commit -m "Publish archive ${{ steps.capture.outputs.date }}"
           git push
 
@@ -197,3 +246,17 @@ jobs:
           echo "- Capture outcome: ${{ steps.capture.outcome || 'skipped' }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- WACZ bytes: ${{ steps.capture.outputs.size || 'not created' }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- SHA-256: ${{ steps.capture.outputs.sha256 || 'not calculated' }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Discovered pages: ${{ steps.capture.outputs.audit_discovered || 'audit not completed' }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Unresolved skipped pages: ${{ steps.capture.outputs.audit_unresolved || 'audit not completed' }}" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f page-audit.json ]; then
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "### Page audit" >> "$GITHUB_STEP_SUMMARY"
+            python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          d=json.load(open("page-audit.json"))
+          print("- Complete:", d["complete"])
+          print("- Duplicate skips:", d["duplicate_count"])
+          for row in d["unresolved"]:
+              print("- NOT ARCHIVED:", row["url"], "—", row["reason"])
+          PY
+          fi
