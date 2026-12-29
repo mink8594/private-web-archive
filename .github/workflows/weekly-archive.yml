@@ -64,6 +64,11 @@ jobs:
           test -n "$ARCHIVE_UPLOAD_TOKEN" || (echo "Missing ARCHIVE_UPLOAD_TOKEN secret" && exit 1)
           python3 scripts/upload_to_gas.py "${{ steps.archive.outputs.path }}"
 
+      - name: Set up Python for R2 uploader
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Upload archive to public Cloudflare R2
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
