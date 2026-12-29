@@ -34,7 +34,7 @@ button{font:inherit;cursor:pointer}.nav{border:1px solid var(--line);background:
 <p class="notice">Archiwum jest publiczne. Odtwarzanie odbywa się w ReplayWeb.page.</p>
 </main>
 <script>
-const API='https://api.github.com/repos/mink8594/private-web-archive/releases?per_page=100';
+const API='./archives/index.json';
 const SITE='https://taniecerotycznygdansk.pl/';
 let archives=[],months=[],monthIndex=0,selected=null;
 const cal=document.getElementById('calendar'),title=document.getElementById('monthTitle'),statusEl=document.getElementById('status');
@@ -62,7 +62,7 @@ function choose(a){
 }
 async function load(){
  try{
-  const response=await fetch(API,{headers:{'Accept':'application/vnd.github+json'}});
+  const response=await fetch(API,{cache:'no-store'});
   if(!response.ok)throw new Error('GitHub API zwróciło HTTP '+response.status);
   const releases=await response.json();
   archives=releases.filter(r=>!r.draft&&!r.prerelease).flatMap(r=>(r.assets||[]).filter(x=>/^taniecerotycznygdansk-\d{4}-\d{2}-\d{2}\.wacz$/.test(x.name)).map(x=>({name:x.name,date:x.name.match(/(\d{4}-\d{2}-\d{2})/)[1],size:x.size,url:x.browser_download_url})));
