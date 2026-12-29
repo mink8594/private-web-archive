@@ -305,12 +305,22 @@ jobs:
               # directory; this metadata is not guaranteed to be copied into
               # the generated WACZ. Use it for the current crawl when needed.
               if not ids and item["date"] == os.environ["ARCHIVE_DATE"]:
-                  collection_ids = (
-                      Path(os.environ["RUNNER_TEMP"]) / "crawls" / "collections" /
-                      f"taniecerotycznygdansk-{item['date']}" / "crawlIds" / "crawlIds.txt"
-                  )
-                  if collection_ids.is_file():
-                      ids = [line.strip() for line in collection_ids.read_text().splitlines() if line.strip()]
+                  # Resolve the crawl ID from the actual Browsertrix collection
+                  # output. Do not assume the collection's parent directory.
+                  import subprocess
+                  collection_files = subprocess.check_output(
+                      ["find", os.environ["RUNNER_TEMP"] + "/crawls",
+                       "-type", "f", "-path", "*/crawlIds/crawlIds.txt"],
+                      text=True
+                  ).splitlines()
+                  for filename in collection_files:
+                      candidate_ids = [
+                          line.strip() for line in Path(filename).read_text().splitlines()
+                          if line.strip()
+                      ]
+                      if candidate_ids:
+                          ids = candidate_ids
+                          break
               if len(ids) != 1:
                   raise SystemExit(f"Expected one crawl ID for {path}, got {ids or 'none'}")
               crawl_id = ids[0]
