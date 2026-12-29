@@ -1,61 +1,165 @@
 <!DOCTYPE html>
-<html>
+<html lang="pl">
 <head>
   <base target="_top">
+  <meta charset="utf-8">
   <style>
-    body{font:15px system-ui,sans-serif;max-width:980px;margin:36px auto;padding:0 18px;color:#202124;background:#f8f9fa}
-    h1{font-size:26px}.card{background:white;border:1px solid #dadce0;border-radius:14px;padding:20px;margin:18px 0}
-    .muted{color:#5f6368}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
-    .day,.head{padding:10px 4px;text-align:center;border-radius:8px}.head{font-size:12px;color:#5f6368}
-    .day{background:#f1f3f4;min-height:32px}.saved{background:#d9ead3;font-weight:800;color:#137333}
-    .list{display:grid;gap:10px}.item{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid #eee;padding:10px 0}
-    a{color:#1967d2}.hint{background:#fff7e0;border-radius:8px;padding:12px;color:#5f4b00}
+    :root{color-scheme:light;--ink:#202124;--muted:#5f6368;--line:#dadce0;--blue:#1a73e8;--green:#188038;--bg:#f8fafd}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+    .wrap{max-width:1180px;margin:28px auto;padding:0 18px}
+    h1{font-size:27px;margin:0 0 6px}.sub{color:var(--muted);margin:0 0 22px}
+    .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0;box-shadow:0 1px 2px #0000000a}
+    .calendar-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+    .month-title{font-size:19px;font-weight:700;text-transform:capitalize}
+    button{font:inherit;cursor:pointer}
+    .nav{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 12px;color:var(--ink)}
+    .nav:disabled{opacity:.35;cursor:default}
+    .calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+    .weekday{text-align:center;color:var(--muted);font-size:12px;padding:5px}
+    .day{min-height:48px;border:1px solid transparent;border-radius:9px;background:#f1f3f4;color:#9aa0a6}
+    .day.available{background:#e6f4ea;color:var(--green);border-color:#c4e3ce;font-weight:700}
+    .day.available:hover{border-color:var(--green);background:#d7f0df}
+    .day.selected{outline:2px solid var(--blue);outline-offset:1px;background:#d2e3fc;color:#174ea6}
+    .day:disabled{cursor:default}
+    .legend{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;margin-top:12px}
+    .dot{width:11px;height:11px;border-radius:3px;background:#e6f4ea;border:1px solid #c4e3ce}
+    .selection{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .selection h2{font-size:18px;margin:0}.meta{color:var(--muted);font-size:13px;margin-top:4px}
+    .actions{display:flex;gap:9px;flex-wrap:wrap}
+    .primary,.secondary{display:inline-block;text-decoration:none;border-radius:9px;padding:9px 13px;font-weight:600}
+    .primary{background:var(--blue);color:#fff}.secondary{border:1px solid var(--line);color:#174ea6;background:#fff}
+    .viewer-shell{margin-top:16px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+    .viewer-bar{padding:10px 13px;background:#f1f3f4;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+    iframe{display:block;width:100%;height:min(76vh,850px);min-height:560px;border:0;background:#fff}
+    .empty{padding:28px 12px;text-align:center;color:var(--muted)}
+    .notice{font-size:13px;color:var(--muted);line-height:1.5;margin:12px 0 0}
+    @media(max-width:600px){.wrap{margin:16px auto;padding:0 10px}.card{padding:14px}.day{min-height:40px}.calendar{gap:4px}iframe{min-height:480px;height:70vh}}
   </style>
 </head>
 <body>
-  <h1>Prywatne archiwum</h1>
-  <p class="muted">taniecerotycznygdansk.pl · migawki przechowywane na Google Drive</p>
-  <div class="card">
-    <h2>Dostępne kopie</h2>
-    <? if (!archives.length) { ?>
-      <p class="muted">Nie ma jeszcze żadnej kopii. Uruchom pierwszy workflow w GitHub Actions.</p>
-    <? } else { ?>
-      <div class="list">
-        <? archives.forEach(function(a) { ?>
-          <div class="item">
-            <div><strong><?= a.date ?></strong><br><span class="muted"><?= (a.size/1024/1024).toFixed(2) ?> MB</span></div>
-            <a href="<?= a.url ?>" target="_blank" rel="noopener">Otwórz plik w Google Drive</a>
-          </div>
-        <? }); ?>
+  <main class="wrap">
+    <h1>Prywatne archiwum stron</h1>
+    <p class="sub">taniecerotycznygdansk.pl · historyczne migawki przechowywane na prywatnym Google Drive</p>
+
+    <section class="card">
+      <div class="calendar-head">
+        <button class="nav" id="prev" type="button" aria-label="Poprzedni miesiąc">‹</button>
+        <div class="month-title" id="monthTitle">Kalendarz</div>
+        <button class="nav" id="next" type="button" aria-label="Następny miesiąc">›</button>
       </div>
-      <p class="hint">Aby odtworzyć migawkę: pobierz plik WACZ z Drive, otwórz <a href="https://replayweb.page/" target="_blank" rel="noopener">ReplayWeb.page</a> i wczytaj pobrany plik. Prywatny plik Drive nie jest publicznie dostępny dla zewnętrznego odtwarzacza.</p>
-    <? } ?>
-  </div>
-  <div class="card"><h2>Kalendarz</h2><p class="muted">Zielone daty oznaczają zapisane migawki.</p><div id="calendar"></div></div>
+      <div class="calendar" id="calendar"></div>
+      <div class="legend"><span class="dot"></span> Dzień z dostępną migawką — kliknij, aby ją obejrzeć.</div>
+      <p class="notice">Zielone daty oznaczają zapisane kopie. Szare dni nie mają archiwum.</p>
+    </section>
+
+    <section class="card" id="viewerCard">
+      <div class="empty" id="emptyState">Wybierz zielony dzień w kalendarzu, aby wyświetlić zachowaną wersję strony.</div>
+      <div id="viewerContent" hidden>
+        <div class="selection">
+          <div>
+            <h2 id="selectedTitle">Archiwum</h2>
+            <div class="meta" id="selectedMeta"></div>
+          </div>
+          <div class="actions">
+            <a class="primary" id="openReplay" href="#" target="_blank" rel="noopener">Otwórz odtwarzacz w nowej karcie</a>
+            <a class="secondary" id="openDrive" href="#" target="_blank" rel="noopener">Plik w Google Drive</a>
+          </div>
+        </div>
+        <div class="viewer-shell">
+          <div class="viewer-bar">Odtwarzacz ReplayWeb.page · prywatny plik z Google Drive</div>
+          <iframe id="replayFrame" title="Historyczna wersja strony" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen></iframe>
+        </div>
+        <p class="notice" id="authHint">Przy pierwszym otwarciu Google może poprosić o autoryzację dostępu do pliku. Jeśli podgląd w tym oknie nie załaduje się, użyj przycisku „Otwórz odtwarzacz w nowej karcie”.</p>
+      </div>
+    </section>
+
+    <p class="notice">Dostęp do kopii kontroluje Google Drive. Konto używane do przeglądania musi mieć uprawnienia do folderu oraz zainstalowaną integrację ReplayWeb.page z Google Drive.</p>
+  </main>
+
   <script>
-    const archiveDates = <?!= JSON.stringify(archives.map(a => a.date)) ?>;
-    const root = document.getElementById('calendar');
-    const saved = new Set(archiveDates);
-    const months = [...new Set(archiveDates.map(d => d.slice(0,7)))].sort().reverse();
-    if (!months.length) root.textContent = 'Kalendarz pojawi się po wykonaniu pierwszej kopii.';
-    months.forEach(key => {
-      const [year, month] = key.split('-').map(Number);
-      const first = new Date(Date.UTC(year, month-1, 1));
-      const count = new Date(Date.UTC(year, month, 0)).getUTCDate();
-      const offset = (first.getUTCDay()+6)%7;
-      const section = document.createElement('section');
-      const heading = document.createElement('h3');
-      heading.textContent = new Intl.DateTimeFormat('pl-PL',{month:'long',year:'numeric',timeZone:'UTC'}).format(first);
-      section.appendChild(heading);
-      const grid = document.createElement('div'); grid.className = 'calendar';
-      ['Pn','Wt','Śr','Cz','Pt','So','Nd'].forEach(label => {const e=document.createElement('div');e.className='head';e.textContent=label;grid.appendChild(e);});
-      for(let i=0;i<offset;i++) grid.appendChild(document.createElement('div'));
-      for(let day=1;day<=count;day++){
-        const date=key+'-'+String(day).padStart(2,'0');
-        const cell=document.createElement('div');cell.className='day'+(saved.has(date)?' saved':'');cell.textContent=day;grid.appendChild(cell);
+    const ARCHIVES = <?!= archivesJson ?>;
+    const SITE_URL = <?!= JSON.stringify(siteUrl) ?>;
+    const byDate = new Map(ARCHIVES.map(item => [item.date, item]));
+    const months = [...new Set(ARCHIVES.map(item => item.date.slice(0,7)))].sort();
+    let monthIndex = Math.max(0, months.length - 1);
+    let selectedDate = null;
+
+    const calendar = document.getElementById('calendar');
+    const monthTitle = document.getElementById('monthTitle');
+    const prev = document.getElementById('prev');
+    const next = document.getElementById('next');
+
+    function renderCalendar() {
+      calendar.replaceChildren();
+      if (!months.length) {
+        monthTitle.textContent = 'Brak archiwów';
+        prev.disabled = next.disabled = true;
+        const message = document.createElement('div');
+        message.className = 'empty';
+        message.textContent = 'Kalendarz wypełni się po zapisaniu pierwszej migawki.';
+        message.style.gridColumn = '1 / -1';
+        calendar.appendChild(message);
+        return;
       }
-      section.appendChild(grid);root.appendChild(section);
-    });
+
+      const key = months[monthIndex];
+      const [year, month] = key.split('-').map(Number);
+      const first = new Date(Date.UTC(year, month - 1, 1));
+      const count = new Date(Date.UTC(year, month, 0)).getUTCDate();
+      const offset = (first.getUTCDay() + 6) % 7;
+      monthTitle.textContent = new Intl.DateTimeFormat('pl-PL', {month:'long', year:'numeric', timeZone:'UTC'}).format(first);
+      prev.disabled = monthIndex === 0;
+      next.disabled = monthIndex === months.length - 1;
+
+      ['Pn','Wt','Śr','Cz','Pt','So','Nd'].forEach(label => {
+        const el = document.createElement('div');
+        el.className = 'weekday';
+        el.textContent = label;
+        calendar.appendChild(el);
+      });
+      for (let i=0; i<offset; i++) calendar.appendChild(document.createElement('div'));
+
+      for (let day=1; day<=count; day++) {
+        const date = key + '-' + String(day).padStart(2,'0');
+        const archive = byDate.get(date);
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'day' + (archive ? ' available' : '') + (date === selectedDate ? ' selected' : '');
+        button.textContent = String(day);
+        button.disabled = !archive;
+        button.setAttribute('aria-label', archive ? 'Otwórz archiwum z dnia ' + date : 'Brak archiwum dnia ' + date);
+        if (archive) button.addEventListener('click', () => selectArchive(archive));
+        calendar.appendChild(button);
+      }
+    }
+
+    function replayUrl(archive) {
+      const source = 'googledrive://' + archive.id;
+      return 'https://replayweb.page/?source=' + encodeURIComponent(source) +
+        '#view=replay&url=' + encodeURIComponent(SITE_URL);
+    }
+
+    function selectArchive(archive) {
+      selectedDate = archive.date;
+      const url = replayUrl(archive);
+      document.getElementById('emptyState').hidden = true;
+      document.getElementById('viewerContent').hidden = false;
+      document.getElementById('selectedTitle').textContent = 'Migawka z ' + archive.date;
+      document.getElementById('selectedMeta').textContent =
+        (archive.size / 1024 / 1024).toFixed(2) + ' MB · ' + archive.name;
+      document.getElementById('openReplay').href = url;
+      document.getElementById('openDrive').href = 'https://drive.google.com/file/d/' + encodeURIComponent(archive.id) + '/view';
+      document.getElementById('replayFrame').src = url;
+      renderCalendar();
+      document.getElementById('viewerCard').scrollIntoView({behavior:'smooth', block:'start'});
+    }
+
+    prev.addEventListener('click', () => { if (monthIndex > 0) { monthIndex--; renderCalendar(); } });
+    next.addEventListener('click', () => { if (monthIndex < months.length - 1) { monthIndex++; renderCalendar(); } });
+
+    renderCalendar();
+    if (ARCHIVES.length) selectArchive(ARCHIVES[ARCHIVES.length - 1]);
   </script>
 </body>
 </html>
