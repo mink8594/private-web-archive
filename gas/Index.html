@@ -41,7 +41,7 @@
 <body>
   <main class="wrap">
     <h1>Prywatne archiwum stron</h1>
-    <p class="sub">taniecerotycznygdansk.pl · cotygodniowe migawki z publicznym odtwarzaniem</p>
+    <p class="sub">taniecerotycznygdansk.pl · cotygodniowe migawki przechowywane na Google Drive</p>
 
     <section class="card">
       <div class="calendar-head">
@@ -68,14 +68,14 @@
           </div>
         </div>
         <div class="viewer-shell">
-          <div class="viewer-bar">Odtwarzacz ReplayWeb.page · publiczny plik WACZ z Cloudflare R2</div>
+          <div class="viewer-bar">Odtwarzacz ReplayWeb.page · archiwum Google Drive</div>
           <replay-web-page id="replayViewer" url="https://taniecerotycznygdansk.pl/" embed="default"></replay-web-page>
         </div>
-        <p class="notice" id="authHint">Archiwum jest odtwarzane bezpośrednio z publicznego magazynu Cloudflare R2. Nie wymaga logowania do Google ani pobierania pliku na komputer.</p>
+        <p class="notice" id="authHint">ReplayWeb.page otwiera archiwum z Google Drive. W zależności od rozmiaru pliku może wymagać autoryzacji konta Google z dostępem do pliku.</p>
       </div>
     </section>
 
-    <p class="notice">Google Drive przechowuje kopię zapasową. Publiczny odtwarzacz korzysta z osobnej kopii WACZ w Cloudflare R2.</p>
+    <p class="notice">Archiwa są przechowywane na Google Drive konta technicznego.</p>
   </main>
 
   <script>
@@ -136,8 +136,8 @@
     }
 
     function replayUrl(archive) {
-      if (!archive.publicUrl) return 'https://replayweb.page/';
-      return 'https://replayweb.page/?source=' + encodeURIComponent(archive.publicUrl) +
+      const source = archive.publicUrl || ('googledrive://' + archive.id);
+      return 'https://replayweb.page/?source=' + encodeURIComponent(source) +
         '#view=replay&url=' + encodeURIComponent(SITE_URL);
     }
 
@@ -152,15 +152,8 @@
       document.getElementById('openReplay').href = url;
       document.getElementById('openDrive').href = 'https://drive.google.com/file/d/' + encodeURIComponent(archive.id) + '/view';
       const viewer = document.getElementById('replayViewer');
-      if (archive.publicUrl) {
-        viewer.setAttribute('source', archive.publicUrl);
-        viewer.setAttribute('url', SITE_URL);
-      } else {
-        viewer.removeAttribute('source');
-        viewer.removeAttribute('url');
-        document.getElementById('authHint').textContent =
-          'Odtwarzanie R2 nie jest jeszcze skonfigurowane. Dodaj właściwość R2_PUBLIC_BASE_URL w ustawieniach projektu Apps Script panelu.';
-      }
+      viewer.setAttribute('source', archive.publicUrl || ('googledrive://' + archive.id));
+      viewer.setAttribute('url', SITE_URL);
       renderCalendar();
       document.getElementById('viewerCard').scrollIntoView({behavior:'smooth', block:'start'});
     }
