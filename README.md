@@ -18,7 +18,9 @@ Workflow: `.github/workflows/weekly-archive.yml`.
 1. Uruchamia Browsertrix Crawler w GitHub Actions.
 2. Archiwizuje host `taniecerotycznygdansk.pl`, zaczynając od `/stronaglowna.htm` (adresu docelowego przycisku „WCHODZĘ”) oraz `/grafik.htm`. Strona ostrzegawcza z bramką wejściową nie jest archiwizowana jako początek przeglądania. Odtwarzacz otwiera najpierw `/grafik.htm`, a kolejne podstrony są odkrywane z linków w obszarze strony po wejściu.
 3. Tworzy plik `taniecerotycznygdansk-YYYY-MM-DD.wacz`.
-4. Sprawdza, czy plik jest poprawnym archiwum ZIP, czy zawartość przechodzi test CRC i czy zawiera `datapackage.json`.
+4. Uruchamia raport pominiętych stron Browsertrix (`--reportSkipped`) i porównuje odkryte podstrony w obrębie hosta z listą adresów pominiętych. Brak raportu, brak wymaganej strony startowej lub pominięta podstrona wewnętrzna powodują niepowodzenie próby i uruchomienie harmonogramu ponowień. Duplikaty treści są osobno raportowane.
+5. Zapisuje raport kontroli w `archives/audits/page-audit-YYYY-MM-DD.json`, zawierający listę odkrytych adresów, liczbę pominięć i przyczyny.
+6. Sprawdza, czy plik jest poprawnym archiwum ZIP, czy zawartość przechodzi test CRC i czy zawiera `datapackage.json`.
 5. Publikuje WACZ w katalogu `archives/`, aktualizuje `archives/index.json` i tworzy GitHub Release.
 
 Harmonogram: sobota 01:00 UTC (02:00 w Polsce zimą, 03:00 latem). Workflow można uruchomić ręcznie w zakładce Actions.
@@ -41,6 +43,8 @@ Pliki odtwarzacza:
 Biblioteka ReplayWeb.page jest przypięta do wersji 2.6.0.
 
 ## Weryfikacja i utrzymanie
+
+Każda próba kończy się audytem pokrycia. „Kompletne” oznacza: wszystkie adresy podstron odkryte przez Browsertrix w obrębie hosta zostały uwzględnione, nie ma nierozwiązanych wpisów w `skippedPages.jsonl`, a oba adresy startowe są obecne. Duplikaty są wyszczególnione oddzielnie. Audyt nie dowodzi istnienia stron, do których crawler nie dotarł (np. ukrytych za formularzem, logowaniem lub skryptem bez linków).
 
 Po każdej zmianie workflow należy sprawdzić:
 - wynik uruchomienia GitHub Actions;
