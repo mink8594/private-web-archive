@@ -78,7 +78,7 @@ jobs:
           items = [x for x in items if x.get('date') != date]
           items.append({'date': date, 'name': name, 'size': size, 'url': url})
           items.sort(key=lambda x: x['date'], reverse=True)
-          p.write_text(json.dumps(items, ensure_ascii=False, indent=2) + '\\n')
+          p.write_text(json.dumps(items, ensure_ascii=False, indent=2) + '\n')
           PY
           git add -f "archives/taniecerotycznygdansk-${{ steps.date.outputs.value }}.wacz" archives/index.json
           git commit -m "Publish archive ${{ steps.date.outputs.value }}"
