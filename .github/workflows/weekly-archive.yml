@@ -1,0 +1,66 @@
+name: Weekly website archive
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Saturday 01:00 UTC = 02:00 Poland winter / 03:00 summer.
+    - cron: "0 1 * * 6"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-website-archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set archive date
+        id: date
+        shell: bash
+        run: echo "value=$(date -u +'%Y-%m-%d')" >> "$GITHUB_OUTPUT"
+      - name: Run Browsertrix Crawler
+        run: |
+          mkdir -p "$RUNNER_TEMP/crawls"
+          docker run --rm \
+            -v "$RUNNER_TEMP/crawls:/crawls" \
+            webrecorder/browsertrix-crawler:latest \
+            crawl \
+            --url "https://taniecerotycznygdansk.pl/" \
+            --url "https://taniecerotycznygdansk.pl/stronaglowna.htm" \
+            --scopeType host \
+            --workers 1 \
+            --limit 300 \
+            --timeLimit 900 \
+            --text to-pages \
+            --generateWACZ \
+            --collection "taniecerotycznygdansk-${{ steps.date.outputs.value }}"
+      - name: Locate and validate WACZ
+        id: archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          FILE="$(find "$RUNNER_TEMP/crawls/collections" -type f -name '*.wacz' -size +0c | head -n 1)"
+          test -n "$FILE"
+          echo "path=$FILE" >> "$GITHUB_OUTPUT"
+          echo "size=$(stat -c%s "$FILE")" >> "$GITHUB_OUTPUT"
+          sha256sum "$FILE"
+      - name: Upload archive to technical Google Drive
+        env:
+          ARCHIVE_UPLOAD_URL: ${{ secrets.ARCHIVE_UPLOAD_URL }}
+          ARCHIVE_UPLOAD_TOKEN: ${{ secrets.ARCHIVE_UPLOAD_TOKEN }}
+        run: |
+          test -n "$ARCHIVE_UPLOAD_URL" || (echo "Missing ARCHIVE_UPLOAD_URL secret" && exit 1)
+          test -n "$ARCHIVE_UPLOAD_TOKEN" || (echo "Missing ARCHIVE_UPLOAD_TOKEN secret" && exit 1)
+          python3 scripts/upload_to_gas.py "${{ steps.archive.outputs.path }}"
+      - name: Summary
+        if: always()
+        run: |
+          echo "## Website archive" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Date (UTC): ${{ steps.date.outputs.value }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- WACZ bytes: ${{ steps.archive.outputs.size || 'not created' }}" >> "$GITHUB_STEP_SUMMARY"
