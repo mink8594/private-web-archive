@@ -50,7 +50,7 @@
  <p class="notice">Pasek roczny i miesięczny pokazuje okresy, w których wykonano migawki. Lista jest pobierana z publicznego repozytorium.</p>
  <div id="status" class="status" role="status">Pobieranie listy archiwów…</div>
 </section>
-<section class="card" id="details"><div class="empty">Wybierz zielony dzień w kalendarzu.</div></section>
+<section class="card" id="details"><div class="empty">Kliknij zielony dzień w kalendarzu, aby od razu otworzyć tę migawkę w odtwarzaczu.</div></section>
 <p class="notice">Odtwarzanie odbywa się w ReplayWeb.page. Strzałki w odtwarzaczu przełączają migawki z zachowaniem adresu aktualnej podstrony.</p>
 </main>
 <script>
@@ -78,20 +78,21 @@ function render(){
  for(let d=1;d<=count;d++){const date=key+'-'+pad(d),a=byDate.get(date),b=document.createElement('button');b.type='button';b.className='day'+(a?' available':'')+(date===selected?' selected':'');b.textContent=d;b.disabled=!a;b.setAttribute('aria-label',(a?'Otwórz migawkę ':'Brak migawki ')+date);if(a)b.addEventListener('click',()=>choose(a));cal.append(b);}
 }
 function choose(a){
- selected=a.date;render();const d=document.getElementById('details'),link=replayLink(a),mb=(a.size/1024/1024).toFixed(2);d.replaceChildren();
- const head=document.createElement('div');head.className='archive-head';const info=document.createElement('div'),h=document.createElement('h2'),meta=document.createElement('div');
- h.textContent='Migawka z '+a.date;meta.className='meta';meta.textContent=mb+' MB · '+a.name;info.append(h,meta);
- const actions=document.createElement('div');actions.className='actions';const open=document.createElement('a');open.className='primary';open.href=link;open.target='_blank';open.rel='noopener';open.textContent='Otwórz w ReplayWeb.page';
- const raw=document.createElement('a');raw.className='secondary';raw.href=archiveUrl(a);raw.target='_blank';raw.rel='noopener';raw.textContent='Plik WACZ na GitHub';actions.append(open,raw);head.append(info,actions);d.append(head);
- const note=document.createElement('p');note.className='notice';note.textContent='Odtwarzacz otworzy grafik.htm. W nim można przechodzić do tej samej podstrony w poprzednich lub następnych migawkach.';d.append(note);
+ selected=a.date;render();
+ const requestedUrl=document.getElementById('homeUrl').value.trim();
+ let url=requestedUrl;
+ if(url&&!/^https?:\\/\\//i.test(url))url='https://taniecerotycznygdansk.pl/'+url.replace(/^\\/+/, '');
+ // A calendar date is the direct action: open its replay immediately,
+ // preserving the URL entered in the address field.
+ window.location.href=replayLink(a,url);
 }
 async function load(){
  try{
   const response=await fetch(API,{cache:'no-store'});if(!response.ok)throw new Error('GitHub API zwróciło HTTP '+response.status);
-  const items=await response.json();archives=items.filter(x=>/^taniecerotycznygdansk-\d{4}-\d{2}-\d{2}\.wacz$/.test(x.name)).map(x=>({name:x.name,date:x.date,size:x.size,url:x.url}));
+  const items=await response.json();archives=items.filter(x=>/^taniecerotycznygdansk-\d{4}-\d{2}-\d{2}(?:-\d+)?\.wacz$/i.test(x.name)).map(x=>({name:x.name,date:x.date,size:x.size,url:x.url}));
   archives.sort((a,b)=>b.date.localeCompare(a.date));months=[...new Set(archives.map(a=>a.date.slice(0,7)))].sort();monthIndex=Math.max(0,months.length-1);
   statusEl.textContent=archives.length?'Znaleziono '+archives.length+' migawek.':'Repozytorium nie zawiera jeszcze opublikowanych migawek.';
-  render();if(archives.length)choose(archives[0]);
+  render();
  }catch(e){statusEl.className='status error';statusEl.textContent='Nie udało się pobrać listy archiwów: '+e.message+'. Odśwież stronę za chwilę.';title.textContent='Błąd ładowania';}
 }
 document.getElementById('prev').addEventListener('click',()=>{if(monthIndex>0){monthIndex--;render();}});
