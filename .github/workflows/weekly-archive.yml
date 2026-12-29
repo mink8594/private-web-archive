@@ -3,8 +3,8 @@ name: Weekly website archive
 on:
   workflow_dispatch:
   schedule:
-    # Saturday 01:00 UTC = 02:00 Poland winter / 03:00 summer.
-    - cron: "0 1 * * 6"
+    # Hourly scheduler: weekly run plus exponential retries after failures.
+    - cron: "0 * * * *"
 
 permissions:
   contents: write
@@ -16,19 +16,65 @@ concurrency:
 jobs:
   archive:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set archive date
-        id: date
+      - name: Decide whether an archive attempt is due
+        id: gate
         shell: bash
-        run: echo "value=$(date -u +'%Y-%m-%d')" >> "$GITHUB_OUTPUT"
-
-      - name: Run Browsertrix Crawler
         run: |
+          python3 - <<'PY'
+          import json, os
+          from datetime import datetime, timezone, timedelta
+          from pathlib import Path
+          p = Path("archives/retry-state.json")
+          state = json.loads(p.read_text()) if p.exists() else {
+              "last_scheduled_date": None, "retry_after": None, "retry_count": 0
+          }
+          now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
+          manual = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+          due_retry = bool(state.get("retry_after")) and now >= datetime.fromisoformat(state["retry_after"])
+          weekly = now.weekday() == 5 and now.hour == 1 and state.get("last_scheduled_date") != now.date().isoformat()
+          run = manual or due_retry or weekly
+          reason = "manual" if manual else ("retry" if due_retry else ("weekly" if weekly else "not-due"))
+          if weekly:
+              state["last_scheduled_date"] = now.date().isoformat()
+          if due_retry:
+              state["retry_after"] = None
+          p.parent.mkdir(parents=True, exist_ok=True)
+          p.write_text(json.dumps(state, indent=2) + "\n")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"run={'true' if run else 'false'}\n")
+              out.write(f"reason={reason}\n")
+          print(f"UTC={now.isoformat()} run={run} reason={reason} retry_count={state.get('retry_count',0)}")
+          PY
+        env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+
+      - name: Persist attempt state
+        if: steps.gate.outputs.run == 'true'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add archives/retry-state.json
+          git commit -m "Record archive attempt state" || true
+          git push
+
+      - name: Check website and create WACZ
+        id: capture
+        if: steps.gate.outputs.run == 'true'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          DATE="$(date -u +'%Y-%m-%d')"
           mkdir -p "$RUNNER_TEMP/crawls"
+          # Fail early if the site or the post-entry seed pages are unavailable.
+          curl -fLsS --connect-timeout 20 --max-time 60 "https://taniecerotycznygdansk.pl/stronaglowna.htm" -o /dev/null
+          curl -fLsS --connect-timeout 20 --max-time 60 "https://taniecerotycznygdansk.pl/grafik.htm" -o /dev/null
           docker run --rm \
             -v "$RUNNER_TEMP/crawls:/crawls" \
             webrecorder/browsertrix-crawler:latest \
@@ -40,16 +86,10 @@ jobs:
             --timeLimit 1200 \
             --text to-pages \
             --generateWACZ \
-            --collection "taniecerotycznygdansk-${{ steps.date.outputs.value }}"
-
-      - name: Locate, name and validate WACZ
-        id: archive
-        shell: bash
-        run: |
-          set -euo pipefail
+            --collection "taniecerotycznygdansk-$DATE"
           FILE="$(find "$RUNNER_TEMP/crawls" -type f -name '*.wacz' -size +0c | head -n 1)"
           test -n "$FILE"
-          TARGET="$RUNNER_TEMP/taniecerotycznygdansk-${{ steps.date.outputs.value }}.wacz"
+          TARGET="$RUNNER_TEMP/taniecerotycznygdansk-$DATE.wacz"
           cp "$FILE" "$TARGET"
           python3 - "$TARGET" <<'PY'
           import sys, zipfile
@@ -65,59 +105,95 @@ jobs:
                   raise SystemExit("WACZ validation failed: datapackage.json is missing")
           size = path.stat().st_size
           if size <= 0 or size >= 90 * 1024 * 1024:
-              raise SystemExit(f"WACZ size outside safe GitHub repository limit: {size} bytes")
+              raise SystemExit(f"WACZ size outside safe GitHub limit: {size} bytes")
           print(f"Validated WACZ: {size} bytes")
           PY
           echo "path=$TARGET" >> "$GITHUB_OUTPUT"
+          echo "date=$DATE" >> "$GITHUB_OUTPUT"
           echo "size=$(stat -c%s "$TARGET")" >> "$GITHUB_OUTPUT"
           echo "sha256=$(sha256sum "$TARGET" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
+      - name: Schedule exponential retry after failure
+        if: steps.gate.outputs.run == 'true' && steps.capture.outcome == 'failure'
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from datetime import datetime, timezone, timedelta
+          from pathlib import Path
+          p=Path("archives/retry-state.json")
+          state=json.loads(p.read_text()) if p.exists() else {}
+          count=int(state.get("retry_count",0))
+          delay=min(2 ** count, 24)
+          now=datetime.now(timezone.utc)
+          state["retry_count"]=count+1
+          state["retry_after"]=(now+timedelta(hours=delay)).replace(minute=0,second=0,microsecond=0).isoformat()
+          state["last_error_at"]=now.isoformat()
+          p.write_text(json.dumps(state,indent=2)+"\n")
+          print(f"Attempt failed; next retry in {delay} hour(s), at {state['retry_after']}")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add archives/retry-state.json
+          git commit -m "Schedule archive retry" || true
+          git push
+
       - name: Publish WACZ and archive manifest
+        if: steps.gate.outputs.run == 'true' && steps.capture.outcome == 'success'
         shell: bash
         env:
-          ARCHIVE_DATE: ${{ steps.date.outputs.value }}
+          ARCHIVE_DATE: ${{ steps.capture.outputs.date }}
         run: |
           set -euo pipefail
           mkdir -p archives
-          cp "${{ steps.archive.outputs.path }}" "archives/taniecerotycznygdansk-${{ steps.date.outputs.value }}.wacz"
+          cp "${{ steps.capture.outputs.path }}" "archives/taniecerotycznygdansk-${{ steps.capture.outputs.date }}.wacz"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python3 - <<'PY'
           import json, os
           from pathlib import Path
-          p = Path('archives/index.json')
-          items = json.loads(p.read_text()) if p.exists() else []
-          date = os.environ['ARCHIVE_DATE']
-          name = f'taniecerotycznygdansk-{date}.wacz'
-          tag = f'archive-{date}-{os.environ["GITHUB_RUN_NUMBER"]}'
-          url = f'./archives/{name}'
-          size = Path('archives', name).stat().st_size
-          items = [x for x in items if x.get('date') != date]
-          items.append({'date': date, 'name': name, 'size': size, 'url': url})
-          items.sort(key=lambda x: x['date'], reverse=True)
-          p.write_text(json.dumps(items, ensure_ascii=False, indent=2) + '\n')
+          p=Path("archives/index.json")
+          items=json.loads(p.read_text()) if p.exists() else []
+          date=os.environ["ARCHIVE_DATE"]
+          name=f"taniecerotycznygdansk-{date}.wacz"
+          size=Path("archives",name).stat().st_size
+          items=[x for x in items if x.get("date") != date]
+          items.append({"date":date,"name":name,"size":size,"url":f"./archives/{name}"})
+          items.sort(key=lambda x:x["date"],reverse=True)
+          p.write_text(json.dumps(items,ensure_ascii=False,indent=2)+"\n")
+          state_path=Path("archives/retry-state.json")
+          state=json.loads(state_path.read_text()) if state_path.exists() else {}
+          state.update({"retry_after":None,"retry_count":0,"last_success_date":date})
+          state.pop("last_error_at",None)
+          state_path.write_text(json.dumps(state,indent=2)+"\n")
           PY
-          git add -f "archives/taniecerotycznygdansk-${{ steps.date.outputs.value }}.wacz" archives/index.json
-          git commit -m "Publish archive ${{ steps.date.outputs.value }}"
+          git add -f "archives/taniecerotycznygdansk-${{ steps.capture.outputs.date }}.wacz" archives/index.json archives/retry-state.json
+          git commit -m "Publish archive ${{ steps.capture.outputs.date }}"
           git push
 
       - name: Publish public archive release
+        if: steps.gate.outputs.run == 'true' && steps.capture.outcome == 'success'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: archive-${{ steps.date.outputs.value }}-${{ github.run_number }}
-          name: Migawka ${{ steps.date.outputs.value }}
+          tag_name: archive-${{ steps.capture.outputs.date }}-${{ github.run_number }}
+          name: Migawka ${{ steps.capture.outputs.date }}
           body: |
             Automatyczna migawka publicznej witryny https://taniecerotycznygdansk.pl/.
             Plik WACZ można otworzyć bezpośrednio w ReplayWeb.page.
-          files: ${{ steps.archive.outputs.path }}
+          files: ${{ steps.capture.outputs.path }}
           draft: false
           prerelease: false
           make_latest: true
+
+      - name: Fail run if capture failed (retry is scheduled)
+        if: steps.gate.outputs.run == 'true' && steps.capture.outcome == 'failure'
+        run: exit 1
 
       - name: Summary
         if: always()
         run: |
           echo "## Website archive" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Date (UTC): ${{ steps.date.outputs.value }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- WACZ bytes: ${{ steps.archive.outputs.size || 'not created' }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- SHA-256: ${{ steps.archive.outputs.sha256 || 'not calculated' }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Attempt: ${{ steps.gate.outputs.reason || 'not due' }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Capture outcome: ${{ steps.capture.outcome || 'skipped' }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- WACZ bytes: ${{ steps.capture.outputs.size || 'not created' }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- SHA-256: ${{ steps.capture.outputs.sha256 || 'not calculated' }}" >> "$GITHUB_STEP_SUMMARY"
