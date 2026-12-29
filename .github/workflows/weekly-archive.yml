@@ -272,10 +272,37 @@ jobs:
           state.pop("last_error_at",None)
           state_path.write_text(json.dumps(state,indent=2)+"\n")
           PY
+          # Build a MultiWACZ manifest so replay can resolve revisit records
+          # from every earlier snapshot. Keep every indexed archive available.
+          python3 - <<'PY'
+          import hashlib, json, zipfile
+          from pathlib import Path
+          index = json.loads(Path("archives/index.json").read_text())
+          resources = []
+          for item in sorted(index, key=lambda x: x["date"]):
+              path = Path("archives") / item["name"]
+              with zipfile.ZipFile(path) as zf:
+                  candidates = [n for n in zf.namelist() if n.endswith("crawlIds.txt")]
+                  if not candidates:
+                      raise SystemExit(f"Missing crawlIds.txt in {path}")
+                  ids = [line.strip() for line in zf.read(candidates[0]).decode("utf-8").splitlines() if line.strip()]
+                  if len(ids) != 1:
+                      raise SystemExit(f"Expected one crawl ID in {path}, got {ids}")
+                  crawl_id = ids[0]
+              digest = hashlib.sha256(path.read_bytes()).hexdigest()
+              resources.append({
+                  "name": item["name"], "path": "./" + item["name"],
+                  "hash": digest, "size": path.stat().st_size, "crawlId": crawl_id
+              })
+          Path("archives/multiwacz.json").write_text(
+              json.dumps({"resources": resources}, ensure_ascii=False, indent=2) + "\\n"
+          )
+          print(f"MultiWACZ manifest: {len(resources)} archives")
+          PY
           mkdir -p archives/audits
           cp "$RUNNER_TEMP/page-audit-${{ steps.capture.outputs.date }}.json" "archives/audits/page-audit-${{ steps.capture.outputs.date }}.json"
           cp archive-health.json "archives/audits/archive-health-${{ steps.capture.outputs.date }}.json"
-          git add -f "archives/taniecerotycznygdansk-${{ steps.capture.outputs.date }}.wacz" "archives/audits/page-audit-${{ steps.capture.outputs.date }}.json" "archives/audits/archive-health-${{ steps.capture.outputs.date }}.json" archives/index.json archives/retry-state.json
+          git add -f "archives/taniecerotycznygdansk-${{ steps.capture.outputs.date }}.wacz" "archives/audits/page-audit-${{ steps.capture.outputs.date }}.json" "archives/audits/archive-health-${{ steps.capture.outputs.date }}.json" archives/index.json archives/multiwacz.json archives/retry-state.json
           git commit -m "Publish archive ${{ steps.capture.outputs.date }}"
           git push
 
