@@ -90,7 +90,6 @@ jobs:
             --collection "taniecerotycznygdansk-$DATE"
           COLLECTION="$RUNNER_TEMP/crawls/collections/taniecerotycznygdansk-$DATE"
           AUDIT="$GITHUB_WORKSPACE/page-audit.json"
-          AUDIT="$GITHUB_WORKSPACE/page-audit.json"
           RETRY_LIST="$RUNNER_TEMP/retry-urls.txt"
           for RETRY_ROUND in 0 1 2; do
             python3 scripts/audit_archive.py "$COLLECTION" --output "$AUDIT" --retry-list "$RETRY_LIST"
@@ -219,7 +218,7 @@ jobs:
           mkdir -p archives/audits
           cp "$RUNNER_TEMP/page-audit-${{ steps.capture.outputs.date }}.json" "archives/audits/page-audit-${{ steps.capture.outputs.date }}.json"
           cp archive-health.json "archives/audits/archive-health-${{ steps.capture.outputs.date }}.json"
-          git add -f "archives/taniecerotycznygdansk-${{ steps.capture.outputs.date }}.wacz" "archives/audits/page-audit-${{ steps.capture.outputs.date }}.json" archives/index.json archives/retry-state.json
+          git add -f "archives/taniecerotycznygdansk-${{ steps.capture.outputs.date }}.wacz" "archives/audits/page-audit-${{ steps.capture.outputs.date }}.json" "archives/audits/archive-health-${{ steps.capture.outputs.date }}.json" archives/index.json archives/retry-state.json
           git commit -m "Publish archive ${{ steps.capture.outputs.date }}"
           git push
 
