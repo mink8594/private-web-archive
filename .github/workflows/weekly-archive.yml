@@ -127,7 +127,7 @@ jobs:
           delay=min(2 ** count, 24)
           now=datetime.now(timezone.utc)
           state["retry_count"]=count+1
-          state["retry_after"]=(now+timedelta(hours=delay)).replace(minute=0,second=0,microsecond=0).isoformat()
+          state["retry_after"]=(now+timedelta(hours=delay)).isoformat()
           state["last_error_at"]=now.isoformat()
           p.write_text(json.dumps(state,indent=2)+"\n")
           print(f"Attempt failed; next retry in {delay} hour(s), at {state['retry_after']}")
