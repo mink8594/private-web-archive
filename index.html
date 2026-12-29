@@ -39,7 +39,7 @@ const SITE='https://taniecerotycznygdansk.pl/';
 let archives=[],months=[],monthIndex=0,selected=null;
 const cal=document.getElementById('calendar'),title=document.getElementById('monthTitle'),statusEl=document.getElementById('status');
 const pad=n=>String(n).padStart(2,'0');
-function replayLink(a){return 'https://replayweb.page/?source='+encodeURIComponent(a.url);}
+function archiveUrl(a){return new URL('archives/'+encodeURIComponent(a.name),location.href).href;}\nfunction replayLink(a){return 'https://replayweb.page/?source='+encodeURIComponent(archiveUrl(a));}
 function render(){
  cal.replaceChildren();
  if(!months.length){title.textContent='Brak archiwów';document.getElementById('prev').disabled=true;document.getElementById('next').disabled=true;return;}
@@ -56,7 +56,7 @@ function choose(a){
  const head=document.createElement('div');head.className='archive-head';const info=document.createElement('div'),h=document.createElement('h2'),meta=document.createElement('div');
  h.textContent='Migawka z '+a.date;meta.className='meta';meta.textContent=mb+' MB · '+a.name;info.append(h,meta);
  const actions=document.createElement('div');actions.className='actions';const open=document.createElement('a');open.className='primary';open.href=link;open.target='_blank';open.rel='noopener';open.textContent='Otwórz w ReplayWeb.page';
- const raw=document.createElement('a');raw.className='secondary';raw.href=a.url;raw.target='_blank';raw.rel='noopener';raw.textContent='Plik WACZ na GitHub';actions.append(open,raw);head.append(info,actions);d.append(head);
+ const raw=document.createElement('a');raw.className='secondary';raw.href=archiveUrl(a);raw.target='_blank';raw.rel='noopener';raw.textContent='Plik WACZ na GitHub';actions.append(open,raw);head.append(info,actions);d.append(head);
  const note=document.createElement('p');note.className='notice';note.textContent='Odtwarzacz otworzy publiczny plik WACZ bez logowania do Google i bez dostępu do Dysku.';d.append(note);
 }
 async function load(){
