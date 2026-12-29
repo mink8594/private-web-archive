@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Publiczne archiwum strony taniecerotycznygdansk.pl – cotygodniowe migawki WACZ.">
+<title>Archiwum strony – taniecerotycznygdansk.pl</title>
+<style>
+:root{color-scheme:light;--ink:#202124;--muted:#5f6368;--line:#dadce0;--blue:#1a73e8;--green:#188038;--bg:#f7f9fc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1050px;margin:30px auto;padding:0 18px}h1{font-size:27px;margin:0 0 5px}.sub{color:var(--muted);margin:0 0 22px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0;box-shadow:0 1px 2px #0000000a}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.month{font-size:19px;font-weight:700;text-transform:capitalize}
+button{font:inherit;cursor:pointer}.nav{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 13px}.nav:disabled{opacity:.35;cursor:default}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.weekday{text-align:center;color:var(--muted);font-size:12px;padding:5px}
+.day{min-height:48px;border:1px solid transparent;border-radius:9px;background:#f1f3f4;color:#9aa0a6}.day.available{background:#e6f4ea;color:var(--green);border-color:#c4e3ce;font-weight:700}.day.available:hover{background:#d7f0df}.day.selected{outline:2px solid var(--blue);background:#d2e3fc;color:#174ea6}.day:disabled{cursor:default}
+.legend,.notice,.meta{color:var(--muted);font-size:13px}.legend{display:flex;gap:8px;align-items:center;margin-top:12px}.dot{width:11px;height:11px;border-radius:3px;background:#e6f4ea;border:1px solid #c4e3ce}
+.empty{text-align:center;padding:25px 10px;color:var(--muted)}.archive-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.archive-head h2{font-size:18px;margin:0 0 4px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}.primary,.secondary{display:inline-block;text-decoration:none;border-radius:9px;padding:10px 14px;font-weight:650}.primary{background:var(--blue);color:white}.secondary{border:1px solid var(--line);color:#174ea6;background:white}
+.notice{line-height:1.5;margin:14px 0 0}.status{padding:12px 14px;border-radius:9px;background:#eef3fd;color:#174ea6;margin:12px 0}.status.error{background:#fce8e6;color:#b3261e}
+@media(max-width:600px){.wrap{margin:16px auto;padding:0 10px}.card{padding:14px}.calendar{gap:4px}.day{min-height:40px}}
+</style>
+</head>
+<body><main class="wrap">
+<h1>Archiwum strony</h1><p class="sub">taniecerotycznygdansk.pl · cotygodniowe migawki strony</p>
+<section class="card">
+<div class="head"><button class="nav" id="prev" aria-label="Poprzedni miesiąc">‹</button><div class="month" id="monthTitle">Ładowanie archiwów…</div><button class="nav" id="next" aria-label="Następny miesiąc">›</button></div>
+<div class="calendar" id="calendar"></div>
+<div class="legend"><span class="dot"></span>Dzień z dostępną migawką — kliknij, aby ją otworzyć.</div>
+<p class="notice">Lista migawek jest pobierana bezpośrednio z publicznych GitHub Releases. Panel nie korzysta z Google Drive ani Apps Script.</p>
+<div id="status" class="status" role="status">Pobieranie listy archiwów…</div>
+</section>
+<section class="card" id="details"><div class="empty">Wybierz zielony dzień w kalendarzu.</div></section>
+<p class="notice">Archiwum jest publiczne. Odtwarzanie odbywa się w ReplayWeb.page.</p>
+</main>
+<script>
+const API='https://api.github.com/repos/mink8594/private-web-archive/releases?per_page=100';
+const SITE='https://taniecerotycznygdansk.pl/';
+let archives=[],months=[],monthIndex=0,selected=null;
+const cal=document.getElementById('calendar'),title=document.getElementById('monthTitle'),statusEl=document.getElementById('status');
+const pad=n=>String(n).padStart(2,'0');
+function replayLink(a){return 'https://replayweb.page/?source='+encodeURIComponent(a.url);}
+function render(){
+ cal.replaceChildren();
+ if(!months.length){title.textContent='Brak archiwów';document.getElementById('prev').disabled=true;document.getElementById('next').disabled=true;return;}
+ const key=months[monthIndex],[y,m]=key.split('-').map(Number),first=new Date(Date.UTC(y,m-1,1)),count=new Date(Date.UTC(y,m,0)).getUTCDate(),offset=(first.getUTCDay()+6)%7;
+ title.textContent=new Intl.DateTimeFormat('pl-PL',{month:'long',year:'numeric',timeZone:'UTC'}).format(first);
+ document.getElementById('prev').disabled=monthIndex===0;document.getElementById('next').disabled=monthIndex===months.length-1;
+ ['Pn','Wt','Śr','Cz','Pt','So','Nd'].forEach(x=>{const e=document.createElement('div');e.className='weekday';e.textContent=x;cal.append(e);});
+ for(let i=0;i<offset;i++)cal.append(document.createElement('div'));
+ const byDate=new Map(archives.map(a=>[a.date,a]));
+ for(let d=1;d<=count;d++){const date=key+'-'+pad(d),a=byDate.get(date),b=document.createElement('button');b.type='button';b.className='day'+(a?' available':'')+(date===selected?' selected':'');b.textContent=d;b.disabled=!a;b.setAttribute('aria-label',(a?'Otwórz migawkę ':'Brak migawki ')+date);if(a)b.addEventListener('click',()=>choose(a));cal.append(b);}
+}
+function choose(a){
+ selected=a.date;render();const d=document.getElementById('details'),link=replayLink(a),mb=(a.size/1024/1024).toFixed(2);d.replaceChildren();
+ const head=document.createElement('div');head.className='archive-head';const info=document.createElement('div'),h=document.createElement('h2'),meta=document.createElement('div');
+ h.textContent='Migawka z '+a.date;meta.className='meta';meta.textContent=mb+' MB · '+a.name;info.append(h,meta);
+ const actions=document.createElement('div');actions.className='actions';const open=document.createElement('a');open.className='primary';open.href=link;open.target='_blank';open.rel='noopener';open.textContent='Otwórz w ReplayWeb.page';
+ const raw=document.createElement('a');raw.className='secondary';raw.href=a.url;raw.target='_blank';raw.rel='noopener';raw.textContent='Plik WACZ na GitHub';actions.append(open,raw);head.append(info,actions);d.append(head);
+ const note=document.createElement('p');note.className='notice';note.textContent='Odtwarzacz otworzy publiczny plik WACZ bez logowania do Google i bez dostępu do Dysku.';d.append(note);
+}
+async function load(){
+ try{
+  const response=await fetch(API,{headers:{'Accept':'application/vnd.github+json'}});
+  if(!response.ok)throw new Error('GitHub API zwróciło HTTP '+response.status);
+  const releases=await response.json();
+  archives=releases.filter(r=>!r.draft&&!r.prerelease).flatMap(r=>(r.assets||[]).filter(x=>/^taniecerotycznygdansk-\d{4}-\d{2}-\d{2}\.wacz$/.test(x.name)).map(x=>({name:x.name,date:x.name.match(/(\d{4}-\d{2}-\d{2})/)[1],size:x.size,url:x.browser_download_url})));
+  archives.sort((a,b)=>b.date.localeCompare(a.date));months=[...new Set(archives.map(a=>a.date.slice(0,7)))].sort();monthIndex=Math.max(0,months.length-1);
+  statusEl.textContent=archives.length?'Znaleziono '+archives.length+' migawek.':'Repozytorium nie zawiera jeszcze opublikowanych migawek.';
+  render();if(archives.length)choose(archives[0]);
+ }catch(e){statusEl.className='status error';statusEl.textContent='Nie udało się pobrać listy archiwów: '+e.message+'. Odśwież stronę za chwilę.';title.textContent='Błąd ładowania';}
+}
+document.getElementById('prev').addEventListener('click',()=>{if(monthIndex>0){monthIndex--;render();}});
+document.getElementById('next').addEventListener('click',()=>{if(monthIndex<months.length-1){monthIndex++;render();}});
+load();
+</script></body></html>
