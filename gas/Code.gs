@@ -60,8 +60,12 @@ function doPost(e) {
     const blob = Utilities.newBlob(bytes, "application/wacz", filename);
     const file = folder.createFile(blob);
     file.setDescription(
-      "Weekly website snapshot. Verify the associated GitHub Actions run and replay before treating it as complete."
+      "Weekly public website snapshot. Verify the associated GitHub Actions run and replay before treating it as complete."
     );
+
+    // Strona źródłowa jest publiczna, więc archiwum również może być publiczne.
+    // Pozwala to otwierać link do pliku bez zapraszania konkretnych kont.
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
 
     // Po udanym zapisie usuń starsze pliki o tej samej nazwie.
     const existing = folder.getFilesByName(filename);
