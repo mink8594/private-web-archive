@@ -64,5 +64,4 @@ jobs:
         run: |
           gh issue create --repo "$GITHUB_REPOSITORY" \
             --title "Archive recovery agent needs attention" \
-            --label "automation" \
             --body "The automated recovery controller stopped safely. Inspect the latest Archive recovery agent run and archives/agent-state.json. No existing WACZ files were deleted."
