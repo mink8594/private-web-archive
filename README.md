@@ -1,77 +1,43 @@
-# Private Web Archive
+# Public Web Archive
 
-Cotygodniowe archiwum witryny https://taniecerotycznygdansk.pl/.
+Cotygodniowe archiwum publicznej witryny https://taniecerotycznygdansk.pl/.
 
-## Ustalenia
+## Założenia
 
-- Nie korzystamy z Cloudflare R2 — aktywacja wymaga podania metody płatności.
-- Nie chcemy pobierać WACZ na komputer użytkownika.
-- Google Drive konta technicznego pozostaje magazynem kopii.
-- Docelowo odtwarzanie ma działać bez logowania Google i bez lokalnego pobierania.
-- Ponieważ strona jest publiczna, same archiwa mogą być publicznie dostępne.
+- Archiwum jest niezależne od hostingu i infrastruktury strony.
+- Nie korzystamy z Google Drive, Cloudflare R2, FTP ani SFTP.
+- Nie są wymagane dane płatnicze.
+- WACZ jest przechowywany jako zasób GitHub Release.
+- Odtwarzanie ma odbywać się bez ręcznego pobierania pliku na komputer.
+- Sama witryna jest publiczna, więc publiczne są również jej migawki.
 
-## Obecny przepływ
+## Automatyzacja
 
-1. GitHub Actions uruchamia Browsertrix Crawler w soboty o 01:00 UTC.
-2. Crawler tworzy plik WACZ.
-3. `scripts/upload_to_gas.py` wysyła WACZ do Google Apps Script.
-4. `gas/Code.gs` zapisuje plik w folderze Google Drive konta technicznego.
-5. Panel `gas/panel/Code.gs` + `gas/Index.html` wyświetla kalendarz archiwów i przekazuje wybrany plik do ReplayWeb.page przez `googledrive://FILE_ID`.
+Workflow `.github/workflows/weekly-archive.yml`:
+1. Uruchamia Browsertrix Crawler w GitHub Actions.
+2. Archiwizuje host `taniecerotycznygdansk.pl`.
+3. Tworzy plik `taniecerotycznygdansk-YYYY-MM-DD.wacz`.
+4. Publikuje plik jako zasób wydania GitHub Release z tagiem `archive-YYYY-MM-DD`.
 
-## Ważne ograniczenie ReplayWeb.page
+Harmonogram: sobota 01:00 UTC (02:00 w Polsce zimą, 03:00 latem). Można też uruchomić workflow ręcznie przez zakładkę Actions.
 
-ReplayWeb.page wymaga autoryzacji Google przy dostępie do archiwów z Drive. Dokumentacja wskazuje, że publiczne pliki Drive mogą czasem działać bez autoryzacji, ale jest to obsługiwane tylko dla małych plików. Nie zakładamy więc, że samo ustawienie „Każdy, kto ma link” rozwiąże problem dla większych WACZ.
+## Publiczny dostęp
 
-ReplayWeb.page może odtwarzać pliki WACZ z publicznego adresu HTTPS, ale serwer musi zapewniać CORS i najlepiej obsługiwać HTTP Range. Docelową bezpłatną opcją do sprawdzenia jest istniejący hosting witryny — umieszczenie plików WACZ w publicznym katalogu tej samej domeny i dodanie nagłówków CORS. To nie wymaga nowej usługi ani danych karty, ale wymaga ustalenia sposobu przesyłania plików na obecny hosting (np. FTP/SFTP).
+Repozytorium musi mieć widoczność **Public**, aby pliki Release były dostępne bez logowania. Zmiana widoczności dotyczy całego repozytorium, ale nie ujawnia wartości GitHub Secrets. W repozytorium nie wolno umieszczać haseł, tokenów ani danych logowania.
 
-## Google Drive i Apps Script
+Po pierwszym udanym uruchomieniu plik będzie dostępny pod adresem:
+`https://github.com/mink8594/private-web-archive/releases/download/archive-YYYY-MM-DD/taniecerotycznygdansk-YYYY-MM-DD.wacz`
 
-### Aplikacja A — odbiornik uploadu
+## Odtwarzanie
 
-Plik: `gas/Code.gs`.
+Adres pliku WACZ można przekazać do ReplayWeb.page jako źródło HTTPS. Trzeba wykonać test w przeglądarce: GitHub/CDN musi zezwolić na odczyt między domenami (CORS) i obsłużyć pobieranie zakresowe, jeśli wymaga go odtwarzacz. Jeśli GitHub Release nie przejdzie testu CORS, pozostanie alternatywa z osobnym publicznym magazynem plików, ale nie będziemy aktywować usług wymagających karty bez wyraźnej zgody.
 
-Właściwości skryptu:
-- `ARCHIVE_FOLDER_ID` — ID folderu z archiwami;
-- `UPLOAD_TOKEN` — tajny token.
+## Ograniczenia
 
-Wdrożenie jako aplikacja internetowa:
-- wykonuj jako konto techniczne;
-- dostęp: każdy;
-- URL /exec zapisany jako GitHub Secret `ARCHIVE_UPLOAD_URL`;
-- token zapisany jako GitHub Secret `ARCHIVE_UPLOAD_TOKEN`.
+- Repozytorium jest obecnie prywatne. Dopóki jego widoczność nie zostanie zmieniona na Public, zasoby wydań nie będą publicznie dostępne dla ReplayWeb.page.
+- Automatyzacja nie jest jeszcze potwierdzona end-to-end. Należy uruchomić workflow i sprawdzić, czy crawler kończy pracę oraz czy release zawiera poprawny WACZ.
+- WACZ może przekroczyć limity czasu lub rozmiaru; workflow kończy się błędem zamiast publikować pusty plik.
 
-### Aplikacja B — panel
+## Prywatność i sekrety
 
-Pliki:
-- `gas/panel/Code.gs`
-- `gas/Index.html`
-
-Właściwość:
-- `ARCHIVE_FOLDER_ID` — ten sam folder Drive.
-
-Panel należy wdrożyć jako osobną aplikację internetową. Konto otwierające panel musi mieć dostęp do folderu. Po zmianie kodu trzeba utworzyć nową wersję istniejącego wdrożenia Apps Script.
-
-### ReplayWeb.page
-
-Dokumentacja:
-- https://replayweb.page/docs/user-guide/locations/
-- https://replayweb.page/docs/user-guide/sharing/
-- https://replayweb.page/docs/cors-settings/
-
-## GitHub Actions
-
-Workflow: `.github/workflows/weekly-archive.yml`.
-
-- Harmonogram: sobota 01:00 UTC (02:00 w Polsce zimą, 03:00 latem).
-- Crawler: limit 20 minut.
-- Job: limit 25 minut.
-- Zakres: host `taniecerotycznygdansk.pl`.
-- Google Apps Script odbiornik ma limit bezpieczeństwa 30 MB na plik.
-
-## Następny etap
-
-Ustalić dostawcę i sposób dostępu do obecnego hostingu strony. Następnie przygotować upload WACZ przez SFTP/FTP do publicznego katalogu, dodać nagłówki CORS i zmienić panel na adres HTTPS archiwum. Test odtwarzania ma potwierdzić, że przeglądarka pobiera tylko wymagane fragmenty WACZ, bez ręcznego zapisywania pliku na komputerze.
-
-## Bezpieczeństwo
-
-Nie umieszczaj haseł, tokenów ani kluczy w repozytorium. Dane dostępowe do hostingu będą przechowywane wyłącznie w GitHub Secrets.
+Nie zapisuj w repozytorium tokenów ani haseł. Do publikowania wydań workflow korzysta z wbudowanego `GITHUB_TOKEN` i uprawnienia `contents: write`. Nie wymaga to dodatkowych sekretów ani kont zewnętrznych.
