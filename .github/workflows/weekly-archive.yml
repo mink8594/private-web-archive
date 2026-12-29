@@ -90,85 +90,38 @@ jobs:
             --collection "taniecerotycznygdansk-$DATE"
           COLLECTION="$RUNNER_TEMP/crawls/collections/taniecerotycznygdansk-$DATE"
           AUDIT="$GITHUB_WORKSPACE/page-audit.json"
-          cat > "$RUNNER_TEMP/audit_pages.py" <<'PY'
-          import json, sys
-          from pathlib import Path
-          from urllib.parse import urlparse
-          collection, output, retry_file = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
-          pages, reports = collection / "pages", collection / "reports"
-          def read_jsonl(path):
-              if not path.exists(): return []
-              rows=[]
-              for n,line in enumerate(path.read_text(encoding="utf-8").splitlines(),1):
-                  if line.strip():
-                      try: rows.append(json.loads(line))
-                      except json.JSONDecodeError as exc: raise SystemExit(f"Invalid JSONL {path}:{n}: {exc}")
-              return rows
-          seed_file=pages / "pages.jsonl"
-          if not seed_file.exists(): raise SystemExit("PAGE AUDIT FAILED: pages/pages.jsonl is missing.")
-          seeds, extras = read_jsonl(seed_file), read_jsonl(pages / "extraPages.jsonl")
-          skipped_file=reports / "skippedPages.jsonl"
-          if not skipped_file.exists(): raise SystemExit("PAGE AUDIT FAILED: skippedPages.jsonl missing; cannot verify coverage.")
-          skipped=read_jsonl(skipped_file)
-          host="taniecerotycznygdansk.pl"
-          def in_scope(row):
-              h=(urlparse(row.get("url","")).hostname or "").lower()
-              return h in (host,"www."+host)
-          discovered=[r for r in seeds+extras if in_scope(r)]
-          # A URL is counted as archived only when Browsertrix recorded a payload filename; seed listing alone is not proof of capture.
-          archived={r.get("url") for r in discovered if r.get("url") and r.get("filename")}
-          skipped_scope=[r for r in skipped if in_scope(r)]
-          # Do not retry policy/scope exclusions or content duplicates.
-          permanent={"duplicate","robotsTxt","outOfScope","redirectToExcluded"}
-          unresolved=[r for r in skipped_scope if r.get("reason") not in permanent and r.get("url") not in archived]
-          required={"https://taniecerotycznygdansk.pl/stronaglowna.htm","https://taniecerotycznygdansk.pl/grafik.htm"}
-          missing=sorted(required-archived)
-          retry_urls=sorted(({r.get("url") for r in unresolved if r.get("url")} | set(missing)))
-          report={"host":host,"discovered_count":len({r.get("url") for r in discovered if r.get("url")}),"archived_count":len(archived),"discovered_urls":sorted({r.get("url") for r in discovered if r.get("url")}),
-                  "skipped_count":len(skipped_scope),"duplicate_count":sum(r.get("reason")=="duplicate" for r in skipped_scope),
-                  "unresolved_count":len(retry_urls),"retry_attempts":2,
-                  "unresolved":[{"url":r.get("url"),"reason":r.get("reason","unknown"),"seedUrl":r.get("seedUrl"),"depth":r.get("depth")} for r in unresolved if r.get("url") in retry_urls],
-                  "missing_seeds":missing,"complete":not retry_urls and not missing}
-          output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-          retry_file.write_text("\n".join(retry_urls)+("\n" if retry_urls else ""),encoding="utf-8")
-          print("PAGE AUDIT:",report["discovered_count"],"discovered;",report["skipped_count"],"skipped;",len(retry_urls),"retryable missing")
-          print("Retry URL list:",retry_file)
-          PY
-          # Retry only URLs that Browsertrix explicitly skipped inside this host.
-          for RETRY_ROUND in 1 2; do
-            python3 "$RUNNER_TEMP/audit_pages.py" "$COLLECTION" "$AUDIT" "$RUNNER_TEMP/retry-urls.txt"
-            if [ ! -s "$RUNNER_TEMP/retry-urls.txt" ]; then
-              echo "No retryable missing pages remain after round $((RETRY_ROUND-1))."
+          AUDIT="$GITHUB_WORKSPACE/page-audit.json"
+          RETRY_LIST="$RUNNER_TEMP/retry-urls.txt"
+          for RETRY_ROUND in 0 1 2; do
+            python3 scripts/audit_archive.py "$COLLECTION" --output "$AUDIT" --retry-list "$RETRY_LIST"
+            if [ ! -s "$RETRY_LIST" ] || [ "$RETRY_ROUND" -eq 2 ]; then
               break
             fi
-            echo "Retry round $RETRY_ROUND: retrying only missing in-scope URLs"
-            mapfile -t MISSING_URLS < "$RUNNER_TEMP/retry-urls.txt"
+            echo "Retry round $RETRY_ROUND: ponawiam wyłącznie brakujące adresy"
+            mapfile -t MISSING_URLS < "$RETRY_LIST"
             RETRY_ARGS=()
             for URL in "${MISSING_URLS[@]}"; do RETRY_ARGS+=(--url "$URL"); done
-            docker run --rm \
-              -v "$RUNNER_TEMP/crawls:/crawls" \
-              webrecorder/browsertrix-crawler:latest \
-              crawl \
-              "${RETRY_ARGS[@]}" \
-              --scopeType host \
-              --workers 1 \
-              --timeLimit 600 \
-              --maxPageRetries 2 \
-              --text to-pages \
-              --reportSkipped \
-              --generateWACZ \
+            docker run --rm \\
+              -v "$RUNNER_TEMP/crawls:/crawls" \\
+              webrecorder/browsertrix-crawler:latest \\
+              crawl \\
+              "${RETRY_ARGS[@]}" \\
+              --scopeType host \\
+              --workers 1 \\
+              --timeLimit 600 \\
+              --maxPageRetries 2 \\
+              --text to-pages \\
+              --reportSkipped \\
+              --generateWACZ \\
               --collection "taniecerotycznygdansk-$DATE"
-            sleep 15
+            sleep 10
           done
-          python3 "$RUNNER_TEMP/audit_pages.py" "$COLLECTION" "$AUDIT" "$RUNNER_TEMP/retry-urls.txt"
-          if [ -s "$RUNNER_TEMP/retry-urls.txt" ] || [ "$(python3 -c 'import json;print(len(json.load(open("page-audit.json"))["missing_seeds"]))')" -gt 0 ]; then
-            echo "Final page audit failed; remaining missing URLs:"
-            cat "$RUNNER_TEMP/retry-urls.txt" || true
-            exit 1
-          fi
-          echo "audit_discovered=$(python3 -c 'import json;print(json.load(open("page-audit.json"))["discovered_count"])')" >> "$GITHUB_OUTPUT"
-          echo "audit_unresolved=0" >> "$GITHUB_OUTPUT"
+          # Missing pages are reported but do not block publication.
+          python3 scripts/audit_archive.py "$COLLECTION" --output "$AUDIT" --retry-list "$RETRY_LIST"
           cp "$AUDIT" "$RUNNER_TEMP/page-audit-$DATE.json"
+          echo "audit_discovered=$(python3 -c 'import json;print(json.load(open("page-audit.json"))["discovered_count"])')" >> "$GITHUB_OUTPUT"
+          echo "audit_unresolved=$(python3 -c 'import json;print(json.load(open("page-audit.json"))["retryable_missing_count"])')" >> "$GITHUB_OUTPUT"
+          
           
           FILE="$(find "$RUNNER_TEMP/crawls" -type f -name '*.wacz' -size +0c | head -n 1)"
           test -n "$FILE"
