@@ -55,10 +55,22 @@ jobs:
           echo "size=$(stat -c%s "$TARGET")" >> "$GITHUB_OUTPUT"
           sha256sum "$TARGET"
 
+      - name: Publish WACZ on GitHub Pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p archives
+          cp "${{ steps.archive.outputs.path }}" "archives/taniecerotycznygdansk-${{ steps.date.outputs.value }}.wacz"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "archives/taniecerotycznygdansk-${{ steps.date.outputs.value }}.wacz"
+          git commit -m "Publish archive ${{ steps.date.outputs.value }}"
+          git push
+
       - name: Publish public archive release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: archive-${{ steps.date.outputs.value }}
+          tag_name: archive-${{ steps.date.outputs.value }}-${{ github.run_number }}
           name: Migawka ${{ steps.date.outputs.value }}
           body: |
             Automatyczna migawka publicznej witryny https://taniecerotycznygdansk.pl/.
