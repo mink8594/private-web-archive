@@ -1,6 +1,20 @@
 {
   "resources": [
     {
+      "name": "taniecerotycznygdansk-2026-12-29-20.wacz",
+      "path": "./taniecerotycznygdansk-2026-12-29-20.wacz",
+      "hash": "e35944d52e49a0784ce31e3e7618d49980ccfeb22571bf87f73271743cebc07d",
+      "size": 10189567,
+      "crawlId": "runnervmee2he-taniecerotycznygdansk-2026-12-29"
+    },
+    {
+      "name": "taniecerotycznygdansk-2026-12-29-source-6.wacz",
+      "path": "./taniecerotycznygdansk-2026-12-29-source-6.wacz",
+      "hash": "0271356265cda1161501abacae02b9b9091080e9bf3492ea5fe41460fc57e1cf",
+      "size": 10484150,
+      "crawlId": "/work/archives/taniecerotycznygdansk-2026-12-29.wacz"
+    },
+    {
       "name": "taniecerotycznygdansk-2026-12-29.wacz",
       "path": "./taniecerotycznygdansk-2026-12-29.wacz",
       "hash": "244c1d849861bd3fd71477d87ce54bf53693bc62e9dcd53f73b1cc0ce238f510",
