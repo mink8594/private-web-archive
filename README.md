@@ -93,3 +93,16 @@ Workflow sprawdza harmonogram co 15 minut, dzięki czemu ponowienie następuje b
 - `scripts/archive_health.py` porównuje zapisane adresy z poprzednią migawką i zapisuje różnice w `archives/audits/archive-health-YYYY-MM-DD.json`.
 - Ostrzeżenie pojawia się po przekroczeniu 500 MiB sumy plików WACZ widocznych w indeksie, a poziom krytyczny po przekroczeniu 900 MiB.
 - To monitoruje sumę archiwów w indeksie, nie pełny rozmiar obiektów Git w historii repozytorium. GitHub Actions nadal odrzuca pojedynczy WACZ większy niż 90 MiB.
+
+## Agent odzyskiwania archiwizacji
+
+Workflow `.github/workflows/archive-agent.yml` uruchamia się po zakończeniu `Weekly website archive` oraz co 5 minut. Skrypt `scripts/archive_agent.py`:
+
+- pobiera logi nieudanego uruchomienia;
+- wykonuje wyłącznie jawnie zdefiniowane, bezpieczne poprawki znanych usterek;
+- zapisuje stan, ostatni błąd i historię prób w `archives/agent-state.json`;
+- po bezpiecznej poprawce jawnie uruchamia kolejną próbę archiwizacji;
+- dla błędu nierozpoznanego planuje ograniczone ponowienie z rosnącym opóźnieniem;
+- po sukcesie sprawdza spójność `archives/index.json`, `archives/multiwacz.json`, SHA-256, rozmiary, identyfikatory crawl, integralność ZIP/WACZ i obecność stron odtwarzacza.
+
+Agent nie usuwa archiwów ani zależności revisit. Nie wykonuje automatycznych, spekulacyjnych zmian kodu dla nieznanych błędów — w takim przypadku zapisuje diagnostykę i zatrzymuje się po limicie prób, aby nie wprowadzać ryzykownych zmian. Weryfikacja plików i metadanych nie zastępuje testu odtwarzania w prawdziwej przeglądarce ReplayWeb.page.
