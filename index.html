@@ -11,21 +11,19 @@
 #wayback{background:#eee;border:1px solid #bbb;padding:8px;margin-bottom:14px}
 .address{display:flex;gap:6px}.address input{height:29px;flex:1;min-width:80px;padding:3px 7px;border:1px solid #999;font:14px Arial}
 .address button{height:29px;padding:2px 14px;border:1px solid #888;background:#fff;cursor:pointer}
-.years{display:flex;gap:12px;align-items:center;overflow-x:auto;white-space:nowrap;margin-top:5px}
-.years button{border:0;background:transparent;color:var(--blue);font-weight:bold;font-size:17px;padding:3px 8px;cursor:pointer}
-.years button.active{background:#ffe95c;color:#111;font-size:20px}
-.yearline{display:flex;gap:2px;height:31px;background:#ddd;margin-top:3px;overflow:hidden}
-.yearline button{flex:1;min-width:12px;border:1px solid #ccc;background:#fff;position:relative;padding:0;cursor:pointer}
-.yearline button.has:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#222 0 3px,#fff 3px 6px)}
-.yearline button.active{outline:2px solid #ffe95c;z-index:1}
-.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.month{font-size:19px;font-weight:bold;text-transform:capitalize}
-.nav{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 13px;cursor:pointer}.nav:disabled{opacity:.35;cursor:default}
-.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
-.weekday{text-align:center;color:var(--muted);font-size:12px;padding:5px}
-.day{min-height:46px;border:1px solid transparent;border-radius:8px;background:#f1f3f4;color:#9aa0a6}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.year-title{font-size:23px;font-weight:bold;text-align:center}
+.nav{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 15px;cursor:pointer;font-size:20px}.nav:disabled{opacity:.35;cursor:default}
+.year-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.month-card{border:1px solid #e0e3e7;border-radius:10px;padding:10px;min-width:0}
+.month-title{font-size:15px;font-weight:bold;text-align:center;text-transform:capitalize;margin:0 0 8px}
+.month-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.weekday{text-align:center;color:var(--muted);font-size:11px;padding:3px 0}
+.day{aspect-ratio:1/1;min-width:0;border:1px solid transparent;border-radius:5px;background:#f1f3f4;color:#9aa0a6;font-size:12px;padding:0}
 .day.available{background:#e6f4ea;color:var(--green);border-color:#c4e3ce;font-weight:bold;cursor:pointer}
 .day.available:hover{background:#d7f0df}.day.selected{outline:2px solid #1a73e8;background:#d2e3fc;color:#174ea6}
+@media(max-width:850px){.year-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.year-grid{grid-template-columns:1fr}.month-days{gap:4px}.day{font-size:14px;max-height:42px}}
 .legend,.notice,.meta{color:var(--muted);font-size:13px}.legend{display:flex;gap:8px;align-items:center;margin-top:12px}
 .dot{width:11px;height:11px;border-radius:3px;background:#e6f4ea;border:1px solid #c4e3ce}
 .empty{text-align:center;padding:24px 10px;color:var(--muted)}
@@ -41,13 +39,13 @@
 <h1>Archiwum strony</h1><p class="sub">taniecerotycznygdansk.pl · cotygodniowe migawki strony</p>
 <section id="wayback">
  <div class="address"><input id="homeUrl" aria-label="Adres strony do otwarcia w archiwum" value="https://taniecerotycznygdansk.pl/grafik.htm"><button id="homeGo">Go</button></div>
- <div class="years" id="yearNav"></div><div class="yearline" id="yearMonths"></div>
+
 </section>
 <section class="card">
- <div class="head"><button class="nav" id="prev" aria-label="Poprzedni miesiąc">‹</button><div class="month" id="monthTitle">Ładowanie archiwów…</div><button class="nav" id="next" aria-label="Następny miesiąc">›</button></div>
- <div class="calendar" id="calendar"></div>
+ <div class="head"><button class="nav" id="prev" aria-label="Poprzedni rok">‹</button><div class="year-title" id="yearTitle">Ładowanie archiwów…</div><button class="nav" id="next" aria-label="Następny rok">›</button></div>
+ <div class="year-grid" id="yearGrid"></div>
  <div class="legend"><span class="dot"></span>Dzień z dostępną migawką — kliknij, aby ją otworzyć.</div>
- <p class="notice">Pasek roczny i miesięczny pokazuje okresy, w których wykonano migawki. Lista jest pobierana z publicznego repozytorium.</p>
+ <p class="notice">Widok obejmuje cały rok. Strzałkami przechodź między latami; zielone dni oznaczają dostępne migawki. Kliknięcie dnia od razu otwiera archiwum.</p>
  <div id="status" class="status" role="status">Pobieranie listy archiwów…</div>
 </section>
 <section class="card" id="details"><div class="empty">Kliknij zielony dzień w kalendarzu, aby od razu otworzyć tę migawkę w odtwarzaczu.</div></section>
@@ -55,49 +53,60 @@
 </main>
 <script>
 const API='./archives/index.json';
-let archives=[],months=[],monthIndex=0,selected=null;
-const cal=document.getElementById('calendar'),title=document.getElementById('monthTitle'),statusEl=document.getElementById('status');
+let archives=[],years=[],yearIndex=0,selected=null;
+const grid=document.getElementById('yearGrid'),title=document.getElementById('yearTitle'),statusEl=document.getElementById('status');
 const pad=n=>String(n).padStart(2,'0');
-function archiveUrl(a){return new URL('archives/'+encodeURIComponent(a.name),location.href).href;}
 function replayLink(a,url){return new URL('replay.html?file='+encodeURIComponent(a.name)+(url?'&url='+encodeURIComponent(url):''),location.href).href;}
-function renderYearNav(){
- const box=document.getElementById('yearNav'),line=document.getElementById('yearMonths');box.replaceChildren();line.replaceChildren();
- const active=months[monthIndex]?.slice(0,4),years=[...new Set(archives.map(a=>a.date.slice(0,4)))].sort();
- years.forEach(y=>{const b=document.createElement('button');b.textContent=y;if(y===active)b.className='active';b.addEventListener('click',()=>{const ix=months.findIndex(m=>m.startsWith(y));if(ix>=0){monthIndex=ix;render();}});box.append(b);});
- for(let m=1;m<=12;m++){const b=document.createElement('button');if(archives.some(a=>a.date.slice(0,4)===active&&Number(a.date.slice(5,7))===m))b.classList.add('has');if(months[monthIndex]?.slice(5,7)===pad(m))b.classList.add('active');b.title=String(m);b.addEventListener('click',()=>{const ix=months.findIndex(k=>k===active+'-'+pad(m));if(ix>=0){monthIndex=ix;render();}});line.append(b);}
-}
 function render(){
- renderYearNav();cal.replaceChildren();
- if(!months.length){title.textContent='Brak archiwów';document.getElementById('prev').disabled=true;document.getElementById('next').disabled=true;return;}
- const key=months[monthIndex],[y,m]=key.split('-').map(Number),first=new Date(Date.UTC(y,m-1,1)),count=new Date(Date.UTC(y,m,0)).getUTCDate(),offset=(first.getUTCDay()+6)%7;
- title.textContent=new Intl.DateTimeFormat('pl-PL',{month:'long',year:'numeric',timeZone:'UTC'}).format(first);
- document.getElementById('prev').disabled=monthIndex===0;document.getElementById('next').disabled=monthIndex===months.length-1;
- ['Pn','Wt','Śr','Cz','Pt','So','Nd'].forEach(x=>{const e=document.createElement('div');e.className='weekday';e.textContent=x;cal.append(e);});
- for(let i=0;i<offset;i++)cal.append(document.createElement('div'));
- const byDate=new Map(archives.map(a=>[a.date,a]));
- for(let d=1;d<=count;d++){const date=key+'-'+pad(d),a=byDate.get(date),b=document.createElement('button');b.type='button';b.className='day'+(a?' available':'')+(date===selected?' selected':'');b.textContent=d;b.disabled=!a;b.setAttribute('aria-label',(a?'Otwórz migawkę ':'Brak migawki ')+date);if(a)b.addEventListener('click',()=>choose(a));cal.append(b);}
+ grid.replaceChildren();
+ if(!years.length){title.textContent='Brak archiwów';document.getElementById('prev').disabled=true;document.getElementById('next').disabled=true;return;}
+ const year=years[yearIndex];title.textContent=year;
+ document.getElementById('prev').disabled=yearIndex===0;
+ document.getElementById('next').disabled=yearIndex===years.length-1;
+ const byDate=new Map();
+ archives.filter(a=>a.date.startsWith(year+'-')).forEach(a=>{if(!byDate.has(a.date))byDate.set(a.date,a);});
+ const weekdays=['Pn','Wt','Śr','Cz','Pt','So','Nd'];
+ for(let m=1;m<=12;m++){
+  const card=document.createElement('section');card.className='month-card';
+  const heading=document.createElement('h3');heading.className='month-title';
+  heading.textContent=new Intl.DateTimeFormat('pl-PL',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(Number(year),m-1,1)));
+  card.append(heading);
+  const days=document.createElement('div');days.className='month-days';
+  weekdays.forEach(w=>{const el=document.createElement('div');el.className='weekday';el.textContent=w;days.append(el);});
+  const first=new Date(Date.UTC(Number(year),m-1,1)),count=new Date(Date.UTC(Number(year),m,0)).getUTCDate(),offset=(first.getUTCDay()+6)%7;
+  for(let i=0;i<offset;i++)days.append(document.createElement('span'));
+  for(let d=1;d<=count;d++){
+   const date=year+'-'+pad(m)+'-'+pad(d),a=byDate.get(date),b=document.createElement('button');
+   b.type='button';b.className='day'+(a?' available':'')+(date===selected?' selected':'');b.textContent=d;b.disabled=!a;
+   b.setAttribute('aria-label',(a?'Otwórz migawkę ':'Brak migawki ')+date);
+   if(a)b.addEventListener('click',()=>choose(a));
+   days.append(b);
+  }
+  card.append(days);grid.append(card);
+ }
 }
 function choose(a){
- selected=a.date;render();
+ selected=a.date;
  const requestedUrl=document.getElementById('homeUrl').value.trim();
  let url=requestedUrl;
  if(url&&!/^https?:\\/\\//i.test(url))url='https://taniecerotycznygdansk.pl/'+url.replace(/^\\/+/, '');
- // A calendar date is the direct action: open its replay immediately,
- // preserving the URL entered in the address field.
  window.location.href=replayLink(a,url);
 }
 async function load(){
  try{
   const response=await fetch(API,{cache:'no-store'});if(!response.ok)throw new Error('GitHub API zwróciło HTTP '+response.status);
-  const items=await response.json();archives=items.filter(x=>/^taniecerotycznygdansk-\d{4}-\d{2}-\d{2}(?:-\d+)?\.wacz$/i.test(x.name)).map(x=>({name:x.name,date:x.date,size:x.size,url:x.url}));
-  archives.sort((a,b)=>b.date.localeCompare(a.date));months=[...new Set(archives.map(a=>a.date.slice(0,7)))].sort();monthIndex=Math.max(0,months.length-1);
+  const items=await response.json();
+  archives=items.filter(x=>/^taniecerotycznygdansk-\\d{4}-\\d{2}-\\d{2}(?:-\\d+)?\\.wacz$/i.test(x.name)).map(x=>({name:x.name,date:x.date,size:x.size,url:x.url}));
+  archives.sort((a,b)=>b.date.localeCompare(a.date)||b.name.localeCompare(a.name));
+  years=[...new Set(archives.map(a=>a.date.slice(0,4)))].sort();
+  yearIndex=Math.max(0,years.length-1);
   statusEl.textContent=archives.length?'Znaleziono '+archives.length+' migawek.':'Repozytorium nie zawiera jeszcze opublikowanych migawek.';
   render();
  }catch(e){statusEl.className='status error';statusEl.textContent='Nie udało się pobrać listy archiwów: '+e.message+'. Odśwież stronę za chwilę.';title.textContent='Błąd ładowania';}
 }
-document.getElementById('prev').addEventListener('click',()=>{if(monthIndex>0){monthIndex--;render();}});
-document.getElementById('next').addEventListener('click',()=>{if(monthIndex<months.length-1){monthIndex++;render();}});
-document.getElementById('homeGo').addEventListener('click',()=>{if(!archives.length)return;let u=document.getElementById('homeUrl').value.trim();if(!/^https?:\/\//i.test(u))u='https://taniecerotycznygdansk.pl/'+u.replace(/^\/+/, '');window.location.href=replayLink(archives[0],u);});
+document.getElementById('prev').addEventListener('click',()=>{if(yearIndex>0){yearIndex--;render();}});
+document.getElementById('next').addEventListener('click',()=>{if(yearIndex<years.length-1){yearIndex++;render();}});
+document.getElementById('homeGo').addEventListener('click',()=>{if(!archives.length)return;let u=document.getElementById('homeUrl').value.trim();if(!/^https?:\\/\\//i.test(u))u='https://taniecerotycznygdansk.pl/'+u.replace(/^\\/+/, '');window.location.href=replayLink(archives[0],u);});
 document.getElementById('homeUrl').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('homeGo').click();});
 load();
 </script></body></html>
