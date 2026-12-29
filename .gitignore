@@ -1,0 +1,10 @@
+crawls/
+*.wacz
+*.warc
+*.warc.gz
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+token*.json
