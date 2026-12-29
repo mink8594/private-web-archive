@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odtwarzanie migawki – Archiwum strony</title>
+<style>
+html,body{width:100%;height:100%;margin:0;font:15px system-ui,-apple-system,Segoe UI,sans-serif;background:#f7f9fc;color:#202124}
+header{height:52px;display:flex;align-items:center;gap:14px;padding:0 18px;background:white;border-bottom:1px solid #dadce0;box-sizing:border-box}
+a{color:#174ea6;text-decoration:none;font-weight:600}.hint{color:#5f6368;font-size:13px}
+replay-web-page{display:block;width:100%;height:calc(100% - 53px)}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/replaywebpage@2.6.0/ui.js"></script>
+</head>
+<body>
+<header><a href="./">← Archiwum strony</a><span class="hint" id="label">Ładowanie migawki…</span></header>
+<replay-web-page id="viewer" replayBase="./replay/" embed="default"></replay-web-page>
+<script>
+(async()=>{
+ const params=new URLSearchParams(location.search);
+ const name=params.get('file');
+ const label=document.getElementById('label');
+ const viewer=document.getElementById('viewer');
+ if(!name||!/^[a-zA-Z0-9._-]+\.wacz$/.test(name)){
+   label.textContent='Nieprawidłowa nazwa pliku WACZ.';return;
+ }
+ const source=new URL('./archives/'+encodeURIComponent(name),location.href).href;
+ label.textContent='Migawka: '+name;
+ viewer.setAttribute('source',source);
+ viewer.setAttribute('url','https://taniecerotycznygdansk.pl/');
+})();
+</script>
+</body>
+</html>
