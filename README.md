@@ -1,90 +1,123 @@
 # Private Web Archive
 
-Prywatne archiwum tygodniowych migawek witryny https://taniecerotycznygdansk.pl/.
+Cotygodniowe archiwum witryny https://taniecerotycznygdansk.pl/.
 
-## Architektura
+## Docelowa architektura
 
-- GitHub Actions uruchamia Browsertrix Crawler w każdą sobotę.
-- Browsertrix zapisuje migawkę WACZ.
-- GitHub Actions wysyła WACZ do Google Apps Script na koncie technicznym.
-- Aplikacja A zapisuje plik na prywatnym Google Drive konta technicznego.
-- Oddzielna Aplikacja B pokazuje kalendarz i uruchamia ReplayWeb.page dla wybranej migawki — bez ręcznego pobierania pliku.
+- GitHub Actions uruchamia Browsertrix Crawler w każdą sobotę i tworzy plik WACZ.
+- WACZ jest wysyłany do Google Drive konta technicznego jako kopia zapasowa.
+- Ten sam WACZ jest wysyłany do Cloudflare R2.
+- R2 udostępnia publiczny, tylko do odczytu adres pliku.
+- Panel Apps Script pobiera listę dat z Google Drive, a ReplayWeb.page odtwarza WACZ bezpośrednio z publicznego URL R2.
+- Użytkownik nie musi logować się do Google w ReplayWeb.page ani pobierać archiwum na komputer.
 
-## Aktualny stan
+Google Drive pozostaje kopią zapasową. R2 jest źródłem dla publicznego odtwarzacza.
 
-- Aplikacja A (odbiornik): wdrożona i przetestowana.
-- GitHub Actions: test zakończony powodzeniem; pierwsze archiwum WACZ zostało przesłane.
-- Pierwsze archiwum: pobrane i poprawnie odtworzone w ReplayWeb.page.
-- Panel kalendarza: kod przygotowany w `gas/Index.html` i `gas/panel/Code.gs`; wymaga utworzenia osobnego projektu Apps Script i wdrożenia.
+## Status konfiguracji
 
-Nie zapisuj haseł, tokenów ani danych OAuth w repozytorium.
+Kod integracji R2 został dodany do repozytorium. Aby uruchomić przepływ, trzeba jeszcze:
+1. utworzyć bucket R2 i włączyć publiczny URL (na start r2.dev);
+2. skonfigurować CORS bucketu;
+3. utworzyć klucz API R2 i dodać sekrety GitHub;
+4. dodać adres publiczny R2 do właściwości projektu Apps Script panelu;
+5. ponownie wdrożyć panel Apps Script;
+6. uruchomić testowy workflow GitHub Actions i sprawdzić odtwarzanie.
 
-## 1. Google Drive
+Do czasu wykonania tych kroków dotychczasowe archiwum w Google Drive nadal istnieje. Nie należy traktować integracji R2 jako aktywnej przed pozytywnym testem.
 
-Folder z archiwami należy do konta technicznego. Konto główne ma do niego dostęp jako Edytor (zgodnie z wybraną konfiguracją użytkownika). Panel wykonuje odczyt jako zalogowany użytkownik, dlatego konto otwierające panel musi mieć dostęp do folderu.
+## 1. Cloudflare R2 — bucket
 
-## 2. Aplikacja A — odbiornik uploadu
+W Cloudflare:
+1. Otwórz **R2 Object Storage**.
+2. Utwórz bucket, np. `private-web-archive` (lub użyj innej wybranej nazwy).
+3. Otwórz bucket → **Settings**.
+4. W sekcji **Public Development URL** włącz dostęp publiczny i potwierdź wpisując `allow`.
+5. Skopiuj wygenerowany **Public Bucket URL**, np. `https://pub-....r2.dev`. Nie dopisuj nazwy bucketa do tego adresu — to jest już adres bazowy bucketu.
 
-Plik źródłowy: `gas/Code.gs`.
+Uwaga: każdy, kto zna adres obiektu, będzie mógł pobrać/odtworzyć publiczną migawkę. To jest zamierzone dla tego projektu. Publiczny URL `r2.dev` jest przeznaczony głównie do testów i ma ograniczenia wydajnościowe. Jeśli archiwum będzie intensywnie używane, można później podpiąć własną domenę.
 
-W osobnym projekcie Apps Script na koncie technicznym ustaw właściwości:
-- `ARCHIVE_FOLDER_ID` = identyfikator folderu z archiwami;
-- `UPLOAD_TOKEN` = tajny losowy token.
+## 2. CORS w R2
 
-Wdróż jako Aplikacja internetowa:
-- wykonuj jako: Ja (konto techniczne);
-- dostęp: Każdy.
+W bucket → **Settings** → **CORS Policy** → **Add CORS policy** → zakładka JSON wklej zawartość pliku `config/r2-cors.json` i zapisz.
 
-URL kończący się na `/exec` jest wartością sekretu GitHub `ARCHIVE_UPLOAD_URL`. Token musi być identyczny z sekretem GitHub `ARCHIVE_UPLOAD_TOKEN`.
+Polityka dopuszcza publiczne żądania GET/HEAD i nagłówki potrzebne do odczytu zakresowego (HTTP Range), z którego ReplayWeb.page korzysta przy odtwarzaniu WACZ. Publiczny bucket jest tylko do odczytu dla odwiedzających; klucz API używany przez GitHub Actions pozostaje prywatny.
 
-Aplikacja A ma prostą odpowiedź GET i przyjmuje pliki WACZ przez POST z tokenem. Nie pokazuje listy plików.
+## 3. Klucz API R2
 
-## 3. Aplikacja B — panel kalendarza i odtwarzacz
+W Cloudflare → **R2 Object Storage** → **Manage R2 API Tokens** utwórz token z uprawnieniami **Object Read & Write** ograniczonymi wyłącznie do utworzonego bucketa.
 
-Utwórz **nowy, oddzielny projekt Apps Script** na koncie technicznym (nie zmieniaj projektu A).
+Zapisz:
+- Account ID z panelu Cloudflare;
+- Access Key ID;
+- Secret Access Key.
 
-Skopiuj:
-- zawartość `gas/panel/Code.gs` do pliku `Code.gs`;
-- zawartość `gas/Index.html` do pliku HTML o nazwie `Index`.
+Secret Access Key jest pokazywany tylko przy tworzeniu tokenu. Nie umieszczaj go w repozytorium ani w kodzie Apps Script.
 
-Właściwości projektu B:
-- `ARCHIVE_FOLDER_ID` = ten sam identyfikator folderu Google Drive.
+## 4. Sekrety GitHub Actions
 
-Wdróż projekt B jako Aplikacja internetowa:
-- wykonuj jako: **Użytkownik uzyskujący dostęp do aplikacji internetowej**;
-- kto ma dostęp: **Każdy użytkownik z kontem Google** (lub równoważna opcja dostępna w interfejsie).
+W repozytorium GitHub przejdź do **Settings → Secrets and variables → Actions → New repository secret** i dodaj:
 
-Otwieraj panel po zalogowaniu na konto główne, któremu udostępniono folder archiwum. Nie ustawiaj panelu jako publicznego bez logowania.
+| Nazwa sekretu | Wartość |
+|---|---|
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare Account ID |
+| `R2_ACCESS_KEY_ID` | Access Key ID z tokenu R2 |
+| `R2_SECRET_ACCESS_KEY` | Secret Access Key z tokenu R2 |
+| `R2_BUCKET_NAME` | dokładna nazwa bucketa |
+| `R2_PUBLIC_BASE_URL` | Public Bucket URL, np. `https://pub-....r2.dev`, bez końcowego ukośnika |
 
-### Odtwarzanie bez pobierania
+Dotychczasowe sekrety Google Drive pozostają bez zmian:
+- `ARCHIVE_UPLOAD_URL`
+- `ARCHIVE_UPLOAD_TOKEN`
 
-Panel pobiera z Drive identyfikatory, daty i rozmiary plików WACZ. Kliknięcie zielonego dnia otwiera odtwarzacz ReplayWeb.page z adresem źródłowym `googledrive://FILE_ID`. ReplayWeb.page obsługuje archiwa z Google Drive i może poprosić o autoryzację Google.
+Workflow przesyła każdy nowy WACZ najpierw do Google Drive, a następnie do R2. Upload do R2 weryfikuje rozmiar obiektu przez S3 HEAD. Błąd któregokolwiek z uploadów oznacza nieudany przebieg workflow i będzie widoczny w GitHub Actions.
 
-Zainstaluj integrację ReplayWeb.page z Google Drive:
-https://workspace.google.com/marketplace/app/replaywebpage/160798412227
+## 5. Konfiguracja panelu Apps Script
 
-Panel osadza ReplayWeb.page w ramce i równolegle udostępnia przycisk otwarcia odtwarzacza w nowej karcie. Jeśli przeglądarka lub przepływ autoryzacji Google zablokuje odtwarzanie w ramce, użyj przycisku nowej karty — plik nadal jest odtwarzany bez ręcznego pobierania.
+W projekcie Apps Script **Private Web Archive – Viewer** (panel B), otwórz **Ustawienia projektu → Właściwości skryptu** i dodaj:
 
-## 4. GitHub Actions
+| Właściwość | Wartość |
+|---|---|
+| `ARCHIVE_FOLDER_ID` | istniejący ID folderu Google Drive `private-web-archive` |
+| `R2_PUBLIC_BASE_URL` | ten sam Public Bucket URL co sekret GitHub |
 
-W repozytorium: Settings → Secrets and variables → Actions:
-- `ARCHIVE_UPLOAD_URL` = URL wdrożenia A (/exec);
-- `ARCHIVE_UPLOAD_TOKEN` = ten sam sekret co `UPLOAD_TOKEN` w Aplikacji A.
+Następnie zaktualizuj kod projektu:
+- `Code.gs` — skopiuj pełną zawartość `gas/panel/Code.gs`;
+- `Index.html` — skopiuj pełną zawartość `gas/Index.html`.
 
-## 5. Harmonogram i limity
+Zapisz zmiany i wybierz **Wdróż → Zarządzaj wdrożeniami → Edytuj → Nowa wersja → Wdróż**. Zachowaj obecny sposób wykonywania i dostęp panelu. URL wdrożenia pozostanie taki sam przy aktualizacji istniejącego wdrożenia.
+
+Panel nadal odczytuje listę dat z Google Drive, ale odtwarzacz i link „Otwórz odtwarzacz” korzystają z adresu HTTPS pliku w R2.
+
+## 6. Test
+
+1. W GitHub → **Actions** uruchom ręcznie workflow **Weekly website archive** przez **Run workflow**.
+2. Sprawdź, czy zakończyły się powodzeniem oba kroki uploadu: Google Drive i Cloudflare R2.
+3. Otwórz publiczny adres WACZ z kroku R2. Powinien zwrócić plik, a nie stronę błędu.
+4. Otwórz panel Apps Script. Wybierz datę nowej migawki.
+5. Sprawdź, czy ReplayWeb.page ładuje stronę bez logowania do Google i bez pobierania pliku na komputer.
+
+Jeżeli ReplayWeb.page zgłosi błąd CORS, sprawdź zapis polityki CORS w R2. Jeżeli wystąpi błąd 404, porównaj nazwę obiektu z nazwą pliku WACZ i sprawdź `R2_PUBLIC_BASE_URL`.
+
+## 7. Harmonogram i limity
 
 - Harmonogram: sobota 01:00 UTC, czyli 02:00 w Polsce zimą i 03:00 latem.
-- Crawler: limit 20 minut; job: limit 25 minut.
-- Odbiornik ma limit bezpieczeństwa 30 MB na jeden WACZ. Apps Script ma także własne limity czasu i rozmiaru żądań, więc rzeczywisty upload należy testować.
-- Folder Drive musi mieć wystarczającą przestrzeń.
-- Zakres crawla jest ograniczony do hosta `taniecerotycznygdansk.pl`; crawler nie omija logowania ani CAPTCHA.
-- Po każdym przebiegu należy sprawdzić wynik GitHub Actions i obecność pliku w Drive. Pełność archiwum potwierdza test odtworzenia.
+- Browsertrix: limit 20 minut; job GitHub Actions: limit 25 minut.
+- Zakres crawla: host `taniecerotycznygdansk.pl`.
+- Google Apps Script odbiornik ma limit bezpieczeństwa 30 MB na plik.
+- R2 przechowuje publicznie dostępne kopie WACZ; Google Drive pozostaje drugą kopią.
+- Crawler nie omija logowania ani CAPTCHA.
 
 ## Struktura
 
-- `.github/workflows/weekly-archive.yml` — cotygodniowy workflow.
-- `scripts/upload_to_gas.py` — przesyłanie WACZ.
-- `gas/Code.gs` — odbiornik Aplikacji A.
-- `gas/panel/Code.gs` — logika panelu B.
-- `gas/Index.html` — kalendarz i osadzony odtwarzacz.
+- `.github/workflows/weekly-archive.yml` — cotygodniowy crawl i upload do obu magazynów.
+- `scripts/upload_to_gas.py` — przesyłanie WACZ do Google Drive.
+- `scripts/upload_to_r2.py` — przesyłanie WACZ do Cloudflare R2.
+- `config/r2-cors.json` — polityka CORS dla ReplayWeb.page.
+- `gas/Code.gs` — odbiornik Google Drive.
+- `gas/panel/Code.gs` — logika panelu.
+- `gas/Index.html` — kalendarz i odtwarzacz.
 - `config/site.json` — ustawienia witryny.
+
+## Bezpieczeństwo
+
+Nie zapisuj haseł, tokenów ani kluczy API w repozytorium. Publiczne są wyłącznie pliki archiwów WACZ i ich metadane. Klucze API R2 oraz token odbiornika Google Drive muszą pozostać sekretami GitHub.
