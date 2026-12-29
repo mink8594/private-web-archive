@@ -72,7 +72,9 @@ def main():
         changed,repairs=deterministic_repair(log)
         s["failure_streak"]=int(s.get("failure_streak",0))+1
         delay=min(5*(2**(s["failure_streak"]-1)),60)
-        s["next_retry_at"]=(NOW+timedelta(minutes=delay)).isoformat()
+        # A workflow-file commit itself triggers the archive workflow via push;
+        # do not dispatch a second overlapping attempt.
+        s["next_retry_at"]=None if changed else (NOW+timedelta(minutes=delay)).isoformat()
         s["last_failure_run"]=RUN_ID
         s["last_failure_at"]=NOW.isoformat()
         s["last_repairs"]=repairs
@@ -82,7 +84,7 @@ def main():
         paths=[str(STATE)]
         if changed: paths.append(str(WORKFLOW))
         git_commit(paths,"Agent: repair known archive failure and schedule retry" if changed else "Agent: record archive failure and schedule bounded retry")
-        print(json.dumps({"changed":changed,"repairs":repairs,"retry_minutes":delay,"status":s["status"]}))
+        print(json.dumps({"changed":changed,"repairs":repairs,"retry_minutes":None if changed else delay,"status":s["status"]}))
         return
     # Scheduled recovery: dispatch one retry when due; cap retries to avoid loops.
     due=s.get("next_retry_at")
