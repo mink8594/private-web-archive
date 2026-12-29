@@ -275,6 +275,7 @@ jobs:
           ARCHIVE_DATE: ${{ steps.capture.outputs.date }}
           FULL_BACKUP: ${{ steps.gate.outputs.full_backup }}
           BACKUP_QUARTER: ${{ steps.gate.outputs.quarter }}
+          COLLECTION_DIR: ${{ runner.temp }}/crawls/collections/taniecerotycznygdansk-${{ steps.capture.outputs.date }}
         run: |
           set -euo pipefail
           mkdir -p archives
@@ -309,49 +310,81 @@ jobs:
           state.pop("last_error_at",None)
           state_path.write_text(json.dumps(state,indent=2)+"\n")
           PY
-          # Keep all source WACZ files: revisit records in newer crawls depend on them.
+          # Build MultiWACZ from the actual Browsertrix collection crawl IDs.
+          # crawlIds/crawlIds.txt belongs to the collection output and is not guaranteed
+          # to be copied into the generated WACZ ZIP.
           python3 - <<'PY'
           import hashlib, json, os, zipfile
           from pathlib import Path
 
-          def crawl_id_from_wacz(path):
-              with zipfile.ZipFile(path) as archive:
-                  candidates = [
-                      name for name in archive.namelist()
-                      if name.lower().endswith(("crawlids/ids.txt", "crawlids.txt", "ids.txt"))
-                  ]
-                  parsed = []
-                  for name in candidates:
-                      parsed.extend(
-                          line.strip()
-                          for line in archive.read(name).decode("utf-8-sig").splitlines()
-                          if line.strip()
-                      )
-                  parsed = list(dict.fromkeys(parsed))
-                  if len(parsed) != 1:
-                      raise SystemExit(
-                          f"Expected exactly one embedded crawl ID in {path.name}; "
-                          f"files={candidates}, IDs={parsed}"
-                      )
-                  return parsed[0]
-
           index = json.loads(Path("archives/index.json").read_text())
           manifest_path = Path("archives/multiwacz.json")
+          previous = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+          previous_ids = {
+              r["name"]: r.get("crawlId")
+              for r in previous.get("resources", [])
+              if isinstance(r.get("crawlId"), str) and r["crawlId"] and not r["crawlId"].startswith("/")
+          }
+          current_name = os.environ["ARCHIVE_NAME"]
+          collection = Path(os.environ["COLLECTION_DIR"])
+          id_files = [
+              collection / "crawlIds" / "crawlIds.txt",
+              collection / "crawlIds.txt",
+          ]
+          current_ids = []
+          for id_file in id_files:
+              if id_file.is_file():
+                  current_ids = list(dict.fromkeys(
+                      line.strip() for line in id_file.read_text(encoding="utf-8-sig").splitlines()
+                      if line.strip()
+                  ))
+                  if current_ids:
+                      break
+          if len(current_ids) != 1:
+              raise SystemExit(
+                  f"Expected exactly one crawl ID in Browsertrix collection {collection}; "
+                  f"checked {[str(p) for p in id_files]}, found {current_ids}"
+              )
+
+          # A dependent WACZ records exact source crawl IDs in datapackage.json relation.requires.
+          dependency_ids = {}
+          for item in index:
+              candidate = Path("archives") / item["name"]
+              if not candidate.is_file():
+                  raise SystemExit(f"Indexed WACZ is missing: {candidate}")
+              with zipfile.ZipFile(candidate) as zf:
+                  if "datapackage.json" not in zf.namelist():
+                      raise SystemExit(f"datapackage.json missing in {candidate.name}")
+                  package = json.loads(zf.read("datapackage.json"))
+              for dependency in package.get("relation", {}).get("requires", []):
+                  dep_name = dependency.get("filename") or dependency.get("name")
+                  dep_id = dependency.get("crawlId")
+                  if dep_name and dep_id:
+                      existing = dependency_ids.get(dep_name)
+                      if existing and existing != dep_id:
+                          raise SystemExit(f"Conflicting crawl IDs for dependency {dep_name}: {existing} vs {dep_id}")
+                      dependency_ids[dep_name] = dep_id
+
           resources = []
           for item in sorted(index, key=lambda x:(x["date"],x["name"])):
               path = Path("archives") / item["name"]
-              if not path.is_file():
-                  raise SystemExit(f"Indexed WACZ is missing: {path}")
-              # The authoritative crawl ID is embedded in each WACZ.
-              # Redis indexer keys may use the local source path and are NOT crawl IDs.
-              crawl_id = crawl_id_from_wacz(path)
+              crawl_id = current_ids[0] if item["name"] == current_name else (
+                  previous_ids.get(item["name"]) or dependency_ids.get(item["name"])
+              )
+              if not crawl_id:
+                  raise SystemExit(
+                      f"No authoritative crawl ID for {item['name']}; "
+                      "neither prior manifest nor a dependent WACZ relation.requires supplied it"
+                  )
               digest = hashlib.sha256(path.read_bytes()).hexdigest()
               resources.append({
                   "name": item["name"], "path": "./" + item["name"],
                   "hash": digest, "size": path.stat().st_size, "crawlId": crawl_id
               })
-          manifest_path.write_text(json.dumps({"resources": resources}, ensure_ascii=False, indent=2) + "\n")
-          print(f"MultiWACZ manifest: {len(resources)} archives; preserved revisit dependencies")
+          manifest_path.write_text(
+              json.dumps({"resources": resources}, ensure_ascii=False, indent=2) + "\\n"
+          )
+          print(f"MultiWACZ manifest: {len(resources)} archives; current crawl ID from Browsertrix collection")
           PY
           mkdir -p archives/audits
           cp "$RUNNER_TEMP/page-audit-${{ steps.capture.outputs.date }}.json" "archives/audits/page-audit-${{ steps.capture.outputs.date }}.json"
