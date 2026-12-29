@@ -174,6 +174,19 @@ jobs:
           git commit -m "Schedule archive retry" || true
           git push
 
+      - name: Compare coverage and monitor archive growth
+        if: steps.gate.outputs.run == 'true' && steps.capture.outcome == 'success'
+        shell: bash
+        run: |
+          python3 scripts/archive_health.py \
+            --audit page-audit.json \
+            --audits-dir archives/audits \
+            --index archives/index.json \
+            --output archive-health.json
+          echo '## Coverage comparison' >> "$GITHUB_STEP_SUMMARY"
+          python3 -c 'import json; d=json.load(open("archive-health.json")); print("- New URLs:",d["new_url_count"]); print("- No longer captured:",d["no_longer_captured_count"]); print("- Indexed WACZ:",d["indexed_archive_count"],"(",d["indexed_wacz_total_mib"],"MiB)")' >> "$GITHUB_STEP_SUMMARY"
+          if python3 -c 'import json,sys;sys.exit(0 if json.load(open("archive-health.json"))["size_warning"] else 1)'; then echo '- WARNING: WACZ storage exceeds 500 MiB' >> "$GITHUB_STEP_SUMMARY"; fi
+          if python3 -c 'import json,sys;sys.exit(0 if json.load(open("archive-health.json"))["size_critical"] else 1)'; then echo '- CRITICAL: WACZ storage exceeds 900 MiB' >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Publish WACZ and archive manifest
         if: steps.gate.outputs.run == 'true' && steps.capture.outcome == 'success'
         shell: bash
@@ -205,6 +218,7 @@ jobs:
           PY
           mkdir -p archives/audits
           cp "$RUNNER_TEMP/page-audit-${{ steps.capture.outputs.date }}.json" "archives/audits/page-audit-${{ steps.capture.outputs.date }}.json"
+          cp archive-health.json "archives/audits/archive-health-${{ steps.capture.outputs.date }}.json"
           git add -f "archives/taniecerotycznygdansk-${{ steps.capture.outputs.date }}.wacz" "archives/audits/page-audit-${{ steps.capture.outputs.date }}.json" archives/index.json archives/retry-state.json
           git commit -m "Publish archive ${{ steps.capture.outputs.date }}"
           git push
