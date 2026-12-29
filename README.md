@@ -27,6 +27,18 @@ Workflow: `.github/workflows/weekly-archive.yml`.
 
 Harmonogram: sobota 01:00 UTC (02:00 w Polsce zimą, 03:00 latem). Workflow można uruchomić ręcznie w zakładce Actions.
 
+## Deduplikacja między migawkami
+
+Crawler korzysta z trwałego indeksu Redis dla sum treści (payload digest). Indeks jest przenoszony między efemerycznymi runnerami GitHub Actions przez Actions Cache (dump.rdb). Przy pierwszym uruchomieniu indeks jest zasilany istniejącymi plikami WACZ; po poprawnym crawl'u nowy stan indeksu jest zapisywany do cache.
+
+- Identyczna zawartość odpowiedzi HTTP (w tym obrazów) nie jest ponownie zapisywana w całości. WACZ zapisuje rekord WARC revisit wskazujący oryginalną odpowiedź.
+- Deduplikacja działa także między różnymi adresami URL, jeśli treść ma identyczny hash.
+- Nie włączamy pomijania całych niezmienionych stron HTML (dedupePagesMinDepth). Każda strona nadal jest odwiedzana, dzięki czemu crawler może wykrywać nowe linki i sprawdzać zasoby; oszczędność dotyczy powtarzających się danych odpowiedzi.
+- Nowe WACZ mogą zależeć od starszych WACZ zawierających oryginalne odpowiedzi. Starszych archiwów nie wolno usuwać, dopóki istnieją migawki z rekordami revisit, które się do nich odwołują.
+- Jeśli cache indeksu nie zostanie odnaleziony, workflow odbudowuje indeks z WACZ przechowywanych w repozytorium.
+
+Uwaga: cache GitHub Actions nie jest niezależnym backupem indeksu. Jeśli cache zostanie usunięty lub wygaśnie, indeks zostanie odtworzony z zachowanych WACZ. Deduplikacja między archiwami wymaga również odtwarzania zestawu zależności WACZ; dlatego nie należy traktować pojedynczego pliku z nowej migawki jako samowystarczalnego, dopóki replay nie zostanie przełączony na manifest MultiWACZ i sprawdzony na rzeczywistym archiwum z rekordami revisit.
+
 ## Publiczny panel
 
 GitHub Pages:
