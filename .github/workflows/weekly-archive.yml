@@ -21,6 +21,45 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Persistent cross-run content index. GitHub Actions runners are ephemeral,
+      # so the Redis RDB is restored/saved through the Actions cache.
+      - name: Restore Browsertrix dedupe index\n        id: restore-dedupe
+        if: steps.gate.outputs.run == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/browsertrix-dedupe/dump.rdb
+          key: browsertrix-dedupe-${{ github.run_id }}
+          restore-keys: |
+            browsertrix-dedupe-
+
+      - name: Start Redis dedupe index
+        if: steps.gate.outputs.run == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y redis-server
+          mkdir -p "$RUNNER_TEMP/browsertrix-dedupe"
+          redis-server --daemonize yes --bind 127.0.0.1 --port 6379 \
+            --dir "$RUNNER_TEMP/browsertrix-dedupe" --dbfilename dump.rdb \
+            --save 60 1 --appendonly no
+          redis-cli -h 127.0.0.1 -p 6379 PING
+
+      - name: Seed dedupe index from existing WACZ files
+        if: steps.gate.outputs.run == 'true' && steps.restore-dedupe.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for FILE in archives/*.wacz; do
+            echo "Importuję istniejące archiwum do indeksu deduplikacji: $FILE"
+            docker run --rm --network host \
+              -v "$GITHUB_WORKSPACE:/work" \
+              webrecorder/browsertrix-crawler:latest \
+              indexer --sourceUrl "/work/$FILE" \
+              --redisDedupeUrl redis://127.0.0.1:6379/1
+          done
+        # The cache restore step is named so its hit status can gate the initial import.
       - name: Decide whether an archive attempt is due
         id: gate
         shell: bash
@@ -75,13 +114,14 @@ jobs:
           # Fail early if the site or the post-entry seed pages are unavailable.
           curl -fLsS --connect-timeout 20 --max-time 60 "https://taniecerotycznygdansk.pl/stronaglowna.htm" -o /dev/null
           curl -fLsS --connect-timeout 20 --max-time 60 "https://taniecerotycznygdansk.pl/grafik.htm" -o /dev/null
-          docker run --rm \
+          docker run --rm --network host \
             -v "$RUNNER_TEMP/crawls:/crawls" \
             webrecorder/browsertrix-crawler:latest \
             crawl \
             --url "https://taniecerotycznygdansk.pl/stronaglowna.htm" \
             --url "https://taniecerotycznygdansk.pl/grafik.htm" \
             --scopeType host \
+            --redisDedupeUrl redis://127.0.0.1:6379/1 \
             --workers 1 \
             --timeLimit 1200 \
             --text to-pages \
@@ -100,12 +140,13 @@ jobs:
             mapfile -t MISSING_URLS < "$RETRY_LIST"
             RETRY_ARGS=()
             for URL in "${MISSING_URLS[@]}"; do RETRY_ARGS+=(--url "$URL"); done
-            docker run --rm \
+            docker run --rm --network host \
               -v "$RUNNER_TEMP/crawls:/crawls" \
               webrecorder/browsertrix-crawler:latest \
               crawl \
               "${RETRY_ARGS[@]}" \
               --scopeType host \
+              --redisDedupeUrl redis://127.0.0.1:6379/1 \
               --workers 1 \
               --timeLimit 600 \
               --maxPageRetries 2 \
@@ -122,7 +163,7 @@ jobs:
           echo "audit_unresolved=$(python3 -c 'import json;print(json.load(open("page-audit.json"))["retryable_missing_count"])')" >> "$GITHUB_OUTPUT"
           
           
-          FILE="$(find "$RUNNER_TEMP/crawls" -type f -name '*.wacz' -size +0c -printf '%T@ %p\\n' | sort -nr | head -n 1 | cut -d' ' -f2-)"
+          FILE="$(find "$RUNNER_TEMP/crawls" -type f -name '*.wacz' -size +0c -printf '%T@ %p\n' | sort -nr | head -n 1 | cut -d' ' -f2-)"
           test -n "$FILE"
           TARGET="$RUNNER_TEMP/taniecerotycznygdansk-$DATE.wacz"
           cp "$FILE" "$TARGET"
@@ -147,6 +188,21 @@ jobs:
           echo "date=$DATE" >> "$GITHUB_OUTPUT"
           echo "size=$(stat -c%s "$TARGET")" >> "$GITHUB_OUTPUT"
           echo "sha256=$(sha256sum "$TARGET" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Persist dedupe index for the next run
+        if: steps.gate.outputs.run == 'true' && steps.capture.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          redis-cli -h 127.0.0.1 -p 6379 SAVE
+          test -s "$RUNNER_TEMP/browsertrix-dedupe/dump.rdb"
+
+      - name: Save Browsertrix dedupe index
+        if: steps.gate.outputs.run == 'true' && steps.capture.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/browsertrix-dedupe/dump.rdb
+          key: browsertrix-dedupe-${{ github.run_id }}
 
       - name: Schedule exponential retry after failure
         if: steps.gate.outputs.run == 'true' && steps.capture.outcome == 'failure'
