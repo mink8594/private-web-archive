@@ -41,7 +41,7 @@
 <body>
   <main class="wrap">
     <h1>Prywatne archiwum stron</h1>
-    <p class="sub">taniecerotycznygdansk.pl · historyczne migawki przechowywane na prywatnym Google Drive</p>
+    <p class="sub">taniecerotycznygdansk.pl · cotygodniowe migawki z publicznym odtwarzaniem</p>
 
     <section class="card">
       <div class="calendar-head">
@@ -68,14 +68,14 @@
           </div>
         </div>
         <div class="viewer-shell">
-          <div class="viewer-bar">Odtwarzacz ReplayWeb.page · prywatny plik z Google Drive</div>
+          <div class="viewer-bar">Odtwarzacz ReplayWeb.page · publiczny plik WACZ z Cloudflare R2</div>
           <replay-web-page id="replayViewer" url="https://taniecerotycznygdansk.pl/" embed="default"></replay-web-page>
         </div>
-        <p class="notice" id="authHint">ReplayWeb.page ładuje prywatne WACZ z Google Drive. Wymaga zainstalowanej integracji ReplayWeb.page z Google Drive i autoryzacji konta mającego dostęp do folderu. Jeśli przeglądarka zablokuje autoryzację w osadzonym odtwarzaczu, użyj przycisku „Otwórz odtwarzacz w nowej karcie”.</p>
+        <p class="notice" id="authHint">Archiwum jest odtwarzane bezpośrednio z publicznego magazynu Cloudflare R2. Nie wymaga logowania do Google ani pobierania pliku na komputer.</p>
       </div>
     </section>
 
-    <p class="notice">Dostęp do kopii kontroluje Google Drive. Konto używane do przeglądania musi mieć uprawnienia do folderu oraz zainstalowaną integrację ReplayWeb.page z Google Drive.</p>
+    <p class="notice">Google Drive przechowuje kopię zapasową. Publiczny odtwarzacz korzysta z osobnej kopii WACZ w Cloudflare R2.</p>
   </main>
 
   <script>
@@ -136,8 +136,8 @@
     }
 
     function replayUrl(archive) {
-      const source = 'googledrive://' + archive.id;
-      return 'https://replayweb.page/?source=' + encodeURIComponent(source) +
+      if (!archive.publicUrl) return 'https://replayweb.page/';
+      return 'https://replayweb.page/?source=' + encodeURIComponent(archive.publicUrl) +
         '#view=replay&url=' + encodeURIComponent(SITE_URL);
     }
 
@@ -152,8 +152,15 @@
       document.getElementById('openReplay').href = url;
       document.getElementById('openDrive').href = 'https://drive.google.com/file/d/' + encodeURIComponent(archive.id) + '/view';
       const viewer = document.getElementById('replayViewer');
-      viewer.setAttribute('source', 'googledrive://' + archive.id);
-      viewer.setAttribute('url', SITE_URL);
+      if (archive.publicUrl) {
+        viewer.setAttribute('source', archive.publicUrl);
+        viewer.setAttribute('url', SITE_URL);
+      } else {
+        viewer.removeAttribute('source');
+        viewer.removeAttribute('url');
+        document.getElementById('authHint').textContent =
+          'Odtwarzanie R2 nie jest jeszcze skonfigurowane. Dodaj właściwość R2_PUBLIC_BASE_URL w ustawieniach projektu Apps Script panelu.';
+      }
       renderCalendar();
       document.getElementById('viewerCard').scrollIntoView({behavior:'smooth', block:'start'});
     }
