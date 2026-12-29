@@ -1,6 +1,6 @@
 {
   "last_scheduled_date": null,
   "retry_after": null,
-  "retry_count": 1,
-  "last_error_at": "2026-12-29T21:02:58.949507+00:00"
+  "retry_count": 0,
+  "last_success_date": "2026-12-29"
 }
