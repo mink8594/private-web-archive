@@ -112,9 +112,14 @@ jobs:
           set -euo pipefail
           DATE="$(date -u +'%Y-%m-%d')"
           mkdir -p "$RUNNER_TEMP/crawls"
-          # Fail early if the site or the post-entry seed pages are unavailable.
-          curl -fLsS --connect-timeout 20 --max-time 60 "https://taniecerotycznygdansk.pl/stronaglowna.htm" -o /dev/null
-          curl -fLsS --connect-timeout 20 --max-time 60 "https://taniecerotycznygdansk.pl/grafik.htm" -o /dev/null
+          # Retry transient 429/5xx responses and connection failures before aborting.
+          # curl honors Retry-After when the server supplies it.
+          curl --retry 5 --retry-delay 10 --retry-max-time 180 --retry-connrefused \
+            -fLsS --connect-timeout 20 --max-time 60 \
+            "https://taniecerotycznygdansk.pl/stronaglowna.htm" -o /dev/null
+          curl --retry 5 --retry-delay 10 --retry-max-time 180 --retry-connrefused \
+            -fLsS --connect-timeout 20 --max-time 60 \
+            "https://taniecerotycznygdansk.pl/grafik.htm" -o /dev/null
           docker run --rm --network host \
             -v "$RUNNER_TEMP/crawls:/crawls" \
             webrecorder/browsertrix-crawler:latest \
