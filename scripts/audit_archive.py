@@ -69,15 +69,15 @@ def main():
         "discovered_count": len(discovered), "captured_count": len(captured_urls),
         "captured_urls": sorted(captured_urls), "discovered_urls": sorted(discovered),
         "skipped_count": len(skipped_scope), "permanent_skips": permanent,
-        "permanent_skip_count": len(permanent), "retryable_missing_count": len(retryable),
+        "permanent_skip_count": len(permanent), "duplicate_count": sum(1 for x in permanent if x["reason"] == "duplicate"), "retryable_missing_count": len(retryable),
         "unresolved": list(retryable.values()), "missing_required_seeds": missing_required,
         "complete": audit_available and not retryable, "audit_available": audit_available,
         "audit_method": "Browsertrix pages.jsonl + extraPages.jsonl + reports/skippedPages.jsonl; filename field is not required"
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     args.retry_list.parent.mkdir(parents=True, exist_ok=True)
-    args.retry_list.write_text("\\n".join(sorted(retryable)) + ("\\n" if retryable else ""), encoding="utf-8")
+    args.retry_list.write_text("\n".join(sorted(retryable)) + ("\n" if retryable else ""), encoding="utf-8")
     print(f"Audyt: odkryte={len(discovered)}, zapisane={len(captured_urls)}, pominięte={len(skipped_scope)}, do ponowienia={len(retryable)}")
     print("KOMPLETNE" if report["complete"] else "NIEKOMPLETNE — publikacja dozwolona, braki są raportowane")
     return 0
