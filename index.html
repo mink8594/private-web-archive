@@ -19,6 +19,15 @@ button{font:inherit;cursor:pointer}.nav{border:1px solid var(--line);background:
 .actions{display:flex;gap:9px;flex-wrap:wrap}.primary,.secondary{display:inline-block;text-decoration:none;border-radius:9px;padding:10px 14px;font-weight:650}.primary{background:var(--blue);color:white}.secondary{border:1px solid var(--line);color:#174ea6;background:white}
 .notice{line-height:1.5;margin:14px 0 0}.status{padding:12px 14px;border-radius:9px;background:#eef3fd;color:#174ea6;margin:12px 0}.status.error{background:#fce8e6;color:#b3261e}
 @media(max-width:600px){.wrap{margin:16px auto;padding:0 10px}.card{padding:14px}.calendar{gap:4px}.day{min-height:40px}}
+
+#waybackHome{background:#eee;border:1px solid #ccc;padding:8px;margin:0 0 16px}
+#waybackHome .years{display:flex;gap:14px;align-items:center;overflow-x:auto;white-space:nowrap}
+#waybackHome .years button{border:0;background:transparent;color:#174ea6;font-weight:700;font-size:17px;padding:4px 8px}
+#waybackHome .years button.active{background:#ffe95c;color:#111;font-size:20px}
+#waybackHome .yearline{display:flex;gap:2px;height:30px;background:#ddd;margin-top:5px}
+#waybackHome .yearline button{flex:1;min-width:12px;border:1px solid #ccc;background:#fff;position:relative;padding:0}
+#waybackHome .yearline button.has:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#222 0 3px,#fff 3px 6px)}
+#waybackHome .yearline button.active{outline:2px solid #ffe95c;z-index:1}
 </style>
 </head>
 <body><main class="wrap">
@@ -52,7 +61,7 @@ function render(){
  const byDate=new Map(archives.map(a=>[a.date,a]));
  for(let d=1;d<=count;d++){const date=key+'-'+pad(d),a=byDate.get(date),b=document.createElement('button');b.type='button';b.className='day'+(a?' available':'')+(date===selected?' selected':'');b.textContent=d;b.disabled=!a;b.setAttribute('aria-label',(a?'Otwórz migawkę ':'Brak migawki ')+date);if(a)b.addEventListener('click',()=>choose(a));cal.append(b);}
 }
-function choose(a){
+function renderYearNav(){\n const box=document.getElementById('yearNav'),line=document.getElementById('yearMonths');if(!box||!line)return;box.replaceChildren();line.replaceChildren();const years=[...new Set(archives.map(a=>a.date.slice(0,4)))].sort();const active=months[monthIndex]?.slice(0,4);years.forEach(y=>{const b=document.createElement('button');b.textContent=y;if(y===active)b.className='active';b.addEventListener('click',()=>{const ix=months.findIndex(m=>m.startsWith(y));if(ix>=0){monthIndex=ix;render();}});box.append(b);});for(let m=1;m<=12;m++){const b=document.createElement('button');const has=archives.some(a=>a.date.slice(0,4)===active&&Number(a.date.slice(5,7))===m);if(has)b.classList.add('has');if(months[monthIndex]?.slice(5,7)===pad(m))b.classList.add('active');b.title=String(m);b.addEventListener('click',()=>{const ix=months.findIndex(k=>k===active+'-'+pad(m));if(ix>=0){monthIndex=ix;render();}});line.append(b);}}\nfunction choose(a){
  selected=a.date;render();const d=document.getElementById('details'),link=replayLink(a),mb=(a.size/1024/1024).toFixed(2);d.replaceChildren();
  const head=document.createElement('div');head.className='archive-head';const info=document.createElement('div'),h=document.createElement('h2'),meta=document.createElement('div');
  h.textContent='Migawka z '+a.date;meta.className='meta';meta.textContent=mb+' MB · '+a.name;info.append(h,meta);
