@@ -18,10 +18,12 @@ Workflow: `.github/workflows/weekly-archive.yml`.
 1. Uruchamia Browsertrix Crawler w GitHub Actions.
 2. Archiwizuje host `taniecerotycznygdansk.pl`, zaczynając od `/stronaglowna.htm` (adresu docelowego przycisku „WCHODZĘ”) oraz `/grafik.htm`. Strona ostrzegawcza z bramką wejściową nie jest archiwizowana jako początek przeglądania. Odtwarzacz otwiera najpierw `/grafik.htm`, a kolejne podstrony są odkrywane z linków w obszarze strony po wejściu.
 3. Tworzy plik `taniecerotycznygdansk-YYYY-MM-DD.wacz`.
-4. Uruchamia raport pominiętych stron Browsertrix (`--reportSkipped`) i porównuje odkryte podstrony w obrębie hosta z listą adresów pominiętych. Brak raportu, brak wymaganej strony startowej lub pominięta podstrona wewnętrzna powodują niepowodzenie próby i uruchomienie harmonogramu ponowień. Duplikaty treści są osobno raportowane.
+4. Audytuje `pages/pages.jsonl`, `pages/extraPages.jsonl` oraz `reports/skippedPages.jsonl`. Nie wymaga pola `filename` — uznaje poprawny wpis strony na podstawie jej metadanych przechwycenia. Braki są ponawiane maksymalnie w dwóch dodatkowych rundach, każdorazowo wyłącznie dla brakujących adresów.
 5. Zapisuje raport kontroli w `archives/audits/page-audit-YYYY-MM-DD.json`, zawierający listę odkrytych adresów, liczbę pominięć i przyczyny.
-6. Sprawdza, czy plik jest poprawnym archiwum ZIP, czy zawartość przechodzi test CRC i czy zawiera `datapackage.json`.
-5. Publikuje WACZ w katalogu `archives/`, aktualizuje `archives/index.json` i tworzy GitHub Release.
+6. Sprawdza ZIP, CRC, obecność `datapackage.json`, rozmiar i sumę SHA-256.
+7. Publikuje WACZ nawet wtedy, gdy po ponowieniach pozostaną braki. Raport oznacza wtedy migawkę jako niekompletną i wymienia nierozwiązane adresy.
+8. Porównuje pokrycie z poprzednią migawką i monitoruje sumaryczny rozmiar opublikowanych plików WACZ.
+9. Publikuje WACZ w katalogu `archives/`, aktualizuje `archives/index.json` i tworzy GitHub Release.
 
 Harmonogram: sobota 01:00 UTC (02:00 w Polsce zimą, 03:00 latem). Workflow można uruchomić ręcznie w zakładce Actions.
 
@@ -44,9 +46,9 @@ Biblioteka ReplayWeb.page jest przypięta do wersji 2.6.0.
 
 ## Weryfikacja i utrzymanie
 
-Jeśli audyt wykryje pominięte lub nieutrwalone adresy wewnętrzne, workflow automatycznie uruchamia maksymalnie dwie dodatkowe rundy Browsertrix, przekazując crawlerowi wyłącznie listę brakujących URL-i (bez ponownego skanowania całej witryny). Każda runda korzysta z tej samej kolekcji, aby dołączyć uzupełniające materiały do archiwum. Nie ponawiamy adresów odrzuconych przez `robots.txt`, przekierowanych poza zakres ani duplikatów.
+Jeśli audyt wykryje pominięte adresy wewnętrzne, workflow automatycznie uruchamia maksymalnie dwie dodatkowe rundy Browsertrix, przekazując crawlerowi wyłącznie listę brakujących URL-i (bez ponownego skanowania całej witryny). Każda runda korzysta z tej samej kolekcji. Nie ponawiamy adresów odrzuconych przez `robots.txt`, przekierowanych poza zakres ani duplikatów.
 
-Każda próba kończy się audytem pokrycia. „Kompletne” oznacza: wszystkie adresy podstron odkryte przez Browsertrix w obrębie hosta zostały uwzględnione, nie ma nierozwiązanych wpisów w `skippedPages.jsonl`, a oba adresy startowe są obecne. Duplikaty są wyszczególnione oddzielnie. Audyt nie dowodzi istnienia stron, do których crawler nie dotarł (np. ukrytych za formularzem, logowaniem lub skryptem bez linków).
+Każda próba kończy się audytem pokrycia. „Kompletne” oznacza: oba adresy startowe są obecne, a raport pominiętych stron nie zawiera nierozwiązanych adresów wewnętrznych. Duplikaty i wykluczenia stałe są raportowane osobno. Jeśli audyt wykryje braki, ale WACZ jest poprawny technicznie, archiwum i tak zostanie opublikowane — niekompletność będzie jawnie wskazana w `archives/audits/page-audit-YYYY-MM-DD.json`. Audyt nie dowodzi istnienia stron, do których crawler nie dotarł (np. ukrytych za formularzem, logowaniem lub skryptem bez linków).
 
 Po każdej zmianie workflow należy sprawdzić:
 - wynik uruchomienia GitHub Actions;
@@ -71,3 +73,11 @@ Repozytorium jest publiczne. Nie wolno umieszczać w nim haseł, tokenów, danyc
 ## Ponawianie nieudanego backupu
 
 Workflow sprawdza harmonogram co 15 minut, dzięki czemu ponowienie następuje blisko wyznaczonego terminu. Po nieudanej próbie (w tym niedostępności adresów startowych) zapisuje termin kolejnej próby z opóźnieniem 1, 2, 4, 8, 16, a następnie maksymalnie 24 godziny. Stan jest przechowywany w `archives/retry-state.json`; po udanym backupie licznik i termin ponowienia są resetowane. Godzinowy harmonogram nie uruchamia crawlów bez potrzeby — poza sobotnim terminem wykonuje jedynie kontrolę stanu.
+
+
+## Audyt zmian i rozmiaru
+
+- `scripts/audit_archive.py` analizuje dane Browsertrix i tworzy raport oraz listę URL-i do ponowienia.
+- `scripts/archive_health.py` porównuje zapisane adresy z poprzednią migawką i zapisuje różnice w `archives/audits/archive-health-YYYY-MM-DD.json`.
+- Ostrzeżenie pojawia się po przekroczeniu 500 MiB sumy plików WACZ widocznych w indeksie, a poziom krytyczny po przekroczeniu 900 MiB.
+- To monitoruje sumę archiwów w indeksie, nie pełny rozmiar obiektów Git w historii repozytorium. GitHub Actions nadal odrzuca pojedynczy WACZ większy niż 90 MiB.
