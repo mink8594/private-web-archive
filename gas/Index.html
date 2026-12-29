@@ -31,10 +31,10 @@
     .primary{background:var(--blue);color:#fff}.secondary{border:1px solid var(--line);color:#174ea6;background:#fff}
     .viewer-shell{margin-top:16px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
     .viewer-bar{padding:10px 13px;background:#f1f3f4;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
-    iframe{display:block;width:100%;height:min(76vh,850px);min-height:560px;border:0;background:#fff}
+    replay-web-page{display:block;width:100%;height:min(76vh,850px);min-height:560px;background:#fff}
     .empty{padding:28px 12px;text-align:center;color:var(--muted)}
     .notice{font-size:13px;color:var(--muted);line-height:1.5;margin:12px 0 0}
-    @media(max-width:600px){.wrap{margin:16px auto;padding:0 10px}.card{padding:14px}.day{min-height:40px}.calendar{gap:4px}iframe{min-height:480px;height:70vh}}
+    @media(max-width:600px){.wrap{margin:16px auto;padding:0 10px}.card{padding:14px}.day{min-height:40px}.calendar{gap:4px}replay-web-page{min-height:480px;height:70vh}}
   </style>
 </head>
 <body>
@@ -68,9 +68,9 @@
         </div>
         <div class="viewer-shell">
           <div class="viewer-bar">Odtwarzacz ReplayWeb.page · prywatny plik z Google Drive</div>
-          <iframe id="replayFrame" title="Historyczna wersja strony" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen></iframe>
+          <replay-web-page id="replayViewer" url="https://taniecerotycznygdansk.pl/" embed="default"></replay-web-page>
         </div>
-        <p class="notice" id="authHint">Przy pierwszym otwarciu Google może poprosić o autoryzację dostępu do pliku. Jeśli podgląd w tym oknie nie załaduje się, użyj przycisku „Otwórz odtwarzacz w nowej karcie”.</p>
+        <p class="notice" id="authHint">ReplayWeb.page ładuje prywatne WACZ z Google Drive. Wymaga zainstalowanej integracji ReplayWeb.page z Google Drive i autoryzacji konta mającego dostęp do folderu. Jeśli przeglądarka zablokuje autoryzację w osadzonym odtwarzaczu, użyj przycisku „Otwórz odtwarzacz w nowej karcie”.</p>
       </div>
     </section>
 
@@ -150,7 +150,9 @@
         (archive.size / 1024 / 1024).toFixed(2) + ' MB · ' + archive.name;
       document.getElementById('openReplay').href = url;
       document.getElementById('openDrive').href = 'https://drive.google.com/file/d/' + encodeURIComponent(archive.id) + '/view';
-      document.getElementById('replayFrame').src = url;
+      const viewer = document.getElementById('replayViewer');
+      viewer.setAttribute('source', 'googledrive://' + archive.id);
+      viewer.setAttribute('url', SITE_URL);
       renderCalendar();
       document.getElementById('viewerCard').scrollIntoView({behavior:'smooth', block:'start'});
     }
