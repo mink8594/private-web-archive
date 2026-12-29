@@ -100,18 +100,18 @@ jobs:
             mapfile -t MISSING_URLS < "$RETRY_LIST"
             RETRY_ARGS=()
             for URL in "${MISSING_URLS[@]}"; do RETRY_ARGS+=(--url "$URL"); done
-            docker run --rm \\
-              -v "$RUNNER_TEMP/crawls:/crawls" \\
-              webrecorder/browsertrix-crawler:latest \\
-              crawl \\
-              "${RETRY_ARGS[@]}" \\
-              --scopeType host \\
-              --workers 1 \\
-              --timeLimit 600 \\
-              --maxPageRetries 2 \\
-              --text to-pages \\
-              --reportSkipped \\
-              --generateWACZ \\
+            docker run --rm \
+              -v "$RUNNER_TEMP/crawls:/crawls" \
+              webrecorder/browsertrix-crawler:latest \
+              crawl \
+              "${RETRY_ARGS[@]}" \
+              --scopeType host \
+              --workers 1 \
+              --timeLimit 600 \
+              --maxPageRetries 2 \
+              --text to-pages \
+              --reportSkipped \
+              --generateWACZ \
               --collection "taniecerotycznygdansk-$DATE"
             sleep 10
           done
