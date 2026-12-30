@@ -14,7 +14,7 @@ class ReplayManifestTests(unittest.TestCase):
         quality={"snapshots":[
             {"name":"main.wacz","crawlId":"crawl-main","declaredDependencies":[{"filename":"source.wacz"}],
              "revisitResolution":{"externalSources":["source.wacz"],"unresolvedCount":0}},
-            {"name":"source.wacz","crawlId":"crawl-source","declaredDependencies":[],
+            {"name":"source.wacz","crawlId":None,"crawlIds":["crawl-source"],"declaredDependencies":[],
              "revisitResolution":{"externalSources":[],"unresolvedCount":0}}
         ]}
         ip=archives/"index.json";ip.write_text(json.dumps(index))
