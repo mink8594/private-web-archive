@@ -149,7 +149,7 @@ jobs:
             --payload-dir "$STAGE/payloads" \
             --output "$STAGE/proof.warc.gz" \
             --summary "$STAGE/warc-summary.json"
-          python -m pip install --disable-pip-version-check "wacz>=0.4,<0.5"
+          python -m pip install --disable-pip-version-check "setuptools<81" "wacz>=0.4,<0.5"
           wacz create --detect-pages \
             --title "Wayback verified-payload proof (not a complete snapshot)" \
             --desc "Two exact CDX-verified pages only; isolated packaging test, not for publication." \
