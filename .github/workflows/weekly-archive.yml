@@ -66,7 +66,7 @@ jobs:
       # so the Redis RDB is restored/saved through the Actions cache.
       - name: Restore Browsertrix dedupe index
         id: restore-dedupe
-        if: steps.gate.outputs.run == 'true' && steps.gate.outputs.full_backup != 'true'
+        if: false # Temporarily paused: cross-snapshot revisit source IDs are not yet trustworthy
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/browsertrix-dedupe/dump.rdb
@@ -75,7 +75,7 @@ jobs:
             browsertrix-dedupe-
 
       - name: Start Redis dedupe index
-        if: steps.gate.outputs.run == 'true' && steps.gate.outputs.full_backup != 'true'
+        if: false # Temporarily paused: cross-snapshot revisit source IDs are not yet trustworthy
         shell: bash
         run: |
           set -euo pipefail
@@ -88,7 +88,7 @@ jobs:
           redis-cli -h 127.0.0.1 -p 6379 PING
 
       - name: Seed dedupe index from existing WACZ files
-        if: steps.gate.outputs.run == 'true' && steps.gate.outputs.full_backup != 'true' && steps.restore-dedupe.outputs.cache-hit != 'true'
+        if: false # Temporarily paused: cross-snapshot revisit source IDs are not yet trustworthy && steps.restore-dedupe.outputs.cache-hit != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -129,13 +129,13 @@ jobs:
           curl --retry 5 --retry-delay 10 --retry-max-time 180 --retry-connrefused \
             -fLsS --connect-timeout 20 --max-time 60 \
             "https://taniecerotycznygdansk.pl/grafik.htm" -o /dev/null
+          # SAFE REPLAY MODE: cross-snapshot Redis dedupe is paused until
+          # every historical source crawl ID can be resolved authoritatively.
+          # This prevents WARC revisit records from pointing to unavailable originals.
           DEDUPE_ARGS=()
-          if [ "${{ steps.gate.outputs.full_backup }}" != "true" ]; then
-            DEDUPE_ARGS+=(--redisDedupeUrl redis://127.0.0.1:6379/1)
-          else
-            echo "QUARTERLY FULL BACKUP: Redis/content deduplication disabled."
-          fi
+          echo "SAFE REPLAY MODE: standalone capture; cross-snapshot dedupe disabled."
           docker run --rm --network host \
+            -e CRAWL_ID="taniecerotycznygdansk-$DATE-$GITHUB_RUN_NUMBER" \
             -v "$RUNNER_TEMP/crawls:/crawls" \
             webrecorder/browsertrix-crawler:latest \
             crawl \
@@ -162,6 +162,7 @@ jobs:
             RETRY_ARGS=()
             for URL in "${MISSING_URLS[@]}"; do RETRY_ARGS+=(--url "$URL"); done
             docker run --rm --network host \
+              -e CRAWL_ID="taniecerotycznygdansk-$DATE-$GITHUB_RUN_NUMBER" \
               -v "$RUNNER_TEMP/crawls:/crawls" \
               webrecorder/browsertrix-crawler:latest \
               crawl \
@@ -211,7 +212,7 @@ jobs:
           echo "sha256=$(sha256sum "$TARGET" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
       - name: Persist dedupe index for the next run
-        if: steps.gate.outputs.run == 'true' && steps.gate.outputs.full_backup != 'true' && steps.capture.outcome == 'success'
+        if: false # Temporarily paused: cross-snapshot revisit source IDs are not yet trustworthy && steps.capture.outcome == 'success'
         shell: bash
         run: |
           set -euo pipefail
@@ -224,7 +225,7 @@ jobs:
           echo "Redis RDB saved for cache: $TARGET_RDB ($(stat -c%s "$TARGET_RDB") bytes)"
 
       - name: Save Browsertrix dedupe index
-        if: steps.gate.outputs.run == 'true' && steps.gate.outputs.full_backup != 'true' && steps.capture.outcome == 'success'
+        if: false # Temporarily paused: cross-snapshot revisit source IDs are not yet trustworthy && steps.capture.outcome == 'success'
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/browsertrix-dedupe/dump.rdb
@@ -424,7 +425,7 @@ jobs:
         run: |
           echo "## Website archive" >> "$GITHUB_STEP_SUMMARY"
           echo "- Attempt: ${{ steps.gate.outputs.reason || 'not due' }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Backup mode: ${{ steps.gate.outputs.full_backup == 'true' && 'FULL (quarterly, dedupe disabled)' || 'incremental (dedupe enabled)' }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Backup mode: standalone WACZ (cross-snapshot dedupe paused for replay integrity)" >> "$GITHUB_STEP_SUMMARY"
           echo "- Capture outcome: ${{ steps.capture.outcome || 'skipped' }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- WACZ bytes: ${{ steps.capture.outputs.size || 'not created' }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- SHA-256: ${{ steps.capture.outputs.sha256 || 'not calculated' }}" >> "$GITHUB_STEP_SUMMARY"
