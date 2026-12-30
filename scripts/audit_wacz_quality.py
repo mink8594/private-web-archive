@@ -63,7 +63,7 @@ def valid_cdxj(raw):
 
 def inspect(path):
     result={"name":path.name,"exists":path.is_file(),"zipValid":False,"crcValid":False,
-            "packageValid":False,"crawlId":None,"declaredDependencies":[],"pagesFile":False,"pageRecords":0,"uniquePages":0,
+            "packageValid":False,"crawlId":None,"crawlIds":[],"declaredDependencies":[],"pagesFile":False,"pageRecords":0,"uniquePages":0,
             "warcFiles":0,"warcGzipValid":False,"warcRecordTypes":{},"revisitRecords":0,"revisitReferences":[],"responseRecordKeys":[],"httpResponses":0,"httpErrorResponses":0,"httpStatusCounts":{},"failedResourceUrls":[],"resourceHashes":{},"indexFiles":[],"indexValid":False,"errors":[],"warnings":[]}
     if not path.is_file():
         result["errors"].append("missing-file"); result["status"]="failed"; return result
@@ -85,6 +85,12 @@ def inspect(path):
                     result["packageValid"]=isinstance(package,dict)
                     if not result["packageValid"]: result["errors"].append("invalid-datapackage")
                 except Exception: result["errors"].append("invalid-datapackage")
+            crawl_id_file=next((n for n in sorted(names) if n.endswith("crawlIds/crawlIds.txt")),None)
+            if crawl_id_file:
+                try:
+                    result["crawlIds"]=[x.strip() for x in zf.read(crawl_id_file).decode("utf-8-sig").splitlines() if x.strip()]
+                    if result["crawlIds"]: result["crawlId"]=result["crawlIds"][0]
+                except Exception: result["warnings"].append("invalid-crawlIds-file")
             page_names=[n for n in ("pages/pages.jsonl","pages/extraPages.jsonl") if n in names]
             result["pagesFile"]="pages/pages.jsonl" in names
             result["extraPagesFile"]="pages/extraPages.jsonl" in names
