@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Build a browser-facing catalogue from each standalone WACZ and daily audit."""
+import json
+import re
+import zipfile
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlparse
+
+ROOT=Path(__file__).resolve().parents[1]
+ARCHIVES=ROOT/"archives"
+INDEX=ARCHIVES/"index.json"
+AUDITS=ARCHIVES/"audits"
+
+def parse_time(value):
+    if not isinstance(value,str) or not value.strip():
+        return None
+    raw=value.strip().replace("Z","+00:00")
+    try:
+        dt=datetime.fromisoformat(raw)
+        if dt.tzinfo is None:
+            dt=dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z")
+    except ValueError:
+        return None
+
+def page_rows(zf):
+    names=set(zf.namelist())
+    for name in ("pages/pages.jsonl","pages/extraPages.jsonl"):
+        if name not in names:
+            continue
+        try:
+            content=zf.read(name).decode("utf-8-sig")
+        except Exception:
+            continue
+        for line in content.splitlines():
+            try:
+                row=json.loads(line)
+            except Exception:
+                continue
+            if isinstance(row,dict):
+                yield row
+
+def main():
+    if not INDEX.is_file():
+        raise SystemExit("archives/index.json missing")
+    items=json.loads(INDEX.read_text(encoding="utf-8"))
+    audits={}
+    for path in AUDITS.glob("page-audit-*.json"):
+        try:
+            audits[path.stem.removeprefix("page-audit-")]=json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    snapshots=[]
+    for item in items:
+        name=item.get("name","")
+        if not re.fullmatch(r"taniecerotycznygdansk-\\d{4}-\\d{2}-\\d{2}(?:-[a-zA-Z0-9-]+)?\\.wacz",name):
+            continue
+        path=ARCHIVES/name
+        urls=set()
+        times=[]
+        metadata=False
+        if path.is_file():
+            try:
+                with zipfile.ZipFile(path) as zf:
+                    rows=list(page_rows(zf))
+                metadata=bool(rows)
+                for row in rows:
+                    url=row.get("url") or row.get("originalUrl") or row.get("original_url")
+                    if isinstance(url,str):
+                        parsed=urlparse(url)
+                        if parsed.scheme in ("http","https") and parsed.hostname=="taniecerotycznygdansk.pl":
+                            urls.add(url.split("#",1)[0])
+                    stamp=parse_time(row.get("ts") or row.get("timestamp") or row.get("date"))
+                    if stamp:
+                        times.append(stamp)
+            except (OSError,zipfile.BadZipFile):
+                pass
+        audit=audits.get(item.get("date",""),{})
+        snapshots.append({
+            "name":name,
+            "date":item.get("date"),
+            "size":int(item.get("size") or (path.stat().st_size if path.exists() else 0)),
+            "capturedAt":min(times) if times else item.get("capturedAt"),
+            "captureEndedAt":max(times) if times else None,
+            "pageCount":len(urls),
+            "pages":sorted(urls),
+            "metadataAvailable":metadata,
+            "auditComplete":audit.get("complete") if audit.get("audit_available") else None,
+            "auditScope":"day" if audit else None,
+            "auditCapturedCount":audit.get("captured_count"),
+            "auditDiscoveredCount":audit.get("discovered_count"),
+            "auditMissingCount":audit.get("retryable_missing_count"),
+            "auditSkippedCount":audit.get("skipped_count")
+        })
+    snapshots.sort(key=lambda x:(x.get("date") or "",x.get("capturedAt") or "",x["name"]),reverse=True)
+    output={
+        "schemaVersion":1,
+        "generatedAt":datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z"),
+        "snapshotCount":len(snapshots),
+        "snapshots":snapshots
+    }
+    target=ARCHIVES/"catalog.json"
+    target.write_text(json.dumps(output,ensure_ascii=False,separators=(",",":"))+"\\n",encoding="utf-8")
+    print(f"Catalogue: {len(snapshots)} snapshots; timestamps={sum(bool(x['capturedAt']) for x in snapshots)}; page metadata={sum(x['metadataAvailable'] for x in snapshots)}")
+if __name__=="__main__":
+    main()
