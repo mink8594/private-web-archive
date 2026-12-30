@@ -60,11 +60,11 @@ class ArchiveUITests(unittest.TestCase):
     def test_timeline_has_accessible_month_controls_and_copy_counts(self):
         self.assertIn("className='month'", REPLAY)
         self.assertIn("setAttribute('aria-label'", REPLAY)
-        self.assertIn("subset.length+' · '", REPLAY)
+        self.assertIn("subset.length?", REPLAY)
 
     def test_timeline_has_one_marker_per_archived_copy(self):
         self.assertIn("grid-template-columns:repeat(12,minmax(0,1fr))", REPLAY)
-        self.assertIn("subset.length+' · '", REPLAY)
+        self.assertIn("subset.length?", REPLAY)
 
     def test_replay_page_history_compare_and_dark_mode(self):
         self.assertIn("catalog.json", REPLAY)
