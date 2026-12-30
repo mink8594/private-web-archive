@@ -158,5 +158,31 @@ class PayloadValidationTests(unittest.TestCase):
             self.assertEqual(result["verifiedCount"],1)
             self.assertEqual(result["rejectedCount"],0)
 
+
+    def test_accepts_http_capture_provenance_for_https_replay_target(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);report=self.make_case(root)
+            with report.open(encoding="utf-8",newline="") as stream:
+                rows=list(csv.DictReader(stream,delimiter="\t"))
+            rows[0]["capture_original"]="http://taniecerotycznygdansk.pl/"
+            with report.open("w",encoding="utf-8",newline="") as stream:
+                writer=csv.DictWriter(stream,fieldnames=rows[0].keys(),delimiter="\t")
+                writer.writeheader();writer.writerows(rows)
+            result=MOD.validate(report,root)
+            self.assertEqual(result["verifiedCount"],1)
+            self.assertEqual(result["rejectedCount"],0)
+
+    def test_rejects_capture_provenance_that_changes_path(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);report=self.make_case(root)
+            with report.open(encoding="utf-8",newline="") as stream:
+                rows=list(csv.DictReader(stream,delimiter="\t"))
+            rows[0]["capture_original"]="http://taniecerotycznygdansk.pl/other.gif"
+            with report.open("w",encoding="utf-8",newline="") as stream:
+                writer=csv.DictWriter(stream,fieldnames=rows[0].keys(),delimiter="\t")
+                writer.writeheader();writer.writerows(rows)
+            result=MOD.validate(report,root)
+            self.assertIn("capture-original-not-domain-alias",result["payloads"][0]["errors"])
+
 if __name__=="__main__":
     unittest.main(verbosity=2)
