@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "archives/catalog.json"
+      - "archives/index.json"
       - "scripts/build_archive_catalog.py"
       - "scripts/build_replay_manifests.py"
       - "scripts/test_replay_manifests.py"
