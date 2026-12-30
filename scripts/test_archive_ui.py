@@ -149,6 +149,7 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("Nieobecne podstrony w B", COMPARE)
         self.assertIn("pageTextHashes", COMPARE)
         self.assertIn("resourceHashes", COMPARE)
+        self.assertIn("zależności revisit A/B", COMPARE)
         self.assertIn("x.replaySource", COMPARE)
         self.assertIn("meta(items[index].name).replaySource", REPLAY)
         self.assertIn("Zasoby ze zmienioną zawartością (SHA-256)", COMPARE)
