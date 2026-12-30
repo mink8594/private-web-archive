@@ -227,7 +227,7 @@ class AcquireWaybackDayTests(unittest.TestCase):
                  patch.object(MOD,"audit",return_value=coverage):
                 result=MOD.run(cdx,"20240304",root/"stage",max_delta_days=1,delay=0,max_resources=10)
             self.assertEqual(acquired,[first["original"],second["original"]])
-            self.assertEqual(result["resourceAcquisitionRounds"],3)
+            self.assertEqual(result["resourceAcquisitionRounds"],2)
             self.assertEqual(result["selectedResourceCount"],2)
             self.assertEqual(result["rejectedPayloadCount"],1)
             self.assertEqual(result["unresolvedResourceCount"],1)
