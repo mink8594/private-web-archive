@@ -89,12 +89,13 @@ def document_kind(row):
         return None
     if mimetype=="text/html" or content_type.startswith("text/html"):
         return "html" if suffix not in NON_DOCUMENT_SUFFIXES else None
+    if mimetype=="image/svg+xml" or content_type.startswith("image/svg+xml"): return "svg"
     if mimetype=="text/css" or content_type.startswith("text/css") or suffix==".css": return "css"
     if mimetype in {"application/javascript","text/javascript","application/x-javascript"} or content_type.startswith(("application/javascript","text/javascript","application/x-javascript")) or suffix==".js": return "javascript"
     return None
 
 def extract_references(kind,text):
-    if kind=="html":
+    if kind in {"html","svg"}:
         parser=ResourceParser();parser.feed(text);return parser.refs
     if kind=="css":
         refs={x[1] for x in CSS_URL_RE.findall(text) if x[1]}
