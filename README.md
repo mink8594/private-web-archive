@@ -83,7 +83,7 @@ Repozytorium jest publiczne. Nie wolno umieszczać w nim haseł, tokenów, danyc
 ## Nawigacja historyczna
 
 - Strona główna pokazuje kompaktowy kalendarz roczny; zielone dni otwierają migawkę z danego dnia na `/grafik.htm`.
-- Odtwarzacz ma pole adresu z przyciskiem Go, link powrotu do głównego kalendarza, oś lat oraz 12 miesięcznych pól. Każdy pionowy znacznik w miesiącu odpowiada jednej opublikowanej kopii; podpowiedź pokazuje dokładną liczbę kopii.
+- Odtwarzacz ma zwarty pasek narzędzi z linkiem powrotu, wyborem konkretnej kopii, historią podstrony, porównaniem i przełącznikiem motywu. Oś czasu łączy wybór roku z 12 miesiącami; każdy pionowy znacznik odpowiada jednej opublikowanej kopii.
 - Odtwarzacz ma strzałki poprzedniej i następnej migawki, licznik `Kopia X z Y` dla wybranego dnia oraz skróty klawiaturowe: strzałka w lewo przechodzi do starszej kopii, a strzałka w prawo do nowszej. Miesiące na osi czasu są przyciskami z opisami dostępności i liczbą kopii; puste miesiące są nieaktywne.
 - Zmiana migawki zachowuje aktualny adres strony (np. `/grafik.htm`), o ile ReplayWeb.page udostępnia go w stanie osadzonego odtwarzacza. Jeśli danej podstrony nie ma w starszej migawce, odtwarzacz pokaże informację o braku tej strony.
 
