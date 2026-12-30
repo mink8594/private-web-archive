@@ -190,6 +190,7 @@ class PayloadValidationTests(unittest.TestCase):
             root=Path(d);report=self.make_case(root)
             with report.open(encoding="utf-8",newline="") as stream:
                 rows=list(csv.DictReader(stream,delimiter="\t"))
+            rows[0]["original"]="https://taniecerotycznygdansk.pl/logo.gif"
             rows[0]["capture_original"]="http://taniecerotycznygdansk.pl/logo.GIF"
             with report.open("w",encoding="utf-8",newline="") as stream:
                 writer=csv.DictWriter(stream,fieldnames=rows[0].keys(),delimiter="\t")
