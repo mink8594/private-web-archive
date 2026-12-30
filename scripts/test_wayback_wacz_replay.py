@@ -47,7 +47,7 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
             [sys.executable,"-m","http.server",str(port),"--bind","127.0.0.1","--directory",str(root)],
             stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
         )
-        page_errors=[];resource_failures=[];external_resource_failures=[];local_http_failures=[];rendered_text="";frame_title=None;viewer_url=None;status=""
+        page_errors=[];resource_failures=[];external_resource_failures=[];api_warnings=[];local_http_failures=[];rendered_text="";frame_title=None;viewer_url=None;status=""
         try:
             time.sleep(1)
             with sync_playwright() as playwright:
@@ -68,6 +68,8 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
                                 resource_failures.append(failure)
                             else:
                                 external_resource_failures.append(failure)
+                        elif parsed.path.startswith("/replay/w/api/c/") and response.status==404:
+                            api_warnings.append({"url":response.url,"status":response.status,"reason":"optional-collection-metadata-not-present"})
                         else:
                             local_http_failures.append({"url":response.url,"status":response.status})
                 page.on("response",on_response)
@@ -112,6 +114,7 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
             "viewerStatus":status,
             "pageErrors":page_errors[:30],
             "localHttpFailures":local_http_failures[:30],
+            "replayApiWarnings":api_warnings[:30],
             "archivedResourceFailures":unexpected_resource_failures[:30],
             "expectedOriginErrors":expected_resource_failures[:30],
             "externalResourceFailures":external_resource_failures[:30],
