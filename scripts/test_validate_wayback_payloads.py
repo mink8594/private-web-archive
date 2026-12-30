@@ -34,6 +34,21 @@ class PayloadValidationTests(unittest.TestCase):
             result=MOD.validate(report,root)
             self.assertEqual(result["verifiedCount"],1)
 
+    def test_accepts_exact_origin_404_when_cdx_and_memento_agree(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);report=self.make_case(root,body=b"historical not found body")
+            headers=root/"root.headers"
+            headers.write_text("HTTP/2 200 OK\r\nContent-Type: text/html\r\nX-Archive-Orig-Status: 404 Not Found\r\n",encoding="latin-1")
+            with report.open(encoding="utf-8",newline="") as stream:
+                rows=list(csv.DictReader(stream,delimiter="\t"))
+            rows[0]["http_status"]="404"
+            with report.open("w",encoding="utf-8",newline="") as stream:
+                writer=csv.DictWriter(stream,fieldnames=rows[0].keys(),delimiter="\t")
+                writer.writeheader();writer.writerows(rows)
+            result=MOD.validate(report,root)
+            self.assertEqual(result["verifiedCount"],1)
+            self.assertEqual(result["rejectedCount"],0)
+
     def test_rejects_nearby_capture_substituted_by_wayback(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);report=self.make_case(root,memento="Thu, 08 Aug 2024 16:13:26 GMT")
