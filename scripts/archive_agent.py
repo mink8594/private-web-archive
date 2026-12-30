@@ -51,6 +51,18 @@ def git_commit(paths, message):
         if last_error:
             raise RuntimeError("Unable to push recovery-agent commit after retries: " + last_error)
 
+def schedule_verification_retry(state):
+    count=int(state.get("verification_retry_count",0))
+    if count>=4:
+        state["next_retry_at"]=None
+        state["status"]="publication-verification-retry-exhausted"
+        return None
+    delay_hours=2**count
+    state["verification_retry_count"]=count+1
+    state["next_retry_at"]=(NOW+timedelta(hours=delay_hours)).isoformat()
+    state["status"]="publication-verification-retry-pending"
+    return delay_hours
+
 def log_text():
     p=subprocess.run(["gh","run","view",RUN_ID,"--repo",REPO,"--log-failed"],text=True,capture_output=True)
     return p.stdout + "\n" + p.stderr
@@ -138,14 +150,15 @@ def main():
                 verify_published()
             except Exception as exc:
                 s["failure_streak"]=int(s.get("failure_streak",0))+1
-                delay=min(5*(2**(s["failure_streak"]-1)),60)
-                s.update({"next_retry_at":(NOW+timedelta(minutes=delay)).isoformat(),
-                          "last_failure_run":RUN_ID,"last_error_excerpt":str(exc),
-                          "status":"publication-verification-failed"})
-                save(s); git_commit([str(STATE)],"Agent: schedule retry after archive publication verification failure")
-                print(f"Publication verification failed: {exc}; retry in {delay} minutes")
+                delay_hours=schedule_verification_retry(s)
+                s.update({"last_failure_run":RUN_ID,"last_error_excerpt":str(exc)})
+                save(s); git_commit([str(STATE)],"Agent: schedule bounded retry after archive publication verification failure")
+                if delay_hours is None:
+                    print(f"Publication verification failed: {exc}; 1h/2h/4h/8h retry budget exhausted")
+                else:
+                    print(f"Publication verification failed: {exc}; retry in {delay_hours} hour(s)")
                 return
-            s.update({"failure_streak":0,"next_retry_at":None,"last_success_run":RUN_ID,"last_success_at":NOW.isoformat(),"status":"verified"})
+            s.update({"failure_streak":0,"verification_retry_count":0,"next_retry_at":None,"last_success_run":RUN_ID,"last_success_at":NOW.isoformat(),"status":"verified"})
             save(s); git_commit([str(STATE)],"Agent: mark archive publication verified")
             print("Archive files, MultiWACZ hashes, crawl IDs and replay entry points verified.")
             return
@@ -153,15 +166,14 @@ def main():
         Path(os.environ.get("RUNNER_TEMP","/tmp"),"archive-failure.log").write_text(log)
         changed,repairs=deterministic_repair(log)
         s["failure_streak"]=int(s.get("failure_streak",0))+1
-        delay=min(5*(2**(s["failure_streak"]-1)),60)
-        # Commits made with GITHUB_TOKEN do not reliably trigger push workflows.
-        # The agent explicitly dispatches a new archive run after a safe repair.
-        s["next_retry_at"]=None if changed else (NOW+timedelta(minutes=delay)).isoformat()
+        # The weekly workflow owns the 1h/2h/4h/8h retry schedule for crawl failures.
+        # Do not create a second, faster retry queue here.
+        s["next_retry_at"]=None
         s["last_failure_run"]=RUN_ID
         s["last_failure_at"]=NOW.isoformat()
         s["last_repairs"]=repairs
         s["last_error_excerpt"]=log[-6000:]
-        s["status"]="repair-committed" if changed else "retry-pending-review" 
+        s["status"]="repair-committed" if changed else "retry-managed-by-weekly-workflow" 
         save(s)
         paths=[str(STATE)]
         if changed: paths.append(str(WORKFLOW))
@@ -170,15 +182,15 @@ def main():
             subprocess.run(["gh","workflow","run","weekly-archive.yml","--repo",REPO,"--ref","main"],check=True)
             s["last_dispatch_at"]=NOW.isoformat()
             save(s); git_commit([str(STATE)],"Agent: dispatch archive run after safe repair")
-        print(json.dumps({"changed":changed,"repairs":repairs,"retry_minutes":None if changed else delay,"status":s["status"]}))
+        print(json.dumps({"changed":changed,"repairs":repairs,"retry_managed_by":"weekly-archive" if not changed else "immediate-safe-repair","status":s["status"]}))
         return
     # Scheduled recovery: dispatch one retry when due; cap retries to avoid loops.
     due=s.get("next_retry_at")
     if not due or NOW < datetime.fromisoformat(due):
         print("No recovery attempt due.")
         return
-    if int(s.get("failure_streak",0))>5:
-        print("Retry safety limit reached; create/inspect the issue before further retries.")
+    if int(s.get("verification_retry_count",0))>=4:
+        print("Publication verification retry safety limit reached; create/inspect the issue before further retries.")
         sys.exit(2)
     subprocess.run(["gh","workflow","run","weekly-archive.yml","--repo",REPO,"--ref","main"],check=True)
     s["next_retry_at"]=None
