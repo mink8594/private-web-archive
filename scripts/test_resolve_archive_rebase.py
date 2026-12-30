@@ -62,6 +62,13 @@ class ResolverTests(unittest.TestCase):
         self.assertEqual(merged["retry_count"],1)
         self.assertEqual(merged["retry_after"],incoming["retry_after"])
 
+    def test_same_timestamp_retry_conflict_keeps_more_advanced_retry(self):
+        base={"last_success_date":"2026-12-30","last_success_at":"2026-12-30T12:00:00+00:00","retry_count":1,"retry_after":"2026-12-30T14:00:00+00:00","last_error_at":"2026-12-30T13:00:00+00:00"}
+        incoming={"retry_count":3,"retry_after":"2026-12-30T16:00:00+00:00","last_error_at":"2026-12-30T13:00:00+00:00"}
+        merged=resolver.merge_retry(base,incoming)
+        self.assertEqual(merged["retry_count"],3)
+        self.assertEqual(merged["retry_after"],incoming["retry_after"])
+
     def test_success_after_same_day_failure_clears_retry_schedule(self):
         base={"last_success_date":"2026-12-30","last_success_at":"2026-12-30T14:00:00+00:00","retry_count":0,"retry_after":None}
         incoming={"last_success_date":"2026-12-30","retry_count":1,"retry_after":"2026-12-30T14:00:00+00:00","last_error_at":"2026-12-30T13:00:00+00:00"}
