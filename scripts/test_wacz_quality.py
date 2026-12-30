@@ -21,7 +21,8 @@ class WaczQualityTests(unittest.TestCase):
             self.assertEqual(r["status"],"healthy")
             self.assertTrue(r["zipValid"] and r["crcValid"] and r["packageValid"])
             self.assertTrue(r["pagesFile"] and r["warcGzipValid"])
-            self.assertEqual(r["uniquePages"],2)\n            self.assertTrue(r["extraPagesFile"])
+            self.assertEqual(r["uniquePages"],2)
+            self.assertTrue(r["extraPagesFile"])
     def test_corrupt_warc_is_detected_even_when_zip_crc_is_valid(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"broken.wacz";self.make_wacz(p,True)
