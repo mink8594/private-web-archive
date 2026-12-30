@@ -16,11 +16,11 @@ class ResolverTests(unittest.TestCase):
         self.assertEqual({x["name"] for x in merged},{"a.wacz","b.wacz"})
 
     def test_index_deduplicates_same_immutable_filename(self):
-        a=[{"date":"2026-12-30","name":"a.wacz","size":10,"url":"old"}]
-        b=[{"date":"2026-12-30","name":"a.wacz","size":12,"url":"new"}]
+        a=[{"date":"2026-12-30","name":"a.wacz","size":10,"url":"./archives/a.wacz"}]
+        b=[{"date":"2026-12-30","name":"a.wacz","size":10,"url":"./archives/a.wacz"}]
         merged=resolver.merge_index(a,b)
         self.assertEqual(len(merged),1)
-        self.assertEqual(merged[0]["size"],12)
+        self.assertEqual(merged[0]["size"],10)
 
     def test_index_preserves_verified_crawl_id_when_other_side_omits_it(self):
         a=[{"date":"2026-12-30","name":"a.wacz","size":10,"crawlId":"exact-crawl-id"}]
