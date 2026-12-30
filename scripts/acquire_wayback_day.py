@@ -6,10 +6,16 @@ from datetime import datetime,timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
-from select_wayback_day import select as select_pages
-from select_wayback_resources import select as select_resources
-from validate_wayback_payloads import validate
-from audit_wayback_resource_coverage import audit
+try:
+    from .select_wayback_day import select as select_pages
+    from .select_wayback_resources import select as select_resources
+    from .validate_wayback_payloads import validate
+    from .audit_wayback_resource_coverage import audit
+except ImportError:
+    from scripts.select_wayback_day import select as select_pages
+    from scripts.select_wayback_resources import select as select_resources
+    from scripts.validate_wayback_payloads import validate
+    from scripts.audit_wayback_resource_coverage import audit
 
 FIELDS=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result","mimetype"]
 USER_AGENT="KopiaStronyResearch/1.0 (read-only exact Wayback capture acquisition)"
