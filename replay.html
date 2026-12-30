@@ -121,7 +121,7 @@ button{cursor:pointer}
   pages.forEach(u=>{const o=document.createElement('option');o.value=u;try{o.textContent=new URL(u).pathname.replace(/^\//,'')||'/';}catch(e){o.textContent=u;}o.title=u;sel.append(o);});
   sel.value=pages.includes(currentUrl)?currentUrl:'';
   sel.disabled=!pages.length;
-  const list=document.getElementById('pageSuggestions');list.replaceChildren();pages.forEach(u=>{const o=document.createElement('option');o.value=u;try{o.label=new URL(u).pathname.replace(/^\\//,'')||'/';}catch(e){}list.append(o);});
+  const list=document.getElementById('pageSuggestions');list.replaceChildren();pages.forEach(u=>{const o=document.createElement('option');o.value=u;try{o.label=new URL(u).pathname.replace(/^\//,'')||'/';}catch(e){}list.append(o);});
   const quick=document.getElementById('pageQuickSearch');quick.value=pages.includes(currentUrl)?currentUrl:'';
   quick.disabled=!pages.length;
  }
