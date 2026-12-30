@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Strictly verify Wayback raw payloads against CDX identity and Memento time."""
 from __future__ import annotations
-import argparse, base64, csv, hashlib, json
+import argparse, base64, csv, hashlib, json, re
 from datetime import datetime, timezone
 from pathlib import Path
 from email.utils import parsedate_to_datetime
@@ -13,6 +13,8 @@ def validate(report_path: Path, payload_dir: Path):
     for row in rows:
         errors = []
         label = row.get("label", "")
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,100}", label) or ".." in label:
+            errors.append("invalid-payload-label")
         body_path = payload_dir / f"{label}.body"
         headers_path = payload_dir / f"{label}.headers"
         status = str(row.get("http_status", ""))
@@ -29,6 +31,11 @@ def validate(report_path: Path, payload_dir: Path):
             digest = base64.b32encode(hashlib.sha1(body).digest()).decode("ascii").rstrip("=")
             if digest != row.get("expected_digest"):
                 errors.append("cdx-digest-mismatch")
+            sha256 = hashlib.sha256(body).hexdigest()
+            if row.get("sha256") and sha256 != row.get("sha256"):
+                errors.append("sha256-mismatch")
+            if row.get("bytes") and str(len(body)) != str(row.get("bytes")):
+                errors.append("payload-length-mismatch")
         try:
             actual = parsedate_to_datetime(row.get("memento_datetime", ""))
             if actual.tzinfo is None:
