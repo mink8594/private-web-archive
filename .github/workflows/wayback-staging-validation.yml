@@ -101,7 +101,7 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --name wayback-cdx-full-discovery \
             --dir "$CDX"
-          python - "$CDX/wayback-cdx-full-result.json" "$GITHUB_ENV" <<'PY'
+          python - "$CDX/wayback-cdx-full-result.json" "$STAGE/expected-404.env" <<'PY'
           import json,sys
           data=json.load(open(sys.argv[1],encoding="utf-8"))
           matches=[r for r in data["records"] if r.get("timestamp")=="20230830201316" and r.get("original")=="http://www.taniecerotycznygdansk.pl/button3.jpg"]
@@ -115,6 +115,7 @@ jobs:
               f.write("WAYBACK_ORIGIN_STATUS="+row["statuscode"]+"\n")
               f.write("WAYBACK_MIMETYPE="+row["mimetype"]+"\n")
           PY
+          source "$STAGE/expected-404.env"
           curl --silent --show-error --location --connect-timeout 20 --max-time 90 \
             -A "KopiaStronyResearch/1.0 (exact historical response verification)" \
             -D "$STAGE/expected-404-button3.headers" \
