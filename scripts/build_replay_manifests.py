@@ -26,7 +26,7 @@ def build(archives, index_path, quality_path, output_dir):
             elif isinstance(item,dict): dep_name=item.get("filename") or item.get("name")
             else: continue
             if dep_name and dep_name!=name: deps.append(dep_name)
-        if not deps:
+        deps=sorted(set(deps) | set((meta.get("revisitResolution") or {}).get("externalSources") or []))
             deps=list((meta.get("revisitResolution") or {}).get("externalSources") or [])
         ordered=[];visiting=set();visited=set();errors=[]
         def visit(dep):
@@ -69,7 +69,7 @@ def build(archives, index_path, quality_path, output_dir):
             "resources":resources
         }
         target=output_dir/(name+".json")
-        target.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+        target.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         meta["replayManifest"]="replay-manifests/"+target.name
         meta["replayDependencies"]=ordered
         created.append(target.name)
