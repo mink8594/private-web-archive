@@ -53,6 +53,7 @@ def select(cdx_path:Path,coverage_path:Path,pages_report:Path,max_delta_days:int
 
     records_by_url={}
     payload_by_digest={}
+    payload_by_url_digest={}
     for row in cdx["records"]:
         original=row.get("original","")
         records_by_url.setdefault(original,[]).append(row)
@@ -61,6 +62,7 @@ def select(cdx_path:Path,coverage_path:Path,pages_report:Path,max_delta_days:int
             and row.get("mimetype")!="warc/revisit"
             and re.fullmatch(r"[A-Z2-7]{32}",str(digest))):
             payload_by_digest.setdefault(digest,[]).append(row)
+            payload_by_url_digest.setdefault((original,digest),[]).append(row)
 
     grouped={}
     unresolved=[]
@@ -97,7 +99,8 @@ def select(cdx_path:Path,coverage_path:Path,pages_report:Path,max_delta_days:int
                     continue
                 is_revisit=source_row.get("mimetype")=="warc/revisit"
                 if is_revisit:
-                    payload_sources=payload_by_digest.get(digest,[])
+                    payload_sources=(payload_by_url_digest.get((capture_original,digest))
+                                     or payload_by_digest.get(digest,[]))
                     if not payload_sources:
                         revisit_without_payload=True
                         continue
