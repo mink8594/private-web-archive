@@ -1,0 +1,54 @@
+name: Cross-snapshot dedupe preflight
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dedupe-preflight
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build and verify historical WACZ manifest
+        run: |
+          python3 scripts/build_dedupe_manifest.py --output "$RUNNER_TEMP/dedupe-preflight.json"
+          python3 -m py_compile scripts/build_dedupe_manifest.py
+
+      - name: Pull Browsertrix image
+        run: docker pull webrecorder/browsertrix-crawler:latest
+
+      - name: Start isolated Redis index
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y redis-server
+          redis-server --daemonize yes --bind 127.0.0.1 --port 6379
+          redis-cli -h 127.0.0.1 -p 6379 PING
+
+      - name: Import historical WACZ into isolated dedupe index
+        run: |
+          set -euo pipefail
+          docker run --rm --network host \
+            -v "$GITHUB_WORKSPACE:/work:ro" \
+            -v "$RUNNER_TEMP:/tmp/preflight:ro" \
+            webrecorder/browsertrix-crawler:latest \
+            indexer --sourceUrl /tmp/preflight/dedupe-preflight.json \
+            --redisDedupeUrl redis://127.0.0.1:6379/1
+          redis-cli -h 127.0.0.1 -p 6379 -n 1 DBSIZE
+          echo "Historical WACZ import completed in isolated Redis. Production workflow was not modified."
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "## Cross-snapshot dedupe preflight" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Branch: feature/cross-snapshot-dedupe-preflight" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Production archive workflow: unchanged" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Redis: isolated, ephemeral test instance" >> "$GITHUB_STEP_SUMMARY"
