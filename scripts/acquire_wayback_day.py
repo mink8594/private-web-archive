@@ -94,9 +94,13 @@ def acquire_with_recovery(row,root:Path,delay:float,timeout:int,retries:int,reco
     result=acquire_one(row,root,delay,timeout,retries)
     recovered=0
     while recovered<recovery_attempts and result.get("result")=="rejected":
+        # HTTP 4xx responses (except rate limiting) and CDX digest/status
+        # mismatches are deterministic; retry only transport/rate-limit failures.
+        error=str(result.get("retrievalError") or "")
         transient=(
-            bool(result.get("retrievalError"))
-            or result.get("transportStatus") in {0,429,503}
+            result.get("transportStatus") in {0,429,503}
+            or error.startswith(("timed out","Temporary failure","Connection reset",
+                                 "Connection refused","Remote end closed","<urlopen error"))
         )
         if not transient:
             break
