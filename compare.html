@@ -73,8 +73,11 @@ replay-web-page{display:block;width:100%;height:100%;min-height:0}
   update();
   const remember=()=>{try{localStorage.setItem('archive-compare-left',left.value);localStorage.setItem('archive-compare-right',right.value);localStorage.setItem('archive-compare-url',url.value);}catch(e){}};
   left.addEventListener('change',remember);right.addEventListener('change',remember);
-  document.getElementById('viewMode').onclick=()=>{const slider=!main.classList.contains('slider-mode');main.classList.toggle('slider-mode',slider);document.getElementById('viewMode').textContent=slider?'Dwie kolumny':'Suwak';revealLabel.hidden=!slider;};
-  reveal.addEventListener('input',()=>main.style.setProperty('--reveal',reveal.value+'%'));
+  let savedView='split',savedReveal='50';try{savedView=localStorage.getItem('archive-compare-view')||'split';savedReveal=localStorage.getItem('archive-compare-reveal')||'50';}catch(e){}
+  reveal.value=savedReveal;main.style.setProperty('--reveal',savedReveal+'%');
+  if(savedView==='slider'){main.classList.add('slider-mode');document.getElementById('viewMode').textContent='Dwie kolumny';revealLabel.hidden=false;}
+  document.getElementById('viewMode').onclick=()=>{const slider=!main.classList.contains('slider-mode');main.classList.toggle('slider-mode',slider);document.getElementById('viewMode').textContent=slider?'Dwie kolumny':'Suwak';revealLabel.hidden=!slider;try{localStorage.setItem('archive-compare-view',slider?'slider':'split');}catch(e){}};
+  reveal.addEventListener('input',()=>{main.style.setProperty('--reveal',reveal.value+'%');try{localStorage.setItem('archive-compare-reveal',reveal.value);}catch(e){}});
   document.getElementById('helpToggle').onclick=()=>document.getElementById('helpDialog').showModal();
   document.getElementById('helpClose').onclick=()=>document.getElementById('helpDialog').close();
   url.addEventListener('change',remember);
