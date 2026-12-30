@@ -152,7 +152,8 @@ jobs:
           ctype=header("x-archive-orig-content-type") or header("content-type")
           body=(root/"expected-404-button3.body").read_bytes()
           if transport not in {"200","404"}: raise SystemExit(f"Unexpected Wayback transport HTTP {transport}")
-          if not origin or not origin.startswith(status+" "): raise SystemExit(f"Origin status mismatch: {origin!r}, expected exact archived status {status}")
+          if origin and not origin.startswith(status+" "): raise SystemExit(f"Origin status mismatch: {origin!r}, expected exact archived status {status}")
+          if not origin and transport!=status: raise SystemExit(f"Missing origin status header and Wayback transport {transport} does not prove CDX status {status}")
           if not memento: raise SystemExit("Missing Memento-Datetime")
           from email.utils import parsedate_to_datetime
           from datetime import timezone
