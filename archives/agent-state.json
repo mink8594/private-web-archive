@@ -1,0 +1,8 @@
+{
+  "failure_streak": 0,
+  "next_retry_at": null,
+  "last_processed_run": "52654943510",
+  "last_success_run": "52654943510",
+  "last_success_at": "2026-12-30T01:30:04.011815+00:00",
+  "status": "verified"
+}
