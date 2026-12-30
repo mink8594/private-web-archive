@@ -26,7 +26,8 @@ def response_metadata(response):
     headers=response.headers
     memento=headers.get("Memento-Datetime","")
     origin_status=headers.get("X-Archive-Orig-Status","")
-    origin_code=origin_status.split()[0] if origin_status else ("200" if response.status==200 else str(response.status))
+    transport_status=getattr(response,"status",getattr(response,"code",0))
+    origin_code=origin_status.split()[0] if origin_status else ("200" if transport_status==200 else str(transport_status))
     content_type=headers.get("X-Archive-Orig-Content-Type") or headers.get("Content-Type","")
     return memento,origin_code,content_type
 
