@@ -105,8 +105,8 @@ def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=
     write_report(report,page_rows)
     page_validation=validate(report,output_dir)
     page_coverage=audit(report,output_dir)
-    (output_dir/"page-resource-coverage.json").write_text(json.dumps(page_coverage,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
-    (output_dir/"page-validation.json").write_text(json.dumps(page_validation,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    (output_dir/"page-resource-coverage.json").write_text(json.dumps(page_coverage,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    (output_dir/"page-validation.json").write_text(json.dumps(page_validation,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
     all_resource_rows=[]
     acquired_keys=set()
@@ -150,7 +150,7 @@ def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=
         final_validation=validate(report,output_dir)
         final_coverage=audit(report,output_dir)
         current_coverage_path=output_dir/"resource-coverage-current.json"
-        current_coverage_path.write_text(json.dumps(final_coverage,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+        current_coverage_path.write_text(json.dumps(final_coverage,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         if final_validation["rejectedCount"] or final_coverage["complete"]:
             break
 
@@ -158,8 +158,8 @@ def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=
     write_report(report,all_rows)
     final_validation=validate(report,output_dir)
     final_coverage=audit(report,output_dir)
-    (output_dir/"strict-validation.json").write_text(json.dumps(final_validation,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
-    (output_dir/"resource-coverage.json").write_text(json.dumps(final_coverage,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    (output_dir/"strict-validation.json").write_text(json.dumps(final_validation,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    (output_dir/"resource-coverage.json").write_text(json.dumps(final_coverage,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
     unresolved=list(unresolved_by_key.values())
     selection_summary={
@@ -198,7 +198,7 @@ def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=
         "resourceSelection":selection_summary,
         "retrievalErrors":[{"label":x["label"],"error":x["retrievalError"]} for x in all_rows if x.get("retrievalError")],
     }
-    (output_dir/"acquisition-summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    (output_dir/"acquisition-summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({k:v for k,v in summary.items() if k not in {"resourceSelection","retrievalErrors"}},ensure_ascii=False))
     return summary
 
