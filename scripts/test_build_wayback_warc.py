@@ -28,6 +28,25 @@ class BuildWaybackWarcTests(unittest.TestCase):
             self.assertIn(b"WARC-Date: 2024-03-04T11:43:39Z",raw)
             self.assertIn(b"WARC-Target-URI: https://taniecerotycznygdansk.pl/",raw)
             self.assertTrue(raw.endswith(b"\r\n\r\n"))
+    def test_preserves_original_gzip_content_encoding(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            body=gzip.compress(b"<html>compressed</html>")
+            (root/"root.body").write_bytes(body)
+            (root/"root.headers").write_text(
+                "HTTP/2 200 OK\\r\\ncontent-type: text/html\\r\\ncontent-encoding: gzip\\r\\nx-archive-orig-content-type: text/html\\r\\n\\r\\n",
+                encoding="latin-1",
+            )
+            digest=base64.b32encode(hashlib.sha1(body).digest()).decode().rstrip("=")
+            with (root/"report.tsv").open("w",encoding="utf-8",newline="") as f:
+                w=csv.DictWriter(f,fieldnames=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result","mimetype"],delimiter="\\t")
+                w.writeheader();w.writerow({"label":"root","timestamp":"20240304114339","original":"https://taniecerotycznygdansk.pl/","expected_digest":digest,"http_status":"200","content_type":"text/html","memento_datetime":"Mon, 04 Mar 2024 11:43:39 GMT","mimetype":"text/html"})
+            output=root/"compressed.warc.gz"
+            MOD.build(root/"report.tsv",root,output)
+            raw=gzip.decompress(output.read_bytes())
+            self.assertIn(b"Content-Encoding: gzip",raw)
+            self.assertIn(body,raw)
+
     def test_refuses_fallback_redirect(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);self.make_payload(root,redirect=True)
