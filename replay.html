@@ -14,7 +14,7 @@ button{cursor:pointer}
 #archiveHome,.tool{height:30px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:3px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--accent);text-decoration:none;white-space:nowrap}
 #archiveHome{font-weight:700}
 .tool:hover,#archiveHome:hover{background:var(--soft)}
-.tool:disabled{opacity:.35;cursor:default}
+.tool:disabled{opacity:.35;cursor:default}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 #dateLabel{font-size:18px;font-weight:700;white-space:nowrap}
 #copyLabel{font-size:11px;color:var(--muted);white-space:nowrap}
 #prev,#next{width:28px;padding:0;font-size:20px;font-weight:bold}
@@ -28,7 +28,7 @@ button{cursor:pointer}
 .month.current{border-color:var(--accent);background:var(--soft);color:var(--accent);font-weight:bold}
 .month:disabled{opacity:.48;cursor:default}
 
-#viewerHost{display:block;flex:1 1 auto;width:100%;height:auto;min-height:0}
+#viewerStatus{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:12px;min-height:30px}#viewerStatus.warning{background:#fff4e5;color:#8a4b08}body.dark #viewerStatus.warning{background:#3a2c1b;color:#ffd69a}#viewerStatus button{border:1px solid var(--line);border-radius:5px;padding:3px 7px;background:var(--bg);color:var(--accent);cursor:pointer}#viewerHost{display:block;flex:1 1 auto;width:100%;height:auto;min-height:0}
 #viewerHost replay-web-page{display:block;width:100%;height:100%;min-height:0}
 #detailPanel{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 10px;border-top:1px solid var(--line);background:var(--panel)}
 #detailPanel.open{display:flex}
@@ -68,12 +68,14 @@ button{cursor:pointer}
  </section>
 </header>
 <dialog id="helpDialog"><h2>Skróty i obsługa archiwum</h2><table><tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Starsza / nowsza migawka</td></tr><tr><td><kbd>Home</kbd></td><td>Najnowsza migawka</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>Otwórz wyszukiwanie historii</td></tr><tr><td><kbd>Esc</kbd></td><td>Zamknij panel</td></tr><tr><td>Wybór podstrony</td><td>Przejście do strony zapisanej w kopii</td></tr></table><p><button class="tool" id="helpClose" type="button">Zamknij</button></p></dialog>
-<div id="viewerHost"></div>
+<div id="viewerStatus" role="status" aria-live="polite"><span id="viewerStatusText">Przygotowywanie odtwarzacza…</span><button id="viewerFallback" type="button" hidden>Otwórz /grafik.htm</button></div><div id="viewerHost"></div>
 <script>
 (async()=>{
  const params=new URLSearchParams(location.search),initial=params.get('file'),api='./archives/index.json',catalogUrl='./archives/catalog.json',site='https://taniecerotycznygdansk.pl/';
- const host=document.getElementById('viewerHost'),panel=document.getElementById('detailPanel');
- let items=[],catalog=[],current=0,currentUrl=params.get('url')||site+'grafik.htm',viewer=null;
+ const host=document.getElementById('viewerHost'),panel=document.getElementById('detailPanel'),viewerStatus=document.getElementById('viewerStatusText'),viewerFallback=document.getElementById('viewerFallback');
+ const safeArchivedUrl=value=>{try{const u=new URL(value||site+'grafik.htm');if(u.protocol!=='https:'||u.hostname!==new URL(site).hostname||u.username||u.password)return site+'grafik.htm';return u.href;}catch(e){return site+'grafik.htm';}};
+ let items=[],catalog=[],current=0,currentUrl=safeArchivedUrl(params.get('url')),viewer=null;
+ function setViewerStatus(message,warning=false,showFallback=false){viewerStatus.textContent=message;document.getElementById('viewerStatus').classList.toggle('warning',warning);viewerFallback.hidden=!showFallback;}
  const fmtDate=d=>new Intl.DateTimeFormat('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));
  const fmtTime=s=>{if(!s)return 'godzina nieustalona';const d=new Date(s);return Number.isNaN(d.getTime())?'godzina nieustalona':new Intl.DateTimeFormat('pl-PL',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/Warsaw'}).format(d);};
  const copyWord=n=>n===1?'kopia':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'kopie':'kopii';
@@ -159,15 +161,21 @@ button{cursor:pointer}
   if(!matches.length){const p=document.createElement('span');p.textContent='Nie znaleziono tej podstrony w katalogu migawek.';out.append(p);}
  }
  function mount(index,url){
-  current=index;currentUrl=url||site+'grafik.htm';
+  current=index;currentUrl=safeArchivedUrl(url||site+'grafik.htm');
   try{localStorage.setItem('archive-last-url',currentUrl);localStorage.setItem('archive-last-file',items[index].name);}catch(e){}
   host.replaceChildren();
+  const pages=currentPages(),hasPage=pages.includes(currentUrl),knownPages=Array.isArray(meta(items[index].name).pages);
+  if(knownPages&&!hasPage)setViewerStatus('Ta podstrona nie występuje w wybranej migawce. Możesz otworzyć stronę główną archiwum.',true,true);
+  else setViewerStatus('Otwieranie migawki i przygotowywanie zapisanej podstrony…',false,false);
   viewer=document.createElement('replay-web-page');viewer.setAttribute('replayBase','./replay/');viewer.setAttribute('embed','replayonly');
   const source=meta(items[index].name).replaySource||('./archives/'+encodeURIComponent(items[index].name));viewer.setAttribute('source',new URL(source,location.href).href);viewer.setAttribute('url',currentUrl);viewer.setAttribute('deepLink','');
   host.append(viewer);renderTimeline();renderCoverage();renderPageSelect();
   const q=new URLSearchParams();q.set('file',items[index].name);const hash=new URLSearchParams();hash.set('url',currentUrl);history.replaceState(null,'','?'+q.toString()+'#'+hash.toString());
  }
  function openAt(index,url){if(index<0||index>=items.length)return;mount(index,url||pageUrl());}
+ viewerFallback.addEventListener('click',()=>openAt(current,site+'grafik.htm'));
+ host.addEventListener('load',e=>{if(e.target?.tagName==='IFRAME'&&viewerFallback.hidden)setViewerStatus('Ramka odtwarzacza została załadowana. Odtworzenie treści zależy od dostępności zapisanej strony.',false,false);},true);
+ host.addEventListener('error',e=>{if(e.target?.tagName==='IFRAME')setViewerStatus('Nie udało się załadować ramki odtwarzacza. Sprawdź połączenie i spróbuj ponownie.',true,true);},true);
  document.getElementById('prev').addEventListener('click',()=>openAt(current+1,pageUrl()));
  document.getElementById('next').addEventListener('click',()=>openAt(current-1,pageUrl()));
  document.getElementById('snapshotSelect').addEventListener('change',e=>{const ix=items.findIndex(x=>x.name===e.target.value);if(ix>=0)openAt(ix,pageUrl());});
@@ -194,16 +202,16 @@ button{cursor:pointer}
   const [ir,cr]=await Promise.all([fetch(api,{cache:'no-store'}),fetch(catalogUrl,{cache:'no-store'} )]);
   if(!ir.ok)throw new Error('HTTP '+ir.status);
   items=(await ir.json()).filter(x=>/\.wacz$/i.test(x.name)).sort((a,b)=>b.date.localeCompare(a.date)||Number((b.name.match(/-(\d+)\.wacz$/)||[])[1]||0)-Number((a.name.match(/-(\d+)\.wacz$/)||[])[1]||0));
-  if(cr.ok){const data=await cr.json();catalog=data.snapshots||[];}
+  if(cr.ok){const data=await cr.json();catalog=Array.isArray(data.snapshots)?data.snapshots:[];}else{setViewerStatus('Katalog szczegółowych metadanych jest chwilowo niedostępny. Odtwarzanie kopii może nadal działać.',true,false);}
   items.sort((a,b)=>{
    const ta=meta(a.name).capturedAt||'',tb=meta(b.name).capturedAt||'';
    return tb.localeCompare(ta)||b.date.localeCompare(a.date)||Number((b.name.match(/-(\d+)\.wacz$/)||[])[1]||0)-Number((a.name.match(/-(\d+)\.wacz$/)||[])[1]||0);
   });
   if(!items.length)throw new Error('Brak opublikowanych migawek');
   let ix=items.findIndex(x=>x.name===initial);if(ix<0){try{const remembered=localStorage.getItem('archive-last-file');ix=items.findIndex(x=>x.name===remembered);}catch(e){}}if(ix<0)ix=0;
-  if(!params.get('url')){try{const remembered=localStorage.getItem('archive-last-url');if(remembered&&remembered.startsWith(site))currentUrl=remembered;}catch(e){}}
+  if(!params.get('url')){try{const remembered=localStorage.getItem('archive-last-url');if(remembered)currentUrl=safeArchivedUrl(remembered);}catch(e){}}
   mount(ix,currentUrl);
- }catch(e){document.getElementById('dateLabel').textContent='Błąd';host.textContent='Nie udało się załadować archiwum: '+e.message+'. Odśwież stronę za chwilę.';}
+ }catch(e){document.getElementById('dateLabel').textContent='Błąd';setViewerStatus('Nie udało się przygotować archiwum: '+e.message+'. Sprawdź połączenie i odśwież stronę.',true,true);host.textContent='Lista migawek lub katalog archiwum jest chwilowo niedostępny.';}
 })();
 </script>
 </body></html>

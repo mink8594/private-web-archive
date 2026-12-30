@@ -4,19 +4,19 @@
 <title>Porównanie migawek – archiwum</title>
 <style>
 :root{color-scheme:light;--bg:#f4f6f8;--panel:#fff;--ink:#202124;--muted:#667085;--line:#d5dbe2;--accent:#2457a7}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font:13px Arial,sans-serif;background:var(--panel);color:var(--ink)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font:13px Arial,sans-serif;background:var(--panel);color:var(--ink)}body{display:flex;flex-direction:column;overflow:hidden}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 body.dark{color-scheme:dark;--bg:#20252d;--panel:#171b22;--ink:#edf1f7;--muted:#aab4c2;--line:#394352;--accent:#9bbcff}
 header{padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 a,button,input,select{font:inherit}a,button{border:1px solid var(--line);border-radius:6px;padding:6px 9px;background:var(--panel);color:var(--accent);text-decoration:none;cursor:pointer}
 #url{min-width:180px;flex:1;padding:7px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
-main{height:calc(100vh - 96px);display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}main.slider-mode{display:block;position:relative}.slider-mode .pane{position:absolute;inset:0}.slider-mode #rightPane{z-index:2;clip-path:inset(0 calc(100% - var(--reveal,50%)) 0 0)}.slider-mode #leftPane{z-index:1}#compareTools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#revealControl{width:150px;accent-color:var(--accent)}#helpDialog{border:1px solid var(--line);border-radius:10px;max-width:400px;width:calc(100% - 32px);background:var(--panel);color:var(--ink);padding:16px}#helpDialog::backdrop{background:#10182899}#helpDialog h2{margin:0 0 10px;font-size:16px}#helpDialog p{line-height:1.5}
+main{flex:1 1 auto;min-height:0;height:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px;background:var(--line)}main.slider-mode{display:block;position:relative}.slider-mode .pane{position:absolute;inset:0}.slider-mode #rightPane{z-index:2;clip-path:inset(0 calc(100% - var(--reveal,50%)) 0 0)}.slider-mode #leftPane{z-index:1}#compareTools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#revealControl{width:150px;accent-color:var(--accent)}#helpDialog{border:1px solid var(--line);border-radius:10px;max-width:400px;width:calc(100% - 32px);background:var(--panel);color:var(--ink);padding:16px}#helpDialog::backdrop{background:#10182899}#helpDialog h2{margin:0 0 10px;font-size:16px}#helpDialog p{line-height:1.5}
 .pane{min-width:0;min-height:0;background:var(--panel);display:flex;flex-direction:column}
 .pane-head{padding:7px;display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line)}
 .pane-head select{min-width:0;flex:1;padding:6px;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:var(--ink)}
-.pane-head span{font-size:11px;color:var(--muted);white-space:nowrap}.pane-head strong{font-size:12px;white-space:nowrap}
+.pane-head span{font-size:11px;color:var(--muted);white-space:nowrap}.pane-head strong{font-size:12px;white-space:nowrap}.pane-state{min-height:24px;padding:4px 7px;border-bottom:1px solid var(--line);color:var(--muted);font-size:11px}.pane-state.warning{background:#fff4e5;color:#8a4b08}body.dark .pane-state.warning{background:#3a2c1b;color:#ffd69a}
 replay-web-page{display:block;flex:1 1 auto;width:100%;height:auto;min-height:0}
 #status{padding:6px 10px;color:var(--muted);font-size:12px}
-@media(max-width:700px){main{height:auto;min-height:calc(100vh - 80px);grid-template-columns:1fr;grid-template-rows:1fr 1fr}.pane{min-height:45vh}header{gap:5px}#url{flex-basis:100%}}
+@media(max-width:700px){header{gap:5px}#url{flex-basis:100%;min-width:0}main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}.pane{min-height:0}.pane-head{flex-wrap:wrap}.pane-head select{flex-basis:100%}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/replaywebpage@2.6.0/ui.js"></script>
 </head><body>
@@ -29,20 +29,23 @@ replay-web-page{display:block;flex:1 1 auto;width:100%;height:auto;min-height:0}
 </header>
 <div id="status" role="status">Ładowanie katalogu archiwum…</div><div id="compareTools"><span id="auditInfo" role="status"></span><span id="changeSummary" role="status"></span></div>
 <main id="compareMain">
- <section class="pane" id="leftPane"><div class="pane-head"><strong id="leftLabel">Migawka A</strong><select id="left"></select></div><replay-web-page id="leftViewer" replayBase="./replay/" embed="replayonly"></replay-web-page></section>
- <section class="pane" id="rightPane"><div class="pane-head"><strong id="rightLabel">Migawka B</strong><select id="right"></select></div><replay-web-page id="rightViewer" replayBase="./replay/" embed="replayonly"></replay-web-page></section>
+ <section class="pane" id="leftPane"><div class="pane-head"><strong id="leftLabel">Migawka A</strong><select id="left" aria-label="Wybierz migawkę A"></select></div><div class="pane-state" id="leftState" role="status" aria-live="polite">Oczekiwanie na migawkę A…</div><replay-web-page id="leftViewer" replayBase="./replay/" embed="replayonly"></replay-web-page></section>
+ <section class="pane" id="rightPane"><div class="pane-head"><strong id="rightLabel">Migawka B</strong><select id="right" aria-label="Wybierz migawkę B"></select></div><div class="pane-state" id="rightState" role="status" aria-live="polite">Oczekiwanie na migawkę B…</div><replay-web-page id="rightViewer" replayBase="./replay/" embed="replayonly"></replay-web-page></section>
 </main><dialog id="helpDialog"><h2>Porównywanie migawek</h2><p>Wybierz dwie kopie i wspólną podstronę. W widoku dwóch kolumn możesz przeglądać obie wersje osobno. W trybie suwaka przeciągnij podział, aby odsłaniać wersję B na wersji A.</p><p><button id="helpClose" type="button">Zamknij</button></p></dialog>
 <script>
 (async()=>{
  const params=new URLSearchParams(location.search),site='https://taniecerotycznygdansk.pl/',fallback=params.get('url')||site+'grafik.htm';
  const left=document.getElementById('left'),right=document.getElementById('right'),url=document.getElementById('url'),status=document.getElementById('status'),main=document.getElementById('compareMain'),reveal=document.getElementById('revealControl'),revealLabel=document.getElementById('revealLabel');
+ const safeArchivedUrl=value=>{try{const u=new URL(value||fallback);if(u.protocol!=='https:'||u.hostname!==new URL(site).hostname||u.username||u.password)throw new Error('Adres musi należeć do archiwizowanej witryny.');return u.href;}catch(e){throw new Error('Nieprawidłowy adres podstrony. Wpisz adres z domeny taniecerotycznygdansk.pl.');}};
  url.value=fallback;let items=[],catalog=[];
  const time=s=>{if(!s)return 'godzina nieustalona';const d=new Date(s);return new Intl.DateTimeFormat('pl-PL',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Warsaw'}).format(d);};
  function fill(select,selected){select.replaceChildren();items.forEach(x=>{const o=document.createElement('option');o.value=x.name;o.textContent=x.date+' '+time(x.capturedAt)+' · '+(x.pageCount??x.auditCapturedCount??'—')+' stron';select.append(o);});if(selected&&items.some(x=>x.name===selected))select.value=selected;}
  function mount(id,select){
   const x=items.find(a=>a.name===select.value);if(!x)return;
+  const pane=id==='leftViewer'?'A':'B',state=document.getElementById(id==='leftViewer'?'leftState':'rightState'),pageList=Array.isArray(x.pages)?x.pages:null,hasPage=pageList?pageList.includes(url.value):null;
   const el=document.getElementById(id);el.setAttribute('embed','replayonly');el.setAttribute('source',new URL(x.replaySource||('./archives/'+encodeURIComponent(x.name)),location.href).href);el.setAttribute('url',url.value);el.setAttribute('deepLink','');
-  const label=document.getElementById(id==='leftViewer'?'leftLabel':'rightLabel');label.textContent=(id==='leftViewer'?'A · ':'B · ')+x.date+' · '+time(x.capturedAt);
+  const label=document.getElementById(id==='leftViewer'?'leftLabel':'rightLabel');label.textContent=pane+' · '+x.date+' · '+time(x.capturedAt);
+  state.classList.toggle('warning',hasPage===false);state.textContent=hasPage===false?'Wybrana podstrona nie występuje w tej migawce.':hasPage===true?'Podstrona znajduje się w katalogu tej migawki.':'Brak danych o dostępności tej podstrony.';
  }
  function fillPages(){
   const a=catalog.find(x=>x.name===left.value),b=catalog.find(x=>x.name===right.value),common=[...new Set((a?.pages||[]).filter(u=>(b?.pages||[]).includes(u)))].sort();
@@ -60,15 +63,19 @@ replay-web-page{display:block;flex:1 1 auto;width:100%;height:auto;min-height:0}
   const addList=(label,urls)=>{if(!urls.length)return;const box=document.createElement('details'),s=document.createElement('summary');s.textContent=label+' ('+urls.length+')';box.append(s);urls.sort().forEach(u=>{const row=document.createElement('div');row.textContent=u;box.append(row);});summary.append(box);};
   addList('Dodane podstrony w B',added);addList('Nieobecne podstrony w B',removed);
   const aText=a?.pageTextHashes||{},bText=b?.pageTextHashes||{};
-  const textChanged=shared.filter(u=>aText[u]&&bText[u]&&aText[u]!==bText[u]);
+  const textComparable=shared.filter(u=>aText[u]&&bText[u]);
+  const textChanged=textComparable.filter(u=>aText[u]!==bText[u]);
+  const textUnknown=shared.length-textComparable.length;
   const aResources=a?.resourceHashes||{},bResources=b?.resourceHashes||{};
   const aResourceUrls=Object.keys(aResources),bResourceUrls=Object.keys(bResources);
   const resourceShared=bResourceUrls.filter(u=>Object.prototype.hasOwnProperty.call(aResources,u));
-  const resourceChanged=resourceShared.filter(u=>aResources[u]!==bResources[u]);
+  const resourceComparable=resourceShared.filter(u=>aResources[u]&&bResources[u]);
+  const resourceChanged=resourceComparable.filter(u=>aResources[u]!==bResources[u]);
+  const resourceUnknown=resourceShared.length-resourceComparable.length;
   const resourceAdded=bResourceUrls.filter(u=>!Object.prototype.hasOwnProperty.call(aResources,u));
   const resourceRemoved=aResourceUrls.filter(u=>!Object.prototype.hasOwnProperty.call(bResources,u));
   const detail=document.createElement('div');
-  detail.textContent='Zmiana tekstu stron: '+textChanged.length+' · zmiana bajtowej zawartości zasobów: '+resourceChanged.length+' · nowe zasoby: '+resourceAdded.length+' · usunięte zasoby: '+resourceRemoved.length+' · zależności revisit A/B: '+(a?.replayDependencies?.length||0)+'/'+(b?.replayDependencies?.length||0)+'.';
+  detail.textContent='Zmiana tekstu stron: '+textChanged.length+' (porównywalne: '+textComparable.length+', brak danych: '+textUnknown+') · zmiana bajtowej zawartości zasobów: '+resourceChanged.length+' (porównywalne: '+resourceComparable.length+', brak danych: '+resourceUnknown+') · nowe zasoby: '+resourceAdded.length+' · usunięte zasoby: '+resourceRemoved.length+' · zależności revisit A/B: '+(a?.replayDependencies?.length||0)+'/'+(b?.replayDependencies?.length||0)+'.';
   summary.append(detail);
   addList('Strony ze zmienionym tekstem (hash tekstu)',textChanged);
   addList('Zasoby ze zmienioną zawartością (SHA-256)',resourceChanged);
@@ -77,17 +84,25 @@ replay-web-page{display:block;flex:1 1 auto;width:100%;height:auto;min-height:0}
   const quality=x=>x?.qualityStatus==='healthy'?'integralność WACZ OK':x?.qualityStatus==='healthy-with-warnings'?'WACZ OK z ostrzeżeniami':x?.qualityStatus==='failed'?'problem WACZ':'WACZ niezweryfikowany';
   document.getElementById('auditInfo').textContent+=' · '+quality(a)+' / '+quality(b);
  }
- function update(){mount('leftViewer',left);mount('rightViewer',right);fillPages();}
+ function update(){
+  let normalized;try{normalized=safeArchivedUrl(url.value);}catch(e){status.textContent=e.message;url.setCustomValidity(e.message);url.reportValidity();return false;}
+  url.setCustomValidity('');url.value=normalized;
+  mount('leftViewer',left);mount('rightViewer',right);fillPages();
+  const a=catalog.find(x=>x.name===left.value),b=catalog.find(x=>x.name===right.value),common=(a?.pages||[]).filter(u=>(b?.pages||[]).includes(u));
+  if(!common.includes(normalized))status.textContent='Ta podstrona nie występuje w obu migawkach. Wybierz wspólną podstronę z listy albo wpisz inny adres z archiwizowanej domeny.';
+  return true;
+ }
  try{
   const res=await fetch('./archives/catalog.json',{cache:'no-store'});if(!res.ok)throw new Error('Brak katalogu metadanych');
   const data=await res.json();catalog=(data.snapshots||[]).filter(x=>x.name);items=catalog.slice().sort((a,b)=>(b.capturedAt||'').localeCompare(a.capturedAt||''));
   if(!items.length)throw new Error('Katalog nie zawiera metadanych stron WACZ');
   const l=params.get('left'),r=params.get('right');fill(left,l);fill(right,r||items[0].name);
   if(left.value===right.value&&items.length>1)right.value=items[1].name;
-  update();left.onchange=()=>{update();remember();};right.onchange=()=>{update();remember();};
-  document.getElementById('go').onclick=()=>{update();};
+  update();left.onchange=()=>{if(update())remember();};right.onchange=()=>{if(update())remember();};
+  document.getElementById('go').onclick=()=>{if(update())remember();};
+  url.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(update())remember();}});
   document.getElementById('pageSelect').onchange=()=>{if(document.getElementById('pageSelect').value){url.value=document.getElementById('pageSelect').value;update();}};
-  document.getElementById('swap').onclick=()=>{const v=left.value;left.value=right.value;right.value=v;update();};
+  document.getElementById('swap').onclick=()=>{const v=left.value;left.value=right.value;right.value=v;if(update())remember();};
   let rememberedLeft='',rememberedRight='',rememberedUrl='';try{rememberedLeft=localStorage.getItem('archive-compare-left')||'';rememberedRight=localStorage.getItem('archive-compare-right')||'';rememberedUrl=localStorage.getItem('archive-compare-url')||'';}catch(e){}
   if(!l&&rememberedLeft&&items.some(x=>x.name===rememberedLeft))left.value=rememberedLeft;
   if(!r&&rememberedRight&&items.some(x=>x.name===rememberedRight))right.value=rememberedRight;
@@ -98,11 +113,11 @@ replay-web-page{display:block;flex:1 1 auto;width:100%;height:auto;min-height:0}
   let savedView='split',savedReveal='50';try{savedView=localStorage.getItem('archive-compare-view')||'split';savedReveal=localStorage.getItem('archive-compare-reveal')||'50';}catch(e){}
   reveal.value=savedReveal;main.style.setProperty('--reveal',savedReveal+'%');
   if(savedView==='slider'){main.classList.add('slider-mode');document.getElementById('viewMode').textContent='Dwie kolumny';revealLabel.hidden=false;}
-  document.getElementById('viewMode').onclick=()=>{const slider=!main.classList.contains('slider-mode');main.classList.toggle('slider-mode',slider);document.getElementById('viewMode').textContent=slider?'Dwie kolumny':'Suwak';revealLabel.hidden=!slider;try{localStorage.setItem('archive-compare-view',slider?'slider':'split');}catch(e){}};
+  document.getElementById('viewMode').onclick=()=>{const slider=!main.classList.contains('slider-mode');main.classList.toggle('slider-mode',slider);document.getElementById('viewMode').textContent=slider?'Dwie kolumny':'Suwak';revealLabel.hidden=!slider;document.getElementById('viewMode').setAttribute('aria-pressed',String(slider));try{localStorage.setItem('archive-compare-view',slider?'slider':'split');}catch(e){}};
   reveal.addEventListener('input',()=>{main.style.setProperty('--reveal',reveal.value+'%');try{localStorage.setItem('archive-compare-reveal',reveal.value);}catch(e){}});
   document.getElementById('helpToggle').onclick=()=>document.getElementById('helpDialog').showModal();
   document.getElementById('helpClose').onclick=()=>document.getElementById('helpDialog').close();
-  url.addEventListener('change',remember);
+  url.addEventListener('change',()=>{if(update())remember();});
  }catch(e){status.textContent='Nie można przygotować porównania: '+e.message+'. Najpierw uruchom generator katalogu WACZ.';}
  const apply=dark=>{document.body.classList.toggle('dark',dark);document.getElementById('theme').textContent=dark?'☀':'☾';document.getElementById('theme').title=dark?'Włącz jasny motyw':'Włącz ciemny motyw';};
  try{apply(localStorage.getItem('archive-theme')==='dark');}catch(e){}

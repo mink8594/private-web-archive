@@ -38,13 +38,13 @@
 .primary{background:#1a73e8;color:#fff}.secondary{border:1px solid var(--line);color:#174ea6;background:#fff}
 .notice{line-height:1.5;margin:13px 0 0}.status{padding:12px 14px;border-radius:8px;background:#eef3fd;color:#174ea6;margin:12px 0}
 .status.error{background:#fce8e6;color:#b3261e}
-body.dark{color-scheme:dark;--ink:#edf1f7;--muted:#aab4c2;--line:#394352;--bg:#20252d}body.dark .card,body.dark .month-card{background:#171b22;border-color:#394352}body.dark .day{background:#29313d;color:#aab4c2}body.dark .day.available{background:#173c2a;color:#8ee0a8;border-color:#2d6542}body.dark .day.selected{background:#253d61;color:#c5d9ff}body.dark .nav,body.dark .secondary,body.dark .head-tools select,body.dark .head-tools button{background:#171b22;color:#d4e2ff;border-color:#394352}body.dark .status{background:#293547;color:#c5d9ff}body.dark .dot{background:#173c2a;border-color:#2d6542}
+body.dark{color-scheme:dark;--ink:#edf1f7;--muted:#aab4c2;--line:#394352;--bg:#20252d}body.dark .card,body.dark .month-card{background:#171b22;border-color:#394352}body.dark .day{background:#29313d;color:#aab4c2}body.dark .day.available{background:#173c2a;color:#8ee0a8;border-color:#2d6542}body.dark .day.selected{background:#253d61;color:#c5d9ff}body.dark .nav,body.dark .secondary,body.dark .head-tools select,body.dark .head-tools button{background:#171b22;color:#d4e2ff;border-color:#394352}body.dark .status{background:#293547;color:#c5d9ff}body.dark .dot{background:#173c2a;border-color:#2d6542}button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 @media(max-width:600px){.wrap{margin:14px auto;padding:0 9px}.card{padding:12px}}
 </style></head>
 <body><main class="wrap">
 <div class="brand-line"><h1>Archiwum strony</h1><p class="sub">taniecerotycznygdansk.pl · cotygodniowe migawki strony</p></div>
 <section class="card">
- <div class="head"><button class="nav" id="prev" aria-label="Poprzedni rok">‹</button><div class="year-title" id="yearTitle">Ładowanie archiwów…</div><button class="nav" id="next" aria-label="Następny rok">›</button><div class="head-tools"><select id="copyFilter" aria-label="Filtr liczby kopii"><option value="1">Wszystkie dni</option><option value="2">Co najmniej 2 kopie</option><option value="3">Co najmniej 3 kopie</option></select><button id="themeToggle" type="button" aria-label="Zmień motyw">☾</button></div></div>
+ <div class="head"><button class="nav" id="prev" aria-label="Poprzedni rok">‹</button><div class="year-title" id="yearTitle">Ładowanie archiwów…</div><button class="nav" id="next" aria-label="Następny rok">›</button><div class="head-tools"><button id="latestArchive" type="button" disabled>Otwórz najnowszą kopię</button><select id="copyFilter" aria-label="Filtr liczby kopii"><option value="1">Wszystkie dni</option><option value="2">Co najmniej 2 kopie</option><option value="3">Co najmniej 3 kopie</option></select><button id="themeToggle" type="button" aria-label="Zmień motyw">☾</button></div></div>
  <div class="year-grid" id="yearGrid"></div>
  <div class="legend"><span class="dot"></span>Dzień z dostępną migawką — kliknij, aby ją otworzyć. <span class="day-count-legend">Mała liczba oznacza liczbę kopii z tego dnia.</span></div>
  <p class="notice">Widok obejmuje cały rok. Strzałkami przechodź między latami; zielone dni oznaczają dostępne migawki. Kliknięcie dnia od razu otwiera archiwum.</p>
@@ -90,7 +90,7 @@ function render(){
  }
 }
 function choose(a){
- selected=a.date;
+ selected=a.date;try{localStorage.setItem('archive-calendar-year',a.date.slice(0,4));localStorage.setItem('archive-calendar-date',a.date);}catch(e){}
  const copies=archives.filter(x=>x.date===a.date);
  const latest=copies.slice().sort((x,y)=>{
   const tx=catalog.find(m=>m.name===x.name)?.capturedAt||'';
@@ -109,14 +109,17 @@ async function load(){
   archives.sort((a,b)=>b.date.localeCompare(a.date)||version(b.name)-version(a.name)||Number(b.size||0)-Number(a.size||0)||b.name.localeCompare(a.name));
   years=[...new Set(archives.map(a=>a.date.slice(0,4)))].sort();
   yearIndex=Math.max(0,years.length-1);
+  try{const savedYear=localStorage.getItem('archive-calendar-year'),savedDate=localStorage.getItem('archive-calendar-date');if(savedYear&&years.includes(savedYear))yearIndex=years.indexOf(savedYear);if(savedDate&&archives.some(a=>a.date===savedDate))selected=savedDate;}catch(e){}
+  document.getElementById('latestArchive').disabled=!archives.length;
+  document.getElementById('latestArchive').onclick=()=>{if(archives.length)choose(archives.slice().sort((a,b)=>b.date.localeCompare(a.date)||version(b.name)-version(a.name))[0]);};
   const uniqueDays=new Set(archives.map(a=>a.date)).size;
   const latest=archives[0]?.date;
   statusEl.textContent=archives.length?'Znaleziono '+archives.length+' migawek z '+uniqueDays+' dni. Najnowsza migawka: '+latest+'.':'Repozytorium nie zawiera jeszcze opublikowanych migawek.';
   render();
  }catch(e){statusEl.className='status error';statusEl.textContent='Nie udało się pobrać listy archiwów: '+e.message+'. Odśwież stronę za chwilę.';title.textContent='Błąd ładowania';}
 }
-document.getElementById('prev').addEventListener('click',()=>{if(yearIndex>0){yearIndex--;render();}});
-document.getElementById('next').addEventListener('click',()=>{if(yearIndex<years.length-1){yearIndex++;render();}});
+document.getElementById('prev').addEventListener('click',()=>{if(yearIndex>0){yearIndex--;try{localStorage.setItem('archive-calendar-year',years[yearIndex]);}catch(e){}render();}});
+document.getElementById('next').addEventListener('click',()=>{if(yearIndex<years.length-1){yearIndex++;try{localStorage.setItem('archive-calendar-year',years[yearIndex]);}catch(e){}render();}});
 document.getElementById('copyFilter').addEventListener('change',e=>{minCopies=Number(e.target.value)||1;render();});
 const setTheme=dark=>{document.body.classList.toggle('dark',dark);document.getElementById('themeToggle').textContent=dark?'☀':'☾';};try{setTheme(localStorage.getItem('archive-theme')==='dark');}catch(e){}document.getElementById('themeToggle').addEventListener('click',()=>{const d=!document.body.classList.contains('dark');setTheme(d);try{localStorage.setItem('archive-theme',d?'dark':'light');}catch(e){}});
 load();

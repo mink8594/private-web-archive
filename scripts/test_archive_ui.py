@@ -153,6 +153,27 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("Zasoby ze zmienioną zawartością (SHA-256)", COMPARE)
         self.assertIn("const ap=new Set(a?.pages||[])", COMPARE)
 
+    def test_replay_exposes_safe_load_status_and_missing_page_fallback(self):
+        self.assertIn('id="viewerStatus"', REPLAY)
+        self.assertIn("safeArchivedUrl", REPLAY)
+        self.assertIn("u.hostname!==new URL(site).hostname", REPLAY)
+        self.assertIn("Ta podstrona nie występuje w wybranej migawce.", REPLAY)
+        self.assertIn("viewerFallback", REPLAY)
+        self.assertIn('role="status" aria-live="polite"', REPLAY)
+
+    def test_compare_validates_domain_and_distinguishes_unknown_hashes(self):
+        self.assertIn("safeArchivedUrl", COMPARE)
+        self.assertIn("Nieprawidłowy adres podstrony", COMPARE)
+        self.assertIn("brak danych: '+textUnknown", COMPARE)
+        self.assertIn("brak danych: '+resourceUnknown", COMPARE)
+        self.assertIn('id="leftState"', COMPARE)
+        self.assertIn('id="rightState"', COMPARE)
+
+    def test_calendar_remembers_position_and_has_latest_snapshot_action(self):
+        self.assertIn('id="latestArchive"', INDEX)
+        self.assertIn("archive-calendar-year", INDEX)
+        self.assertIn("archive-calendar-date", INDEX)
+
     def test_readme_matches_removed_home_address_bar(self):
         self.assertNotIn("Strona główna ma pasek adresu i przycisk Go", README)
         self.assertNotIn("Po kliknięciu Go na stronie głównej", README)
