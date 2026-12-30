@@ -121,6 +121,11 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn('id="helpDialog"', REPLAY)
         self.assertIn("archive-last-file", REPLAY)
 
+    def test_replay_warns_when_external_revisit_source_is_not_verified(self):
+        self.assertIn("revisit.externalCount", REPLAY)
+        self.assertIn("zweryfikowanej zależności MultiWACZ", REPLAY)
+        self.assertIn("Nierozwiązane zależności revisit", REPLAY)
+
     def test_compare_slider_audit_help_and_preferences(self):
         self.assertIn("slider-mode", COMPARE)
         self.assertIn('id="revealControl"', COMPARE)
