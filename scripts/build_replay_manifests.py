@@ -27,7 +27,6 @@ def build(archives, index_path, quality_path, output_dir):
             else: continue
             if dep_name and dep_name!=name: deps.append(dep_name)
         deps=sorted(set(deps) | set((meta.get("revisitResolution") or {}).get("externalSources") or []))
-            deps=list((meta.get("revisitResolution") or {}).get("externalSources") or [])
         ordered=[];visiting=set();visited=set();errors=[]
         def visit(dep):
             if dep in visited or dep==name: return
