@@ -5,7 +5,13 @@ import argparse, base64, csv, gzip, hashlib, json, re, uuid
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
-from validate_wayback_payloads import validate
+try:
+    from .validate_wayback_payloads import validate
+except ImportError:
+    try:
+        from scripts.validate_wayback_payloads import validate
+    except ImportError:
+        from validate_wayback_payloads import validate
 
 NAMESPACE = uuid.UUID("e7e6aef1-7f6d-5e8a-8e4a-9bfc4e4b7f4e")
 
