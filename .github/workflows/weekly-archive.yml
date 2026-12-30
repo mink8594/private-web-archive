@@ -149,7 +149,17 @@ jobs:
             --reportSkipped \
             --generateWACZ \
             --collection "taniecerotycznygdansk-$DATE"
-          COLLECTION="$RUNNER_TEMP/crawls/collection/taniecerotycznygdansk-$DATE"
+          # Resolve the collection from the actual Browsertrix output instead of
+          # assuming a fixed singular/plural directory layout.
+          PAGE_FILE="$(find "$RUNNER_TEMP/crawls" -type f -path '*/pages/pages.jsonl' -print -quit)"
+          if [ -z "$PAGE_FILE" ]; then
+            echo "ERROR: Browsertrix completed but pages/pages.jsonl was not found."
+            echo "Crawl output tree:"
+            find "$RUNNER_TEMP/crawls" -maxdepth 5 -type f -printf '%p (%s bytes)\\n' | sort | head -n 200
+            exit 2
+          fi
+          COLLECTION="$(dirname "$(dirname "$PAGE_FILE")")"
+          echo "Browsertrix collection resolved to: $COLLECTION"
           AUDIT="$GITHUB_WORKSPACE/page-audit.json"
           RETRY_LIST="$RUNNER_TEMP/retry-urls.txt"
           for RETRY_ROUND in 0 1 2; do
