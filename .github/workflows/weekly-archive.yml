@@ -105,6 +105,7 @@ jobs:
         if: steps.gate.outputs.run == 'true'
         run: |
           python3 scripts/test_archive_audit.py
+          python3 scripts/test_archive_catalog.py
           python3 scripts/test_archive_agent.py
           python3 scripts/test_resolve_archive_rebase.py
           python3 scripts/test_archive_ui.py
