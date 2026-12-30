@@ -64,16 +64,18 @@ def main():
             try:
                 with zipfile.ZipFile(path) as zf:
                     rows=list(page_rows(zf))
-                metadata=bool(rows)
                 for row in rows:
                     url=row.get("url") or row.get("originalUrl") or row.get("original_url")
-                    if isinstance(url,str):
-                        parsed=urlparse(url)
-                        if parsed.scheme in ("http","https") and parsed.hostname=="taniecerotycznygdansk.pl":
-                            urls.add(url.split("#",1)[0])
+                    if not isinstance(url,str):
+                        continue
+                    parsed=urlparse(url)
+                    if parsed.scheme not in ("http","https") or parsed.hostname!="taniecerotycznygdansk.pl":
+                        continue
+                    urls.add(url.split("#",1)[0])
                     stamp=parse_time(row.get("ts") or row.get("timestamp") or row.get("date"))
                     if stamp:
                         times.append(stamp)
+                metadata=bool(urls)
             except (OSError,zipfile.BadZipFile):
                 pass
         audit=audits.get(item.get("date",""),{})
