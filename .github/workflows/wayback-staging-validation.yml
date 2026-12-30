@@ -100,6 +100,8 @@ jobs:
           probe availability "https://archive.org/wayback/available?url=taniecerotycznygdansk.pl&timestamp=20240304"
           sleep 3
           probe timemap "https://web.archive.org/web/timemap/link/https://taniecerotycznygdansk.pl/"
+          sleep 3
+          probe raw_capture "https://web.archive.org/web/20240304114339id_/https://taniecerotycznygdansk.pl/"
           cat "$OUT/endpoint-probes.tsv"
 
       - name: Upload staging manifest and endpoint evidence
@@ -107,6 +109,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: wayback-staging-validation
-          path: \${{ runner.temp }}/wayback-staging/
+          path: ${{ runner.temp }}/wayback-staging/
           if-no-files-found: warn
           retention-days: 7
