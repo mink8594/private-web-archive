@@ -11,7 +11,7 @@ class WaczQualityTests(unittest.TestCase):
             z.writestr("datapackage.json",json.dumps({"profile":"data-package"}))
             z.writestr("pages/pages.jsonl",json.dumps({"url":"https://taniecerotycznygdansk.pl/grafik.htm"}))
             z.writestr("pages/extraPages.jsonl",json.dumps({"url":"https://taniecerotycznygdansk.pl/galeria.htm"}))
-            if broken: payload=gzip.compress(b"not-gzip")
+            if broken: payload=b"not-gzip"
             else:
                 def response(url):
                     body=b"HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\nfixture"
