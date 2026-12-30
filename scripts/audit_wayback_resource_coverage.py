@@ -47,7 +47,7 @@ def audit(report_path:Path,payload_dir:Path):
     with report_path.open(encoding="utf-8",newline="") as stream:
         rows=list(csv.DictReader(stream,delimiter="\t"))
     captured={r.get("original","").split("#",1)[0] for r in rows if r.get("original")}
-    pages=[r for r in rows if r.get("mimetype")=="text/html" or r.get("content_type","").lower().startswith("text/html")]
+    pages=[r for r in rows if r.get("http_status")=="200" and (r.get("mimetype")=="text/html" or r.get("content_type","").lower().startswith("text/html"))]
     missing=[]
     total=0
     for row in pages:
