@@ -63,6 +63,16 @@ class ResourceCoverageTests(unittest.TestCase):
             self.assertEqual(result["missingReferenceCount"],0)
             self.assertEqual(result["knownNotFoundReferenceCount"],1)
 
+    def test_malformed_resource_url_is_reported_and_fails_closed(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);report=self.make_fixture(root,True)
+            body=b'<html><img src="http://[invalid"></html>'
+            (root/"page.body").write_bytes(gzip.compress(body))
+            result=MOD.audit(report,root)
+            self.assertFalse(result["complete"])
+            self.assertEqual(result["invalidReferenceCount"],1)
+            self.assertEqual(result["invalidReferences"][0]["resource"],"http://[invalid")
+
     def test_passes_when_same_origin_resource_is_present(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);report=self.make_fixture(root,True)
