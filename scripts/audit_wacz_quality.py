@@ -162,6 +162,37 @@ def main():
     if not index.is_file(): raise SystemExit("archives/index.json missing")
     rows=json.loads(index.read_text(encoding="utf-8"))
     results=[inspect(args.archives/x["name"]) for x in rows if isinstance(x,dict) and re.fullmatch(r"taniecerotycznygdansk-[0-9]{4}-[0-9]{2}-[0-9]{2}(?:-[A-Za-z0-9-]+)?\.wacz",x.get("name",""))]
+    response_lookup={}
+    for snapshot in results:
+        for record in snapshot.get("responseRecordKeys",[]):
+            key=(record.get("url",""),record.get("date",""))
+            response_lookup.setdefault(key,[]).append(snapshot["name"])
+    for snapshot in results:
+        internal=external=unresolved=0
+        external_sources=set()
+        unresolved_targets=[]
+        for revisit in snapshot.get("revisitReferences",[]):
+            key=(revisit.get("refersToTarget") or revisit.get("url",""),revisit.get("refersToDate",""))
+            sources=response_lookup.get(key,[])
+            if snapshot["name"] in sources:
+                internal+=1
+            elif sources:
+                external+=1
+                external_sources.update(name for name in sources if name!=snapshot["name"])
+            else:
+                unresolved+=1
+                unresolved_targets.append({"url":key[0],"date":key[1]})
+        snapshot["revisitResolution"]={"internalCount":internal,"externalCount":external,
+            "unresolvedCount":unresolved,"externalSources":sorted(external_sources),
+            "unresolvedTargets":unresolved_targets}
+        if external:
+            snapshot["warnings"].append("external-revisit-dependencies:"+str(external))
+        if unresolved:
+            snapshot["warnings"].append("unresolved-revisit-dependencies:"+str(unresolved))
+        if snapshot.get("errors"): snapshot["status"]="failed"
+        elif snapshot["warnings"]: snapshot["status"]="healthy-with-warnings"
+        else: snapshot["status"]="healthy"
+
     report={
         "schemaVersion":1,
         "generatedAt":datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z"),
