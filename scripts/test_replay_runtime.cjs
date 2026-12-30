@@ -32,7 +32,11 @@ async function visibleFrameData(page) {
       images: [...(document.images || [])].filter(img => img.complete && img.naturalWidth > 0).length,
       title: document.title
     })).catch(() => null);
-    if (data) rows.push({ url: frame.url(), textLength: data.text.length, imageCount: data.images, title: data.title, sample: data.text.slice(0, 120) });
+    const geometry = await frame.frameElement().then(el => el.evaluate(node => {
+      const r=node.getBoundingClientRect(),s=getComputedStyle(node);
+      return {width:r.width,height:r.height,display:s.display,visibility:s.visibility};
+    })).catch(() => ({width:0,height:0,display:"unavailable",visibility:"unavailable"}));
+    if (data) rows.push({ url: frame.url(), textLength: data.text.length, imageCount: data.images, title: data.title, sample: data.text.slice(0, 120), geometry });
   }
   return rows;
 }
@@ -113,21 +117,23 @@ async function verifyComparison(browser, leftSnapshot, rightSnapshot, archivedUr
     audit: document.getElementById("auditInfo")?.innerText || "",
     summary: document.getElementById("changeSummary")?.innerText || "",
     leftSource: document.getElementById("leftViewer")?.getAttribute("source"),
-    rightSource: document.getElementById("rightViewer")?.getAttribute("source")
+    rightSource: document.getElementById("rightViewer")?.getAttribute("source"),
+    leftRect: document.getElementById("leftViewer")?.getBoundingClientRect().toJSON(),
+    rightRect: document.getElementById("rightViewer")?.getBoundingClientRect().toJSON()
   }));
   assert.ok(data.summary.includes("zmiana bajtowej zawartości zasobów"), "Porównywarka nie pokazała porównania zasobów: " + data.summary);
   assert.ok(data.leftSource && data.rightSource, "Porównywarka nie podpięła obu źródeł WACZ");
   const deadline = Date.now() + 60000;
   let visibleFrames = [];
   while (Date.now() < deadline) {
-    visibleFrames = (await visibleFrameData(page)).filter(x => x.textLength > 20 || x.imageCount > 0);
+    visibleFrames = (await visibleFrameData(page)).filter(x => (x.textLength > 20 || x.imageCount > 0) && x.geometry.width > 300 && x.geometry.height > 300);
     if (visibleFrames.length >= 2) break;
     await page.waitForTimeout(1000);
   }
   assert.ok(visibleFrames.length >= 2, "Porównywarka nie odtworzyła obu stron jednocześnie; widoczne ramki=" + JSON.stringify(visibleFrames));
   assert.deepEqual(errors, [], "Porównywarka zgłosiła błędy JavaScript");
   await page.screenshot({ path: path.join(output, "historical-comparison.png"), fullPage: true });
-  console.log(JSON.stringify({ label: "historical-comparison", ...data }, null, 2));
+  console.log(JSON.stringify({ label: "historical-comparison", ...data, visibleFrames }, null, 2));
   await page.close();
 }
 
