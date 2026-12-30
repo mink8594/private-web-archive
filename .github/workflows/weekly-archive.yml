@@ -110,7 +110,9 @@ jobs:
 
       - name: Validate archive audit regression tests
         if: steps.gate.outputs.run == 'true'
-        run: python3 scripts/test_archive_audit.py
+        run: |
+          python3 scripts/test_archive_audit.py
+          python3 scripts/test_archive_agent.py
 
       - name: Check website and create WACZ
         id: capture
