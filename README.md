@@ -29,15 +29,15 @@ Harmonogram: sobota 01:00 UTC (02:00 w Polsce zimą, 03:00 latem). Workflow moż
 
 ## Deduplikacja między migawkami
 
-Crawler korzysta z trwałego indeksu Redis dla sum treści (payload digest). Indeks jest przenoszony między efemerycznymi runnerami GitHub Actions przez Actions Cache (dump.rdb). Przy pierwszym uruchomieniu indeks jest zasilany istniejącymi plikami WACZ; po poprawnym crawl'u nowy stan indeksu jest zapisywany do cache.
+**Deduplikacja między migawkami jest obecnie wyłączona.** Workflow działa w trybie SAFE REPLAY: każde uruchomienie tworzy samodzielny plik WACZ, bez odwołań WARC revisit do odpowiedzi zapisanych w innych migawkach.
 
-- Identyczna zawartość odpowiedzi HTTP (w tym obrazów) nie jest ponownie zapisywana w całości. WACZ zapisuje rekord WARC revisit wskazujący oryginalną odpowiedź.
-- Deduplikacja działa także między różnymi adresami URL, jeśli treść ma identyczny hash.
-- Nie włączamy pomijania całych niezmienionych stron HTML (dedupePagesMinDepth). Każda strona nadal jest odwiedzana, dzięki czemu crawler może wykrywać nowe linki i sprawdzać zasoby; oszczędność dotyczy powtarzających się danych odpowiedzi.
-- Nowe WACZ mogą zależeć od starszych WACZ zawierających oryginalne odpowiedzi. Starszych archiwów nie wolno usuwać, dopóki istnieją migawki z rekordami revisit, które się do nich odwołują.
-- Jeśli cache indeksu nie zostanie odnaleziony, workflow odbudowuje indeks z WACZ przechowywanych w repozytorium.
+- Parametry Redis i Actions Cache pozostają w pliku workflow wyłącznie jako nieaktywna infrastruktura przygotowana do przyszłych testów. Kroki odtwarzania, uruchamiania, zasilania i zapisywania indeksu mają warunek `if: false`.
+- Crawler nie dostaje argumentów deduplikacji między archiwami. Powtarzające się obrazy, strony i inne odpowiedzi są zapisywane ponownie w każdej migawce.
+- Każda nowa migawka powinna być odtwarzalna samodzielnie; replay otwiera bezpośrednio wybrany plik WACZ.
+- `archives/multiwacz.json` jest obecnie manifestem pojedynczego bieżącego archiwum, a nie zestawem zależności historycznych.
+- Starsze archiwa pozostają zachowane. Nie wolno ich usuwać ani przebudowywać bez uprzedniej kontroli zależności i testu odtwarzania.
 
-Uwaga: cache GitHub Actions nie jest niezależnym backupem indeksu. Jeśli cache zostanie usunięty lub wygaśnie, indeks zostanie odtworzony z zachowanych WACZ. Deduplikacja między archiwami wymaga również odtwarzania zestawu zależności WACZ; dlatego nie należy traktować pojedynczego pliku z nowej migawki jako samowystarczalnego, dopóki replay nie zostanie przełączony na manifest MultiWACZ i sprawdzony na rzeczywistym archiwum z rekordami revisit.
+Powrót do deduplikacji wymaga osobnego wdrożenia i testów: wiarygodnego mapowania identyfikatorów crawl, kompletnego manifestu zależności, sprawdzenia rekordów revisit oraz testu replay na migawkach obejmujących więcej niż jeden WACZ. Do czasu pozytywnego przejścia tych testów tryb standalone jest celowym zabezpieczeniem integralności archiwum.
 
 ## Publiczny panel
 
