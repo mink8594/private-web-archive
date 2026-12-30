@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Live end-to-end smoke test for standalone WACZ and MultiWACZ dependency replay.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
