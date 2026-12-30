@@ -70,11 +70,15 @@ def build(report_path: Path, payload_dir: Path, output: Path):
                 if headers.get(source):
                     http_headers.append((target, headers[source]))
             record_id = uuid.uuid5(NAMESPACE, ts + "\n" + original + "\n" + row["expected_digest"])
+            origin_status = int(row.get("http_status") or 200)
+            origin_status_header = headers.get("x-archive-orig-status", "")
+            reason_match = re.match(r"^\\d{3}\\s+(.+)$", origin_status_header)
+            reason = reason_match.group(1).strip() if reason_match else ({200: "OK", 404: "Not Found"}.get(origin_status, "Unknown"))
             record = writer.create_warc_record(
                 original,
                 "response",
                 payload=BytesIO(body),
-                http_headers=StatusAndHeaders("200 OK", http_headers, protocol="HTTP/1.1"),
+                http_headers=StatusAndHeaders(f"{origin_status} {reason}", http_headers, protocol="HTTP/1.1"),
                 warc_headers_dict={
                     "WARC-Date": warc_date,
                     "WARC-Record-ID": f"<urn:uuid:{record_id}>",
@@ -87,8 +91,9 @@ def build(report_path: Path, payload_dir: Path, output: Path):
                 "payloadBytes": len(body),
                 "mimetype": row.get("mimetype"),
                 "cdxDigest": row["expected_digest"],
+                "httpStatus": origin_status,
             })
-            if row.get("mimetype") == "text/html" or original_type.lower().startswith("text/html"):
+            if origin_status == 200 and (row.get("mimetype") == "text/html" or original_type.lower().startswith("text/html")):
                 pages.append({"url": original, "ts": warc_date})
     return {"recordCount": len(summary), "warcBytes": output.stat().st_size, "records": summary, "pages": pages}
 
