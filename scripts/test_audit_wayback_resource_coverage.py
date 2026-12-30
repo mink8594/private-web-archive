@@ -133,7 +133,7 @@ class ResourceCoverageTests(unittest.TestCase):
             root=Path(d);report=self.make_fixture(root,True)
             with report.open(encoding="utf-8",newline="") as stream:
                 rows=list(csv.DictReader(stream,delimiter="\t"))
-            rows[1]["timestamp"]="20230831201303"
+            rows[1]["timestamp"]="20230831120000"
             with report.open("w",encoding="utf-8",newline="") as stream:
                 writer=csv.DictWriter(stream,fieldnames=rows[0].keys(),delimiter="\t")
                 writer.writeheader();writer.writerows(rows)
