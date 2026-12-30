@@ -1,8 +1,9 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-30T13:28:07Z",
+  "generatedAt": "2026-12-30T13:33:34Z",
   "snapshotCount": 12,
   "healthyCount": 12,
+  "warningCount": 12,
   "failedCount": 0,
   "snapshots": [
     {
@@ -12,8 +13,8 @@
       "crcValid": true,
       "packageValid": true,
       "pagesFile": true,
-      "pageRecords": 3,
-      "uniquePages": 2,
+      "pageRecords": 18,
+      "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
       "cdxjFiles": 0,
@@ -21,7 +22,8 @@
       "warnings": [
         "missing-cdxj"
       ],
-      "status": "healthy"
+      "extraPagesFile": true,
+      "status": "healthy-with-warnings"
     },
     {
       "name": "taniecerotycznygdansk-2026-12-30-50.wacz",
@@ -30,8 +32,8 @@
       "crcValid": true,
       "packageValid": true,
       "pagesFile": true,
-      "pageRecords": 3,
-      "uniquePages": 2,
+      "pageRecords": 18,
+      "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
       "cdxjFiles": 0,
@@ -39,7 +41,8 @@
       "warnings": [
         "missing-cdxj"
       ],
-      "status": "healthy"
+      "extraPagesFile": true,
+      "status": "healthy-with-warnings"
     },
     {
       "name": "taniecerotycznygdansk-2026-12-30-48.wacz",
@@ -48,8 +51,8 @@
       "crcValid": true,
       "packageValid": true,
       "pagesFile": true,
-      "pageRecords": 3,
-      "uniquePages": 2,
+      "pageRecords": 18,
+      "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
       "cdxjFiles": 0,
@@ -57,7 +60,8 @@
       "warnings": [
         "missing-cdxj"
       ],
-      "status": "healthy"
+      "extraPagesFile": true,
+      "status": "healthy-with-warnings"
     },
     {
       "name": "taniecerotycznygdansk-2026-12-30-47.wacz",
@@ -66,8 +70,8 @@
       "crcValid": true,
       "packageValid": true,
       "pagesFile": true,
-      "pageRecords": 3,
-      "uniquePages": 2,
+      "pageRecords": 18,
+      "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
       "cdxjFiles": 0,
@@ -75,7 +79,8 @@
       "warnings": [
         "missing-cdxj"
       ],
-      "status": "healthy"
+      "extraPagesFile": true,
+      "status": "healthy-with-warnings"
     },
     {
       "name": "taniecerotycznygdansk-2026-12-30-46.wacz",
@@ -84,8 +89,8 @@
       "crcValid": true,
       "packageValid": true,
       "pagesFile": true,
-      "pageRecords": 3,
-      "uniquePages": 2,
+      "pageRecords": 18,
+      "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
       "cdxjFiles": 0,
@@ -93,7 +98,8 @@
       "warnings": [
         "missing-cdxj"
       ],
-      "status": "healthy"
+      "extraPagesFile": true,
+      "status": "healthy-with-warnings"
     },
     {
       "name": "taniecerotycznygdansk-2026-12-30-45.wacz",
@@ -102,8 +108,8 @@
       "crcValid": true,
       "packageValid": true,
       "pagesFile": true,
-      "pageRecords": 3,
-      "uniquePages": 2,
+      "pageRecords": 18,
+      "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
       "cdxjFiles": 0,
@@ -111,7 +117,8 @@
       "warnings": [
         "missing-cdxj"
       ],
-      "status": "healthy"
+      "extraPagesFile": true,
+      "status": "healthy-with-warnings"
     },
     {
       "name": "taniecerotycznygdansk-2026-12-30-42.wacz",
@@ -120,8 +127,8 @@
       "crcValid": true,
       "packageValid": true,
       "pagesFile": true,
-      "pageRecords": 3,
-      "uniquePages": 2,
+      "pageRecords": 18,
+      "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
       "cdxjFiles": 0,
@@ -129,7 +136,8 @@
       "warnings": [
         "missing-cdxj"
       ],
-      "status": "healthy"
+      "extraPagesFile": true,
+      "status": "healthy-with-warnings"
     },
     {
       "name": "taniecerotycznygdansk-2026-12-30-37.wacz",
@@ -138,8 +146,8 @@
       "crcValid": true,
       "packageValid": true,
       "pagesFile": true,
-      "pageRecords": 3,
-      "uniquePages": 2,
+      "pageRecords": 18,
+      "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
       "cdxjFiles": 0,
@@ -147,7 +155,8 @@
       "warnings": [
         "missing-cdxj"
       ],
-      "status": "healthy"
+      "extraPagesFile": true,
+      "status": "healthy-with-warnings"
     },
     {
       "name": "taniecerotycznygdansk-2026-12-30-31.wacz",
@@ -156,8 +165,8 @@
       "crcValid": true,
       "packageValid": true,
       "pagesFile": true,
-      "pageRecords": 7,
-      "uniquePages": 2,
+      "pageRecords": 50,
+      "uniquePages": 16,
       "warcFiles": 3,
       "warcGzipValid": true,
       "cdxjFiles": 0,
@@ -165,7 +174,8 @@
       "warnings": [
         "missing-cdxj"
       ],
-      "status": "healthy"
+      "extraPagesFile": true,
+      "status": "healthy-with-warnings"
     },
     {
       "name": "taniecerotycznygdansk-2026-12-29.wacz",
@@ -174,8 +184,8 @@
       "crcValid": true,
       "packageValid": true,
       "pagesFile": true,
-      "pageRecords": 3,
-      "uniquePages": 2,
+      "pageRecords": 18,
+      "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
       "cdxjFiles": 0,
@@ -183,7 +193,8 @@
       "warnings": [
         "missing-cdxj"
       ],
-      "status": "healthy"
+      "extraPagesFile": true,
+      "status": "healthy-with-warnings"
     },
     {
       "name": "taniecerotycznygdansk-2026-12-29-source-6.wacz",
@@ -192,8 +203,8 @@
       "crcValid": true,
       "packageValid": true,
       "pagesFile": true,
-      "pageRecords": 3,
-      "uniquePages": 2,
+      "pageRecords": 20,
+      "uniquePages": 18,
       "warcFiles": 1,
       "warcGzipValid": true,
       "cdxjFiles": 0,
@@ -201,7 +212,8 @@
       "warnings": [
         "missing-cdxj"
       ],
-      "status": "healthy"
+      "extraPagesFile": true,
+      "status": "healthy-with-warnings"
     },
     {
       "name": "taniecerotycznygdansk-2026-12-29-20.wacz",
@@ -210,8 +222,8 @@
       "crcValid": true,
       "packageValid": true,
       "pagesFile": true,
-      "pageRecords": 3,
-      "uniquePages": 2,
+      "pageRecords": 18,
+      "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
       "cdxjFiles": 0,
@@ -219,7 +231,8 @@
       "warnings": [
         "missing-cdxj"
       ],
-      "status": "healthy"
+      "extraPagesFile": true,
+      "status": "healthy-with-warnings"
     }
   ]
 }
