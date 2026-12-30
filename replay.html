@@ -81,7 +81,26 @@ button{cursor:pointer;font:inherit}#go{height:27px;padding:2px 13px;border:1px s
   const res=await fetch(api,{cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);
   items=(await res.json()).filter(x=>valid.test(x.name)).sort((a,b)=>b.date.localeCompare(a.date)||snapshotOrder(b.name)-snapshotOrder(a.name));
   const manifest=await fetch('./archives/multiwacz.json',{cache:'no-store'});
-  multiWaczAvailable=manifest.ok;
+  multiWaczAvailable=false;
+  if(manifest.ok){
+    try{
+      const data=await manifest.json();
+      const resources=Array.isArray(data.resources)?data.resources:[];
+      // Never pass a manifest to ReplayWeb.page if a crawlId is a local
+      // filesystem path or if any resource metadata is incomplete.
+      const names=new Set(items.map(x=>x.name));
+      const validManifest=resources.length>0 && resources.every(r=>
+        typeof r.name==='string' && names.has(r.name) &&
+        typeof r.path==='string' && r.path.startsWith('./') &&
+        typeof r.hash==='string' && /^[a-f0-9]{64}$/i.test(r.hash) &&
+        Number.isFinite(Number(r.size)) && Number(r.size)>0 &&
+        typeof r.crawlId==='string' && r.crawlId.length>0 &&
+        !r.crawlId.startsWith('/') && !/^[A-Za-z]:[\\/]/.test(r.crawlId)
+      );
+      multiWaczAvailable=validManifest;
+      if(!validManifest) console.warn('MultiWACZ manifest rejected: invalid resource/crawlId metadata; using selected standalone WACZ.');
+    }catch(err){console.warn('MultiWACZ manifest could not be validated; using standalone WACZ.',err);}
+  }
   if(!items.length)throw new Error('Brak opublikowanych migawek');
   let ix=items.findIndex(x=>x.name===initial);if(ix<0)ix=0;
   mount(ix,currentUrl);
