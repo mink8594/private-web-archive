@@ -32,21 +32,23 @@ def run_case(with_pages=True, with_skipped=False):
             [sys.executable, str(SCRIPT), str(root), "--output", str(output), "--retry-list", str(retry)],
             capture_output=True, text=True,
         )
-        return proc, output
+        report = json.loads(output.read_text(encoding="utf-8")) if output.exists() else None
+        return proc, report
 
 def main():
-    proc, output = run_case(with_pages=True, with_skipped=False)
+    proc, report = run_case(with_pages=True, with_skipped=False)
     assert proc.returncode == 0, proc.stderr
-    report = json.loads(output.read_text(encoding="utf-8"))
+    assert report is not None, "Audit report was not created"
     assert report["captured_count"] == 2, report
     assert report["complete"] is True, report
     assert report["retryable_missing_count"] == 0, report
 
-    proc, _ = run_case(with_pages=False)
-    assert proc.returncode != 0, "Empty/missing Browsertrix page data must fail closed"
+    proc, report = run_case(with_pages=False)
+    assert proc.returncode != 0, "Empty Browsertrix page data must fail closed"
+    assert report is None, "An empty audit report must not be published"
 
     print("PASS: missing optional skippedPages.jsonl does not invalidate a complete capture")
-    print("PASS: missing/empty pages.jsonl fails closed instead of publishing a false audit")
+    print("PASS: empty pages.jsonl fails closed instead of publishing a false audit")
 
 if __name__ == "__main__":
     main()
