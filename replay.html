@@ -10,6 +10,8 @@
 .top{display:flex;align-items:center;gap:7px;min-height:28px}
 #pageUrl{height:27px;flex:1;min-width:100px;border:1px solid #999;padding:3px 7px;font:14px Arial}
 button{cursor:pointer;font:inherit}#go{height:27px;padding:2px 13px;border:1px solid #888;background:#fff}
+#archiveHome{height:27px;display:inline-flex;align-items:center;justify-content:center;padding:2px 10px;border:1px solid #888;background:#fff;color:var(--blue);text-decoration:none;white-space:nowrap;font-weight:bold}
+#archiveHome:hover{background:#e8eef9}
 #prev,#next{width:28px;height:28px;border:0;background:transparent;color:var(--blue);font-size:23px;font-weight:bold}
 .years{display:flex;align-items:center;gap:0;overflow-x:auto;white-space:nowrap;margin-top:3px;border-top:1px solid #ddd}
 .year{border:0;background:transparent;padding:2px 7px;color:var(--blue);font-weight:bold;font-size:16px}
@@ -32,6 +34,7 @@ button{cursor:pointer;font:inherit}#go{height:27px;padding:2px 13px;border:1px s
  <div class="top">
   <input id="pageUrl" aria-label="Adres strony w archiwum" value="https://taniecerotycznygdansk.pl/grafik.htm">
   <button id="go">Go</button>
+  <a id="archiveHome" href="https://mink8594.github.io/private-web-archive/" title="Powrót do głównego kalendarza archiwum">← Kalendarz archiwum</a>
   <button id="prev" title="Poprzednia migawka">‹</button>
   <div id="dateLabel">—</div>
   <button id="next" title="Następna migawka">›</button>
