@@ -127,9 +127,12 @@ def inspect(path):
                         if result["crawlId"] and result["crawlId"] not in file_ids:
                             result["errors"].append("datapackage-crawlId-not-present-in-crawlIds-file")
                         result["crawlIds"]=file_ids
-                        if len(file_ids)==1:
+                        if len(file_ids)==1 and not result["crawlId"]:
                             result["crawlId"]=file_ids[0]
-                        elif len(file_ids)>1 and not result["crawlId"]:
+                            result["crawlIdSource"]="crawlIds-file"
+                        elif result["crawlId"] and file_ids:
+                            result["crawlIdSource"]="datapackage+crawlIds-file"
+                        elif len(file_ids)>1:
                             result["warnings"].append("ambiguous-crawlIds")
                 except Exception: result["warnings"].append("invalid-crawlIds-file")
             page_names=[n for n in ("pages/pages.jsonl","pages/extraPages.jsonl") if n in names]
