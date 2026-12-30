@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Live end-to-end smoke test for standalone WACZ and MultiWACZ dependency replay on Ubuntu 24.04.
+// Live browser verification of every indexed WACZ, all URLs in two representative
+// snapshots, dependency-aware replay, HTTP Range delivery and the comparison UI.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -8,59 +9,168 @@ const { chromium } = require("playwright");
 const base = (process.env.ARCHIVE_SITE_URL || "https://mink8594.github.io/private-web-archive/").replace(/\/?$/, "/");
 const output = process.env.ARCHIVE_SCREENSHOT_DIR || process.env.RUNNER_TEMP || "/tmp";
 const requests = [];
+const results = [];
 
-async function verifyReplay(browser, file, archivedUrl, label) {
+function preferredUrl(snapshot) {
+  const pages = snapshot.pages || [];
+  for (const suffix of ["/grafik.htm", "/stronaglowna.htm", "/"]) {
+    const found = pages.find(u => {
+      try { return new URL(u).pathname.toLowerCase().endsWith(suffix); } catch { return false; }
+    });
+    if (found) return found;
+  }
+  return pages[0] || "https://taniecerotycznygdansk.pl/grafik.htm";
+}
+
+async function visibleFrameData(page) {
+  const rows = [];
+  for (const frame of page.frames()) {
+    if (frame === page.mainFrame()) continue;
+    const data = await frame.evaluate(() => ({
+      text: (document.body?.innerText || "").trim(),
+      images: [...(document.images || [])].filter(img => img.complete && img.naturalWidth > 0).length,
+      title: document.title
+    })).catch(() => null);
+    if (data) rows.push({ url: frame.url(), textLength: data.text.length, imageCount: data.images, title: data.title, sample: data.text.slice(0, 120) });
+  }
+  return rows;
+}
+
+async function waitForReplayContent(page, label) {
+  const deadline = Date.now() + 45000;
+  let frames = [];
+  while (Date.now() < deadline) {
+    frames = await visibleFrameData(page);
+    if (frames.some(x => x.textLength > 20 || x.imageCount > 0)) return frames;
+    await page.waitForTimeout(1000);
+  }
+  throw new Error(label + ": brak widocznej treści ReplayWeb.page po 45 s; frames=" + JSON.stringify(frames));
+}
+
+async function verifyReplay(browser, snapshot, archivedUrl, label, expectedNames) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  const errors = [];
+  const before = requests.length;
   page.on("response", response => {
     const u = response.url();
-    if (/\.wacz(?:$|\?)/i.test(u)) requests.push({ label, url: u, status: response.status() });
+    if (/\.wacz(?:$|\?)/i.test(u)) requests.push({ label, url: u.split("?")[0], status: response.status() });
   });
-  const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   const target = new URL("replay.html", base);
-  target.searchParams.set("file", file);
+  target.searchParams.set("file", snapshot.name);
   target.searchParams.set("url", archivedUrl);
   await page.goto(target.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForFunction(() => {
     const el = document.querySelector("replay-web-page");
     return !!(el && el.getAttribute("source") && el.shadowRoot);
   }, { timeout: 60000 });
-  await page.waitForTimeout(18000);
   const component = await page.locator("replay-web-page").evaluate(el => ({
     source: el.getAttribute("source"),
-    url: el.getAttribute("url"),
-    shadowText: (el.shadowRoot?.textContent || "").slice(0, 1000)
+    url: el.getAttribute("url")
   }));
   assert.ok(component.source, label + ": brak źródła replay");
-  if (label === "multiwacz-with-dependency") assert.ok(component.source.includes("/archives/replay-manifests/"), "Migawka zależna nie używa manifestu MultiWACZ: " + component.source);
-  assert.ok(component.url === archivedUrl, label + ": nie ustawiono żądanego adresu");
-  const frameData = [];
-  for (const frame of page.frames()) {
-    if (frame === page.mainFrame()) continue;
-    const body = await frame.locator("body").innerText().catch(() => "");
-    const imageCount = await frame.locator("img").count().catch(() => 0);
-    frameData.push({ url: frame.url(), textLength: body.trim().length, imageCount, sample: body.trim().slice(0, 160) });
-  }
-  const visible = frameData.some(x => x.textLength > 20 || x.imageCount > 0);
-  assert.ok(visible, label + ": ReplayWeb.page nie wyświetlił treści strony; frames=" + JSON.stringify(frameData));
+  assert.equal(component.url, archivedUrl, label + ": nie ustawiono żądanego adresu");
+  const expectedSource = new URL(snapshot.replaySource || ("./archives/" + encodeURIComponent(snapshot.name)), base).href;
+  assert.equal(component.source, expectedSource, label + ": odtwarzacz wybrał niewłaściwe źródło");
+  const frames = await waitForReplayContent(page, label);
   assert.deepEqual(errors, [], label + ": błędy JavaScript");
+  const seen = requests.slice(before);
+  for (const name of expectedNames) {
+    const expectedUrl = new URL("./archives/" + encodeURIComponent(name), base).href;
+    assert.ok(seen.some(x => x.url === expectedUrl && x.status === 206),
+      label + ": brak poprawnego HTTP 206 dla " + name + "; requests=" + JSON.stringify(seen));
+  }
   const safe = label.replace(/[^a-z0-9-]/gi, "-");
   await page.screenshot({ path: path.join(output, safe + ".png"), fullPage: true });
-  console.log(JSON.stringify({ label, source: component.source, archivedUrl, frameData }, null, 2));
+  const result = { label, archive: snapshot.name, source: component.source, archivedUrl, frameData: frames, waczRequests: seen };
+  results.push(result);
+  console.log(JSON.stringify(result, null, 2));
+  await page.close();
+}
+
+async function verifyComparison(browser, leftSnapshot, rightSnapshot, archivedUrl) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  const target = new URL("compare.html", base);
+  target.searchParams.set("left", leftSnapshot.name);
+  target.searchParams.set("right", rightSnapshot.name);
+  target.searchParams.set("url", archivedUrl);
+  await page.goto(target.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.waitForFunction(() => {
+    const el = document.getElementById("changeSummary");
+    return !!el && el.innerText.includes("Zmiana tekstu stron");
+  }, { timeout: 60000 });
+  const data = await page.evaluate(() => ({
+    status: document.getElementById("status")?.innerText || "",
+    audit: document.getElementById("auditInfo")?.innerText || "",
+    summary: document.getElementById("changeSummary")?.innerText || "",
+    leftSource: document.getElementById("leftViewer")?.getAttribute("source"),
+    rightSource: document.getElementById("rightViewer")?.getAttribute("source")
+  }));
+  assert.ok(data.summary.includes("zmiana bajtowej zawartości zasobów"), "Porównywarka nie pokazała porównania zasobów: " + data.summary);
+  assert.ok(data.leftSource && data.rightSource, "Porównywarka nie podpięła obu źródeł WACZ");
+  assert.deepEqual(errors, [], "Porównywarka zgłosiła błędy JavaScript");
+  await page.screenshot({ path: path.join(output, "historical-comparison.png"), fullPage: true });
+  console.log(JSON.stringify({ label: "historical-comparison", ...data }, null, 2));
   await page.close();
 }
 
 (async () => {
   fs.mkdirSync(output, { recursive: true });
+  const response = await fetch(new URL("archives/catalog.json", base), { cache: "no-store" });
+  assert.ok(response.ok, "Nie można pobrać publicznego katalogu: HTTP " + response.status);
+  const catalog = await response.json();
+  const snapshots = catalog.snapshots || [];
+  assert.ok(snapshots.length >= 2, "Katalog musi zawierać co najmniej dwie migawki");
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
   try {
-    await verifyReplay(browser, "taniecerotycznygdansk-2026-12-30-51.wacz",
-      "https://taniecerotycznygdansk.pl/grafik.htm", "standalone-latest");
-    await verifyReplay(browser, "taniecerotycznygdansk-2026-12-29.wacz",
-      "https://taniecerotycznygdansk.pl/stronaglowna.htm", "multiwacz-with-dependency");
-    const statuses = requests.map(x => x.status);
-    assert.ok(statuses.includes(206), "Brak odpowiedzi HTTP 206 dla żądań Range WACZ: " + JSON.stringify(requests));
-    console.log("WACZ range requests:", JSON.stringify(requests));
+    const dependencySnapshot = snapshots.find(x => (x.replayDependencies || []).length > 0);
+    const dependencyName = dependencySnapshot?.replayDependencies?.[0];
+    const dependencySource = snapshots.find(x => x.name === dependencyName);
+    assert.ok(dependencySnapshot && dependencySource, "Katalog nie zawiera sprawdzalnej migawki z zależnością revisit");
+    const latest = snapshots[0];
+    const allSnapshots = new Set(snapshots.map(x => x.name));
+
+    // Every indexed WACZ is opened in a real Chromium session. The dependent
+    // snapshot must fetch both its own WACZ and the exact source WACZ.
+    for (let i = 0; i < snapshots.length; i++) {
+      const snapshot = snapshots[i];
+      const url = preferredUrl(snapshot);
+      const expected = [snapshot.name, ...(snapshot.replayDependencies || [])];
+      await verifyReplay(browser, snapshot, url, "snapshot-" + String(i + 1).padStart(2, "0"), expected);
+    }
+
+    // Verify every page URL in the newest standalone WACZ and in the
+    // dependency-aware historical snapshot, not just the landing page.
+    for (const snapshot of [latest, dependencySnapshot]) {
+      const pages = [...new Set(snapshot.pages || [])];
+      for (let i = 0; i < pages.length; i++) {
+        const url = pages[i];
+        await verifyReplay(browser, snapshot, url,
+          "page-" + snapshot.name.replace(/[^a-z0-9-]/gi, "-") + "-" + String(i + 1).padStart(2, "0"),
+          [snapshot.name, ...(snapshot.replayDependencies || [])]);
+      }
+    }
+
+    const sourcePair = [dependencySnapshot, dependencySource];
+    await verifyComparison(browser, sourcePair[0], sourcePair[1], preferredUrl(sourcePair[0]));
+
+    const missing = [...allSnapshots].filter(name => !results.some(x => x.archive === name));
+    assert.deepEqual(missing, [], "Nie sprawdzono wszystkich WACZ: " + missing.join(", "));
+    assert.ok(requests.some(x => x.status === 206), "Brak odpowiedzi HTTP 206 dla żądań Range WACZ");
+    console.log("REPLAY RUNTIME SUMMARY:", JSON.stringify({
+      indexedSnapshots: snapshots.length,
+      verifiedSnapshots: new Set(results.map(x => x.archive)).size,
+      replaySessions: results.length,
+      representativePagesPerSnapshot: [latest.name, dependencySnapshot.name].map(name => ({
+        name, verified: results.filter(x => x.archive === name).length
+      })),
+      dependencySnapshot: dependencySnapshot.name,
+      dependencySource: dependencyName,
+      rangeResponses: requests.filter(x => x.status === 206).length,
+      totalWaczRequests: requests.length
+    }, null, 2));
   } finally {
     await browser.close();
   }
