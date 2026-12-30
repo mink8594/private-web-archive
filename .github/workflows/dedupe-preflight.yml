@@ -79,12 +79,16 @@ jobs:
             --crawlId dedupe-fixture-first --url http://127.0.0.1:8765/index.html \
             --scopeType host --workers 1 --timeLimit 90 --text to-pages --generateWACZ \
             --collection dedupe-fixture-first --redisDedupeUrl redis://127.0.0.1:6379/1
+          echo "=== Files after first crawl ==="
+          find "$RUNNER_TEMP/crawls" -maxdepth 6 -type f -printf '%p (%s bytes)\n' | sort
           docker run --rm --network host \
             -v "$RUNNER_TEMP:/crawls" \
             webrecorder/browsertrix-crawler:latest crawl \
             --crawlId dedupe-fixture-second --url http://127.0.0.1:8765/index.html \
             --scopeType host --workers 1 --timeLimit 90 --text to-pages --generateWACZ \
             --collection dedupe-fixture-second --redisDedupeUrl redis://127.0.0.1:6379/1
+          echo "=== Files after second crawl ==="
+          find "$RUNNER_TEMP/crawls" -maxdepth 8 -type f -printf '%p (%s bytes)\n' | sort
           python3 - "$RUNNER_TEMP" <<'PY'
           import gzip, json, sys, zipfile
           from pathlib import Path
@@ -92,6 +96,7 @@ jobs:
           wacz=list(root.rglob("*.wacz"))
           first=[p for p in wacz if "dedupe-fixture-first" in str(p) or "dedupe-fixture-first" in p.name]
           second=[p for p in wacz if "dedupe-fixture-second" in str(p) or "dedupe-fixture-second" in p.name]
+          print("Discovered WACZ files:", [str(p) for p in wacz])
           if not first or not second:
               tree=[str(p) for p in root.rglob("*") if p.is_file()]
               raise SystemExit(f"Expected both fixture WACZ files; found WACZ={[str(p) for p in wacz]}; output tree={tree[:100]}")
