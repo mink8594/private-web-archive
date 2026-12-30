@@ -9,7 +9,8 @@ class WaczQualityTests(unittest.TestCase):
     def make_wacz(self,path,broken=False):
         with zipfile.ZipFile(path,"w") as z:
             z.writestr("datapackage.json",json.dumps({"profile":"data-package"}))
-            z.writestr("pages/pages.jsonl",json.dumps({"url":"https://taniecerotycznygdansk.pl/grafik.htm"}))\n            z.writestr("pages/extraPages.jsonl",json.dumps({"url":"https://taniecerotycznygdansk.pl/galeria.htm"}))
+            z.writestr("pages/pages.jsonl",json.dumps({"url":"https://taniecerotycznygdansk.pl/grafik.htm"}))
+            z.writestr("pages/extraPages.jsonl",json.dumps({"url":"https://taniecerotycznygdansk.pl/galeria.htm"}))
             payload=b"not-gzip" if broken else gzip.compress(b"HTTP/1.1 200 OK\\r\\n\\r\\nfixture")
             z.writestr("archive/data.warc.gz",payload)
             z.writestr("indexes/index.cdxj","")
