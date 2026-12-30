@@ -8,6 +8,7 @@ on:
       - "scripts/build_archive_catalog.py"
       - "scripts/build_replay_manifests.py"
       - "scripts/test_replay_manifests.py"
+      - "scripts/test_replay_runtime.cjs"
       - "scripts/audit_wacz_quality.py"
       - "scripts/test_wacz_quality.py"
       - "scripts/test_archive_catalog.py"
@@ -93,3 +94,26 @@ jobs:
       - name: Deploy Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Set up Node for browser replay verification
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright Chromium
+        shell: bash
+        run: |
+          npm install --prefix "$RUNNER_TEMP/playwright" playwright@1.58.0
+          "$RUNNER_TEMP/playwright/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify live standalone and dependency-aware ReplayWeb.page playback
+        shell: bash
+        env:
+          NODE_PATH: ${{ runner.temp }}/playwright/node_modules
+          ARCHIVE_SITE_URL: ${{ steps.deployment.outputs.page_url }}
+          ARCHIVE_SCREENSHOT_DIR: ${{ runner.temp }}/replay-smoke
+        run: node scripts/test_replay_runtime.cjs
+      - name: Upload ReplayWeb.page smoke-test screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: replay-smoke-screenshots
+          path: ${{ runner.temp }}/replay-smoke/
+          if-no-files-found: warn
