@@ -95,12 +95,12 @@ class BuildWaybackWarcTests(unittest.TestCase):
             body=b"<html><title>Proxy error</title></html>"
             (root/"root.body").write_bytes(body)
             (root/"root.headers").write_text(
-                "HTTP/2 200 OK\\r\\ncontent-type: text/html\\r\\nx-archive-orig-content-type: text/html\\r\\nx-archive-orig-status: 200 OK\\r\\nmemento-datetime: Mon, 04 Mar 2024 11:43:39 GMT\\r\\n",
+                "HTTP/2 200 OK\r\ncontent-type: text/html\r\nx-archive-orig-content-type: text/html\r\nx-archive-orig-status: 200 OK\r\nmemento-datetime: Mon, 04 Mar 2024 11:43:39 GMT\r\n",
                 encoding="latin-1",
             )
             digest=base64.b32encode(hashlib.sha1(body).digest()).decode().rstrip("=")
             with (root/"report.tsv").open("w",encoding="utf-8",newline="") as stream:
-                writer=csv.DictWriter(stream,fieldnames=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result","mimetype"],delimiter="\\t")
+                writer=csv.DictWriter(stream,fieldnames=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result","mimetype"],delimiter="\t")
                 writer.writeheader();writer.writerow({"label":"root","timestamp":"20240304114339","original":"https://taniecerotycznygdansk.pl/leyla7.jpg","expected_digest":digest,"http_status":"200","content_type":"text/html","memento_datetime":"Mon, 04 Mar 2024 11:43:39 GMT","mimetype":"text/html"})
             result=MOD.build(root/"report.tsv",root,root/"static.warc.gz")
             self.assertEqual(result["recordCount"],1)
