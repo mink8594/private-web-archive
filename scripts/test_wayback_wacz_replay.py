@@ -110,6 +110,23 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
             raise SystemExit("Replay UI incorrectly reports an indexed page as missing")
         if resource_failures and not allow_missing_resources:
             raise SystemExit("Replay contains missing/error responses for same-origin archived resources")
+        return result
+
+def run_all(wacz:Path,replay_html:Path,replay_assets:Path,output:Path,preferred_target:str|None=None,expected_text:str|None=None,allow_missing_resources:bool=False):
+    pages=read_pages(wacz)
+    targets=([preferred_target] if preferred_target in pages else [])+[url for url in pages if url!=preferred_target]
+    results=[]
+    for index,target in enumerate(targets):
+        suffix=urlsplit(target).path.strip("/").replace("/","-") or "root"
+        page_output=output.with_name(f"{output.stem}-{suffix}.json")
+        expected=expected_text if target==preferred_target else None
+        results.append(run(wacz,replay_html,replay_assets,page_output,target,expected,allow_missing_resources))
+    aggregate={"pageCount":len(results),"allLoaded":all(x["loaded"] for x in results),"results":results}
+    output.write_text(json.dumps(aggregate,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print(json.dumps(aggregate,ensure_ascii=False))
+    if len(results)!=len(pages) or not aggregate["allLoaded"]:
+        raise SystemExit("Not every indexed HTML page passed ReplayWeb.page smoke testing")
+    return aggregate
 
 def main():
     parser=argparse.ArgumentParser()
@@ -120,8 +137,12 @@ def main():
     parser.add_argument("--target-url")
     parser.add_argument("--expected-text")
     parser.add_argument("--allow-missing-resources",action="store_true")
+    parser.add_argument("--single-page",action="store_true")
     args=parser.parse_args()
-    run(args.wacz,args.replay_html,args.replay_assets,args.output,args.target_url,args.expected_text,args.allow_missing_resources)
+    if args.single_page:
+        run(args.wacz,args.replay_html,args.replay_assets,args.output,args.target_url,args.expected_text,args.allow_missing_resources)
+    else:
+        run_all(args.wacz,args.replay_html,args.replay_assets,args.output,args.target_url,args.expected_text,args.allow_missing_resources)
 
 if __name__=="__main__":
     main()
