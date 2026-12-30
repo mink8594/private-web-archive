@@ -165,14 +165,14 @@ def main():
     response_lookup={}
     for snapshot in results:
         for record in snapshot.get("responseRecordKeys",[]):
-            key=(record.get("url",""),record.get("date",""))
+            key=(record.get("url",""),record.get("date","")[:19])
             response_lookup.setdefault(key,[]).append(snapshot["name"])
     for snapshot in results:
         internal=external=unresolved=0
         external_sources=set()
         unresolved_targets=[]
         for revisit in snapshot.get("revisitReferences",[]):
-            key=(revisit.get("refersToTarget") or revisit.get("url",""),revisit.get("refersToDate",""))
+            key=(revisit.get("refersToTarget") or revisit.get("url",""),revisit.get("refersToDate","")[:19])
             sources=response_lookup.get(key,[])
             if snapshot["name"] in sources:
                 internal+=1
