@@ -56,7 +56,7 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("monthItems.length+' '", REPLAY)
 
     def test_timeline_has_one_marker_per_archived_copy(self):
-        self.assertIn("monthItems.forEach(()=>{const bar=document.createElement('span');bar.className='month-copy';el.append(bar);});", REPLAY)
+        self.assertIn("monthItems.forEach(()=>{const bar=document.createElement('span');bar.className='month-copy';bar.setAttribute('aria-hidden','true');el.append(bar);});", REPLAY)
         self.assertIn("monthItems.length+' '", REPLAY)
 
     def test_readme_matches_removed_home_address_bar(self):
