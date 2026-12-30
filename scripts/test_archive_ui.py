@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Static regression checks for the public archive calendar and replay UI."""
 from pathlib import Path
-import re
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
