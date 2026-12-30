@@ -25,7 +25,7 @@ class ResourceParser(HTMLParser):
     def handle_data(self,data):
         if self.in_style:
             self.refs.update(x for x in CSS_URL_RE.findall(data) for x in [x[1]] if x[1])
-            self.refs.update(CSS_IMPORT_RE.findall(data))
+            self.refs.update(x[1] for x in CSS_IMPORT_RE.findall(data) if x[1])
         if self.in_script:
             self.refs.update(ASSET_LITERAL_RE.findall(data))
     def handle_starttag(self,tag,attrs):
@@ -72,7 +72,7 @@ def extract_references(kind,text):
         parser=ResourceParser();parser.feed(text);return parser.refs
     if kind=="css":
         refs={x[1] for x in CSS_URL_RE.findall(text) if x[1]}
-        refs.update(CSS_IMPORT_RE.findall(text))
+        refs.update(x[1] for x in CSS_IMPORT_RE.findall(text) if x[1])
         return refs
     return set(ASSET_LITERAL_RE.findall(text))
 
