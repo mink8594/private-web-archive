@@ -6,13 +6,14 @@ ROOT=Path(__file__).resolve().parents[1]
 SPEC=importlib.util.spec_from_file_location("audit_wacz_quality",ROOT/"scripts/audit_wacz_quality.py")
 MOD=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(MOD)
 class WaczQualityTests(unittest.TestCase):
-    def make_wacz(self,path,broken=False,include_crawl_ids=True,package_crawl_id=None):
+    def make_wacz(self,path,broken=False,include_crawl_ids=True,package_crawl_id=None,crawl_ids=None):
         with zipfile.ZipFile(path,"w") as z:
             package={"profile":"data-package"}
             if package_crawl_id is not None: package["crawlId"]=package_crawl_id
             z.writestr("datapackage.json",json.dumps(package))
             if include_crawl_ids:
-                z.writestr("crawlIds/crawlIds.txt","fixture-crawl-id\n")
+                ids=crawl_ids if crawl_ids is not None else ["fixture-crawl-id"]
+                z.writestr("crawlIds/crawlIds.txt","".join(value+"\n" for value in ids))
             z.writestr("pages/pages.jsonl",json.dumps({"url":"https://taniecerotycznygdansk.pl/grafik.htm"}))
             z.writestr("pages/extraPages.jsonl",json.dumps({"url":"https://taniecerotycznygdansk.pl/galeria.htm"}))
             if broken: payload=b"not-gzip"
@@ -52,6 +53,18 @@ class WaczQualityTests(unittest.TestCase):
             MOD.apply_index_crawl_id(result,{"crawlId":"different-crawl-id"})
             self.assertIn("index-crawl-id-not-present-in-wacz-crawlIds",result["errors"])
             self.assertEqual(result["status"],"failed")
+
+    def test_does_not_guess_one_id_from_multiple_crawl_ids(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"multi-crawl.wacz"
+            self.make_wacz(p,crawl_ids=["crawl-one","crawl-two"])
+            result=MOD.inspect(p)
+            self.assertIsNone(result["crawlId"])
+            self.assertEqual(result["crawlIds"],["crawl-one","crawl-two"])
+            self.assertIn("ambiguous-crawlIds",result["warnings"])
+            MOD.apply_index_crawl_id(result,{"crawlId":"crawl-two"})
+            self.assertEqual(result["crawlId"],"crawl-two")
+            self.assertEqual(result["status"],"healthy-with-warnings")
 
     def test_rejects_filesystem_path_as_datapackage_crawl_id(self):
         with tempfile.TemporaryDirectory() as d:
