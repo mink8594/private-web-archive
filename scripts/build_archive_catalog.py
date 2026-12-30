@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build a browser-facing catalogue from each standalone WACZ and daily audit.
 
-The refresh workflow also runs this against all historical archives, not just the latest crawl.
+The refresh workflow also runs this against all historical archives, not just the latest crawl.\nThe catalogue never invents missing capture times or per-snapshot page lists.
 """
 import json
 import re
