@@ -200,101 +200,65 @@ jobs:
             raise SystemExit("Common Crawl exact WARC retrieval did not verify for every target")
           PY
 
-      - name: Discover and fetch Common Crawl resources referenced by grafik.htm
-        if: always()
+      - name: Probe the three-page 2023-08-30 historical candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          OUT="$RUNNER_TEMP/wayback-staging/commoncrawl-assets"
-          mkdir -p "$OUT"
-          python - "$OUT" <<'PY'
-          import base64,hashlib,io,json,sys,time
-          from pathlib import Path
-          import requests
-          from warcio.archiveiterator import ArchiveIterator
-          out=Path(sys.argv[1])
-          base="https://taniecerotycznygdansk.pl/"
-          targets=[
-            "grafik_pliki/image002.gif",
-            "swiecacy_rozowy_motylek_1_.gif",
-            "grafik_pliki/image004.gif",
-            "girl_alla6.jpg",
-            "274614873_5135443529841772_2212322201160467713_n.jpg",
-            "brytanii.gif",
-            "pic01.png",
-            "pink135.jpg",
-          ]
-          session=requests.Session()
-          session.headers.update({"User-Agent":"KopiaStronyResearch/1.0 (Common Crawl public data retrieval)"})
-          results=[]
-          for index,path in enumerate(targets):
-            url=base+path
-            row={"url":url,"indexStatus":None,"rangeStatus":None,"verified":False,"errors":[]}
-            try:
-              response=None
-              for attempt in range(2):
-                response=session.get("https://index.commoncrawl.org/CC-MAIN-2024-10-index",
-                  params={"url":url,"output":"json","filter":"status:200",
-                          "fl":"url,timestamp,mime,status,filename,offset,length,digest"},
-                  timeout=30)
-                if response.status_code==200: break
-                if attempt==0: time.sleep(8)
-              row["indexStatus"]=response.status_code
-              if response.status_code!=200:
-                row["errors"].append("index-http-"+str(response.status_code))
-                results.append(row);time.sleep(3);continue
-              records=[json.loads(line) for line in response.text.splitlines() if line.strip()]
-              records=[r for r in records if r.get("url")==url and r.get("status")=="200"]
-              if not records:
-                row["errors"].append("no-http-200-index-record")
-                results.append(row);time.sleep(3);continue
-              page_time=__import__("datetime").datetime.strptime("20240304125327","%Y%m%d%H%M%S")
-              records.sort(key=lambda r:abs((__import__("datetime").datetime.strptime(r["timestamp"],"%Y%m%d%H%M%S")-page_time).total_seconds()))
-              rec=records[0]
-              delta=abs((__import__("datetime").datetime.strptime(rec["timestamp"],"%Y%m%d%H%M%S")-page_time).total_seconds())
-              row.update({"timestamp":rec["timestamp"],"mime":rec.get("mime"),"status":rec.get("status"),
-                          "filename":rec.get("filename"),"offset":rec.get("offset"),"length":rec.get("length"),
-                          "digest":rec.get("digest"),"deltaSecondsFromPage":int(delta)})
-              if delta>86400:
-                row["errors"].append("nearest-capture-outside-24h-window")
-                results.append(row);time.sleep(3);continue
-              start=int(rec["offset"]);length=int(rec["length"])
-              rr=session.get("https://data.commoncrawl.org/"+rec["filename"],
-                headers={"Range":f"bytes={start}-{start+length-1}"},timeout=60)
-              row["rangeStatus"]=rr.status_code
-              if rr.status_code!=206:
-                row["errors"].append("range-http-"+str(rr.status_code))
-                results.append(row);time.sleep(3);continue
-              raw=rr.content
-              found=None
-              for warc_record in ArchiveIterator(io.BytesIO(raw)):
-                if warc_record.rec_type in {"response","revisit"}:
-                  found=warc_record;break
-              if found is None:
-                row["errors"].append("no-response-or-revisit-record")
-              else:
-                target=found.rec_headers.get_header("WARC-Target-URI")
-                warc_date=found.rec_headers.get_header("WARC-Date")
-                payload=found.content_stream().read()
-                digest=base64.b32encode(hashlib.sha1(payload).digest()).decode().rstrip("=")
-                row.update({"warcTargetUri":target,"warcDate":warc_date,"payloadBytes":len(payload),"computedDigest":digest,
-                            "recordType":found.rec_type})
-                if target!=url: row["errors"].append("warc-target-uri-mismatch")
-                if not warc_date or warc_date.replace("-","").replace(":","").replace("T","").replace("Z","")!=rec["timestamp"]:
-                  row["errors"].append("warc-date-mismatch")
-                if digest!=rec.get("digest"): row["errors"].append("commoncrawl-digest-mismatch")
-                if found.rec_type=="revisit": row["errors"].append("revisit-record-needs-source-resolution")
-                if not row["errors"]:
-                  (out/(f"asset-{index:02d}.warc.gz")).write_bytes(raw)
-                  row["verified"]=True
-            except Exception as exc:
-              row["errors"].append(type(exc).__name__+": "+str(exc))
-            results.append(row)
-            time.sleep(3)
-          summary={"expectedAssetCount":len(targets),"verifiedAssetCount":sum(1 for x in results if x["verified"]),
-                   "missingOrRejectedCount":sum(1 for x in results if not x["verified"]),"assets":results}
-          (out/"asset-report.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-          print(json.dumps(summary,ensure_ascii=False,indent=2))
+          SOURCE="$RUNNER_TEMP/wayback-cdx-2023"
+          OUT="$RUNNER_TEMP/wayback-staging/2023-08-30"
+          mkdir -p "$SOURCE" "$OUT"
+          gh run download 52780262301 \
+            --repo "$GITHUB_REPOSITORY" \
+            --name wayback-cdx-full-discovery \
+            --dir "$SOURCE"
+          python - "$SOURCE/wayback-cdx-full-result.json" "$OUT/targets.tsv" <<'PY'
+          import json,sys
+          rows=json.load(open(sys.argv[1],encoding="utf-8"))["records"]
+          wanted={
+            "http://www.taniecerotycznygdansk.pl/":None,
+            "http://www.taniecerotycznygdansk.pl/stronaglowna.htm":None,
+            "http://www.taniecerotycznygdansk.pl/stronaglownaeng.htm":None,
+          }
+          for row in rows:
+            if row.get("timestamp","").startswith("20230830") and row.get("mimetype")=="text/html" and row.get("statuscode")=="200":
+              if row["original"] in wanted and wanted[row["original"]] is None:
+                wanted[row["original"]]=row
+          if any(v is None for v in wanted.values()):
+            raise SystemExit("CDX export does not contain all three expected 2023 HTML records")
+          with open(sys.argv[2],"w",encoding="utf-8") as out:
+            for index,(url,row) in enumerate(wanted.items()):
+              out.write("\t".join([f"page-{index}",row["timestamp"],url,row["digest"]])+"\n")
           PY
+          printf 'label\ttimestamp\toriginal\texpected_digest\thttp_status\tcontent_type\tbytes\tsha256\tmemento_datetime\tresult\n' > "$OUT/report.tsv"
+          first=true
+          while IFS=$'\t' read -r label ts original digest; do
+            [ -n "$label" ] || continue
+            if [ "$first" != true ]; then sleep 10; fi
+            first=false
+            url="https://web.archive.org/web/"$ts"id_/"$original
+            code="$(curl --silent --show-error --location --connect-timeout 20 --max-time 90 \
+              -A "KopiaStronyResearch/1.0 (read-only historical payload retrieval)" \
+              -D "$OUT/$label.headers" -o "$OUT/$label.body" \
+              -w '%{http_code}' "$url" || true)"
+            ctype="$(awk 'BEGIN{IGNORECASE=1} /^content-type:/ {sub(/\r$/,""); sub(/^[^:]*:[[:space:]]*/,""); value=$0} END{print value}' "$OUT/$label.headers")"
+            memento="$(awk 'BEGIN{IGNORECASE=1} /^memento-datetime:/ {sub(/\r$/,""); sub(/^[^:]*:[[:space:]]*/,""); value=$0} END{print value}' "$OUT/$label.headers")"
+            bytes="$(wc -c < "$OUT/$label.body" 2>/dev/null || echo 0)"
+            sha="$(sha256sum "$OUT/$label.body" 2>/dev/null | cut -d' ' -f1 || true)"
+            result="ok"
+            if [ "$code" != "200" ] || [ "$bytes" -lt 500 ] || [[ "$ctype" != text/html* ]] || [ -z "$memento" ]; then
+              result="rejected"
+            fi
+            printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$label" "$ts" "$original" "$digest" "$code" "$ctype" "$bytes" "$sha" "$memento" "$result" >> "$OUT/report.tsv"
+            if [ "$result" != "ok" ]; then
+              echo "Stopping after failed or substituted capture ($code) for $label."
+              break
+            fi
+          done < "$OUT/targets.tsv"
+          python scripts/validate_wayback_payloads.py \
+            --report "$OUT/report.tsv" \
+            --payload-dir "$OUT" \
+            --output "$OUT/strict-validation.json"
 
       - name: Build and validate an isolated WACZ proof package from verified captures
         env:
