@@ -264,6 +264,9 @@ jobs:
           tar -xzf "$RUNNER_TEMP/replaywebpage-2.6.0.tgz" -C "$RUNNER_TEMP/replaywebpage-package" --strip-components=1
           test -s "$RUNNER_TEMP/replaywebpage-package/ui.js"
           test -s "$RUNNER_TEMP/replaywebpage-package/sw.js"
+          echo "Pinned ReplayWeb.page runtime files:"
+          find "$RUNNER_TEMP/replaywebpage-package" -maxdepth 2 -type f | sort | head -80
+          sha256sum "$RUNNER_TEMP/replaywebpage-package/ui.js" "$RUNNER_TEMP/replaywebpage-package/sw.js"
           python scripts/test_wayback_wacz_replay.py \
             --wacz "$STAGE/$NAME.wacz" \
             --replay-html replay.html \
