@@ -25,7 +25,7 @@ class ResourceParser(HTMLParser):
                 self.refs.add(values["href"])
         if values.get("background"):
             self.refs.add(values["background"])
-        style=values.get("style","")
+        style=values.get("style") or ""
         self.refs.update(re.findall(r"url\(\s*['\"]?([^)'\"\s]+)",style,re.I))
 
 def read_html(row,payload_dir):
