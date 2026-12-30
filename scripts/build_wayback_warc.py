@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a gzip WARC from raw responses only after strict CDX/Memento validation."""
+"""Build a gzip WARC and pages index from strictly verified Wayback raw responses."""
 from __future__ import annotations
 import argparse, csv, json, re, uuid
 from datetime import datetime, timezone
@@ -24,16 +24,14 @@ def parse_header_dump(path: Path):
     blocks = [x for x in blocks if x.strip()]
     if not blocks:
         raise ValueError(f"No HTTP response headers in {path}")
-    final = blocks[-1]
-    lines = final.splitlines()
+    lines = blocks[-1].splitlines()
     if not lines or not re.match(r"^HTTP/\d(?:\.\d)?\s+200\b", lines[0]):
         raise ValueError(f"Final Wayback HTTP response is not 200 in {path}")
     headers = {}
     for line in lines[1:]:
-        if ":" not in line:
-            continue
-        key, value = line.split(":", 1)
-        headers[key.strip().lower()] = value.strip()
+        if ":" in line:
+            key, value = line.split(":", 1)
+            headers[key.strip().lower()] = value.strip()
     if "x-archive-redirect-reason" in headers:
         raise ValueError(f"Wayback substituted a different capture in {path}")
     return headers
@@ -45,7 +43,7 @@ def build(report_path: Path, payload_dir: Path, output: Path):
     with report_path.open(encoding="utf-8", newline="") as stream:
         rows = list(csv.DictReader(stream, delimiter="\t"))
     output.parent.mkdir(parents=True, exist_ok=True)
-    summary = []
+    summary, pages = [], []
     with output.open("wb") as stream:
         writer = WARCWriter(stream, gzip=True)
         for row in rows:
@@ -59,10 +57,7 @@ def build(report_path: Path, payload_dir: Path, output: Path):
             original_type = headers.get("x-archive-orig-content-type", "text/html")
             if not original_type.lower().startswith("text/html"):
                 raise ValueError(f"Unexpected original MIME type for {original}: {original_type}")
-            http_headers = [
-                ("Content-Type", original_type),
-                ("Content-Length", str(len(body))),
-            ]
+            http_headers = [("Content-Type", original_type), ("Content-Length", str(len(body)))]
             for source, target in (
                 ("x-archive-orig-date", "Date"),
                 ("x-archive-orig-last-modified", "Last-Modified"),
@@ -88,7 +83,8 @@ def build(report_path: Path, payload_dir: Path, output: Path):
                 "payloadBytes": len(body),
                 "cdxDigest": row["expected_digest"],
             })
-    return {"recordCount": len(summary), "warcBytes": output.stat().st_size, "records": summary}
+            pages.append({"url": original, "ts": ts})
+    return {"recordCount": len(summary), "warcBytes": output.stat().st_size, "records": summary, "pages": pages}
 
 def main():
     parser = argparse.ArgumentParser()
@@ -96,10 +92,15 @@ def main():
     parser.add_argument("--payload-dir", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--summary", required=True, type=Path)
+    parser.add_argument("--pages-output", required=True, type=Path)
     args = parser.parse_args()
     result = build(args.report, args.payload_dir, args.output)
     args.summary.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"WARC response records: {result['recordCount']}; gzip bytes: {result['warcBytes']}")
+    args.pages_output.write_text(
+        "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in result["pages"]),
+        encoding="utf-8",
+    )
+    print(f"WARC response records: {result['recordCount']}; gzip bytes: {result['warcBytes']}; pages: {len(result['pages'])}")
 
 if __name__ == "__main__":
     main()
