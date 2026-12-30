@@ -42,7 +42,7 @@ jobs:
         run: python -m py_compile scripts/archive_agent.py
 
       - name: Process completed archive run
-        if: github.event_name == 'workflow_run'
+        if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'cancelled'
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
