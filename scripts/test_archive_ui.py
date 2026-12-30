@@ -142,7 +142,7 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("m.qualityChecks", REPLAY)
         self.assertIn("WARC gzip", REPLAY)
         self.assertIn("id=\"changeSummary\"", COMPARE)
-        self.assertIn("Dodane w B", COMPARE)
+        self.assertIn("Dodane podstrony w B", COMPARE)
         self.assertIn("Nieobecne podstrony w B", COMPARE)
         self.assertIn("pageTextHashes", COMPARE)
         self.assertIn("resourceHashes", COMPARE)
