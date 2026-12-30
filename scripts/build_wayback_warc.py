@@ -72,7 +72,7 @@ def build(report_path: Path, payload_dir: Path, output: Path):
             record_id = uuid.uuid5(NAMESPACE, ts + "\n" + original + "\n" + row["expected_digest"])
             origin_status = int(row.get("http_status") or 200)
             origin_status_header = headers.get("x-archive-orig-status", "")
-            reason_match = re.match(r"^\\d{3}\\s+(.+)$", origin_status_header)
+            reason_match = re.match(r"^\d{3}\s+(.+)$", origin_status_header)
             reason = reason_match.group(1).strip() if reason_match else ({200: "OK", 404: "Not Found"}.get(origin_status, "Unknown"))
             record = writer.create_warc_record(
                 original,
