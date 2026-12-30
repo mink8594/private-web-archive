@@ -18,9 +18,10 @@ button{cursor:pointer;font:inherit}#go{height:27px;padding:2px 13px;border:1px s
 .year.active{color:#111;background:#ffe95c;font-size:19px}
 .year:disabled{opacity:.35}
 .monthline{height:34px;display:flex;align-items:stretch;gap:2px;overflow:hidden;background:#e6e6e6;padding:2px 0}
-.month{flex:1;min-width:10px;border:1px solid #ccc;background:#fff;position:relative}
-.month span{position:absolute;bottom:0;left:0;right:0;height:0;background:#222}
-.month.has span{height:100%;background:repeating-linear-gradient(90deg,#222 0 3px,#fff 3px 6px)}
+.month{flex:1;min-width:10px;border:1px solid #ccc;background:#fff;position:relative;display:flex;align-items:flex-end;justify-content:center;gap:2px;padding:2px 3px;cursor:default}
+.month.has{cursor:pointer}
+.month.has:hover{background:#fff8cf}
+.month-copy{display:block;flex:1 1 3px;max-width:7px;min-width:2px;height:100%;background:#222}
 .month.current{outline:2px solid #ffe95c;z-index:1}
 #dateLabel{min-width:90px;text-align:center;font-size:21px;font-weight:bold;color:#222}
 #viewerHost{display:block;width:100%;height:calc(100vh - 88px);min-height:320px}
@@ -59,8 +60,21 @@ button{cursor:pointer;font:inherit}#go{height:27px;padding:2px 13px;border:1px s
   const yearBox=document.getElementById('years');yearBox.replaceChildren();
   years.forEach(y=>{const b=document.createElement('button');b.className='year'+(items[current]?.date.startsWith(y)?' active':'');b.textContent=y;b.addEventListener('click',()=>{const ix=items.findIndex(x=>x.date.startsWith(y));if(ix>=0)openAt(ix,pageUrl());});yearBox.append(b);});
   const line=document.getElementById('monthline');line.replaceChildren();
-  const date=items[current]?.date||'';
-  for(let m=1;m<=12;m++){const el=document.createElement('div');el.className='month';const has=items.some(x=>Number(x.date.slice(5,7))===m&&x.date.slice(0,4)===date.slice(0,4));if(has)el.classList.add('has');if(Number(date.slice(5,7))===m)el.classList.add('current');const span=document.createElement('span');el.append(span);el.title=new Intl.DateTimeFormat('pl-PL',{month:'long'}).format(new Date(Date.UTC(2024,m-1,1)));line.append(el);}
+  const date=items[current]?.date||'', selectedYear=date.slice(0,4);
+  for(let m=1;m<=12;m++){
+   const el=document.createElement('div');el.className='month';
+   const monthItems=items.filter(x=>x.date.slice(0,4)===selectedYear&&Number(x.date.slice(5,7))===m);
+   if(monthItems.length){
+    el.classList.add('has');
+    // One vertical marker represents exactly one archived copy in this month.
+    monthItems.forEach(()=>{const bar=document.createElement('span');bar.className='month-copy';el.append(bar);});
+    el.addEventListener('click',()=>{const ix=items.indexOf(monthItems[0]);if(ix>=0)openAt(ix,pageUrl());});
+   }
+   if(Number(date.slice(5,7))===m)el.classList.add('current');
+   const monthName=new Intl.DateTimeFormat('pl-PL',{month:'long'}).format(new Date(Date.UTC(2024,m-1,1)));
+   el.title=monthName+': '+monthItems.length+' '+(monthItems.length===1?'kopia':'kopii')+' archiwalnych';
+   line.append(el);
+  }
   document.getElementById('dateLabel').textContent=items[current]?fmt(items[current].date):'—';
   document.getElementById('prev').disabled=current>=items.length-1;
   document.getElementById('next').disabled=current<=0;
