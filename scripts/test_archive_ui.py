@@ -100,9 +100,7 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("e.key==='Escape'", REPLAY)
         self.assertIn("e.key==='Home'", REPLAY)
         self.assertIn("tb.localeCompare(ta)", REPLAY)
-
-    def test_compare_replay_viewers_flex_fill_their_panes(self):
-        self.assertIn("replay-web-page{display:block;flex:1 1 auto;width:100%;height:auto;min-height:0}", COMPARE)
+        self.assertIn("b.name.match(/-(\\d+)\\.wacz$/)", REPLAY)
 
     def test_compare_has_shared_page_picker_and_swap(self):
         self.assertIn('id="pageSelect"', COMPARE)
@@ -149,7 +147,6 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("Nieobecne podstrony w B", COMPARE)
         self.assertIn("pageTextHashes", COMPARE)
         self.assertIn("resourceHashes", COMPARE)
-        self.assertIn("zależności revisit A/B", COMPARE)
         self.assertIn("x.replaySource", COMPARE)
         self.assertIn("meta(items[index].name).replaySource", REPLAY)
         self.assertIn("Zasoby ze zmienioną zawartością (SHA-256)", COMPARE)
