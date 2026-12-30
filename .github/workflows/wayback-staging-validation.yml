@@ -34,8 +34,8 @@ permissions:
   actions: read
 
 concurrency:
-  group: wayback-staging-validation-${{ github.run_id }}
-  cancel-in-progress: false
+  group: wayback-staging-validation-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate:
@@ -300,6 +300,7 @@ jobs:
 
       - name: Acquire and audit all 2024-03-04 HTML pages and nearest historical resources
         id: acquire2024
+        timeout-minutes: 30
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -314,8 +315,8 @@ jobs:
             --output-dir "$STAGE" \
             --max-delta-days 90 \
             --delay 1.5 \
-            --timeout 90 \
-            --retries 2 \
+            --timeout 30 \
+            --retries 1 \
             --max-resources 100 \
             --github-output "$GITHUB_OUTPUT"
           python - "$STAGE/acquisition-summary.json" <<'PY'
@@ -393,6 +394,7 @@ jobs:
 
       - name: Acquire and audit 2026-01-14 two-page image-rich candidate
         id: acquire2026
+        timeout-minutes: 25
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -409,8 +411,8 @@ jobs:
             --output-dir "$STAGE" \
             --max-delta-days 1 \
             --delay 1.5 \
-            --timeout 90 \
-            --retries 2 \
+            --timeout 30 \
+            --retries 1 \
             --max-resources 100 \
             --github-output "$GITHUB_OUTPUT"
           python - "$STAGE/acquisition-summary.json" <<'PY'
