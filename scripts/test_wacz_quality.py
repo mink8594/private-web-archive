@@ -51,13 +51,13 @@ class WaczQualityTests(unittest.TestCase):
         self.assertEqual(len(rows[0]["sha256"]),64)
 
     def test_detects_revisit_record_and_source_reference(self):
-        header=(b"WARC/1.1\\r\\nWARC-Type: revisit\\r\\n"
-                b"WARC-Target-URI: https://taniecerotycznygdansk.pl/old.htm\\r\\n"
-                b"WARC-Refers-To: <urn:uuid:source-record>\\r\\n"
-                b"WARC-Refers-To-Target-URI: https://taniecerotycznygdansk.pl/old.htm\\r\\n"
-                b"WARC-Refers-To-Date: 2026-12-29T10:00:00Z\\r\\n"
-                b"Content-Length: 0\\r\\n\\r\\n")
-        rows=MOD.parse_warc_responses(header+b"\\r\\n")
+        header=(b"WARC/1.1\r\nWARC-Type: revisit\r\n"
+                b"WARC-Target-URI: https://taniecerotycznygdansk.pl/old.htm\r\n"
+                b"WARC-Refers-To: <urn:uuid:source-record>\r\n"
+                b"WARC-Refers-To-Target-URI: https://taniecerotycznygdansk.pl/old.htm\r\n"
+                b"WARC-Refers-To-Date: 2026-12-29T10:00:00Z\r\n"
+                b"Content-Length: 0\r\n\r\n")
+        rows=MOD.parse_warc_responses(header+b"\r\n")
         self.assertEqual(len(rows),1)
         self.assertEqual(rows[0]["recordType"],"revisit")
         self.assertEqual(rows[0]["refersTo"],"<urn:uuid:source-record>")
