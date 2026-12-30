@@ -5,6 +5,7 @@ import argparse, csv, json, re, uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from io import BytesIO
+from urllib.parse import urlsplit
 from warcio.statusandheaders import StatusAndHeaders
 from warcio.warcwriter import WARCWriter
 
@@ -17,6 +18,12 @@ except ImportError:
         from validate_wayback_payloads import validate
 
 NAMESPACE = uuid.UUID("e7e6aef1-7f6d-5e8a-8e4a-9bfc4e4b7f4e")
+NON_DOCUMENT_SUFFIXES={".jpg",".jpeg",".png",".gif",".webp",".svg",".ico",".css",".js",".xml",".json",".pdf",".woff",".woff2",".ttf",".eot",".mp4",".mp3",".zip",".swf"}
+
+def is_html_document(url:str,mimetype:str,content_type:str,status:int)->bool:
+    if status!=200 or not (mimetype=="text/html" or content_type.lower().startswith("text/html")):
+        return False
+    return Path(urlsplit(url).path.lower()).suffix not in NON_DOCUMENT_SUFFIXES
 
 def parse_header_dump(path: Path):
     raw = path.read_text(encoding="latin-1", errors="replace")
@@ -93,7 +100,7 @@ def build(report_path: Path, payload_dir: Path, output: Path):
                 "cdxDigest": row["expected_digest"],
                 "httpStatus": origin_status,
             })
-            if origin_status == 200 and (row.get("mimetype") == "text/html" or original_type.lower().startswith("text/html")):
+            if is_html_document(original,row.get("mimetype",""),original_type,origin_status):
                 pages.append({"url": original, "ts": warc_date})
     return {"recordCount": len(summary), "warcBytes": output.stat().st_size, "records": summary, "pages": pages}
 
