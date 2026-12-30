@@ -489,6 +489,19 @@ jobs:
             --output "$RUNNER_TEMP/wayback-staging/wacz-proof/replay-smoke.json" \
             --allow-missing-resources
 
+      - name: Replay the complete 2023 candidate in Chromium
+        if: steps.assets.outputs.complete == 'true' && steps.candidate.outcome == 'success'
+        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/wayback-staging/2023-08-30/wacz"
+          python scripts/test_wayback_wacz_replay.py \
+            --wacz "$STAGE/taniecerotycznygdansk-2023-08-30-staging.wacz" \
+            --replay-html replay.html \
+            --replay-assets replay \
+            --target-url "http://www.taniecerotycznygdansk.pl/stronaglowna.htm" \
+            --expected-text "GRAFIK" \
+            --output "$STAGE/replay-smoke.json"
+
       - name: Upload staging manifest and endpoint evidence
         if: always()
         uses: actions/upload-artifact@v4
