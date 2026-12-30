@@ -84,6 +84,18 @@ class ReplayManifestTests(unittest.TestCase):
             self.assertEqual(MOD.build(archives,ip,qp,out),[])
             self.assertFalse(stale.exists())
 
+    def test_refuses_ambiguous_source_crawl_ids_without_index_disambiguation(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);archives,ip,qp=self.setup_fixture(root)
+            quality=json.loads(qp.read_text())
+            quality["snapshots"][1]["crawlId"]=None
+            quality["snapshots"][1]["crawlIds"]=["crawl-a","crawl-b"]
+            qp.write_text(json.dumps(quality))
+            out=archives/"replay-manifests";out.mkdir()
+            stale=out/"main.wacz.json";stale.write_text('{"resources":[]}')
+            self.assertEqual(MOD.build(archives,ip,qp,out),[])
+            self.assertFalse(stale.exists())
+
     def test_rejects_quality_snapshot_path_traversal(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);archives,ip,qp=self.setup_fixture(root)
