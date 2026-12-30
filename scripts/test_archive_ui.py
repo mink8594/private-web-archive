@@ -158,7 +158,7 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("safeArchivedUrl", REPLAY)
         self.assertIn("['http:','https:'].includes(u.protocol)", REPLAY)
         self.assertIn("allowedHosts.has(u.hostname.toLowerCase())", REPLAY)
-        self.assertIn("u.username||u.password||u.port", REPLAY)
+        self.assertIn("!u.username&&!u.password&&!u.port", REPLAY)
         self.assertIn("Ta podstrona nie występuje w wybranej migawce.", REPLAY)
         self.assertIn("viewerFallback", REPLAY)
         self.assertIn('id="viewerRetry"', REPLAY)
