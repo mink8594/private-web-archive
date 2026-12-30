@@ -24,7 +24,7 @@ class ReplayManifestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);archives,ip,qp=self.setup_fixture(root);out=archives/"replay-manifests"
             built=MOD.build(archives,ip,qp,out)
-            self.assertEqual(built,["main.wacz.json","source.wacz.json"])
+            self.assertEqual(built,["main.wacz.json"])
             manifest=json.loads((out/"main.wacz.json").read_text())
             self.assertEqual([x["name"] for x in manifest["resources"]],["main.wacz","source.wacz"])
             self.assertEqual(manifest["resources"][1]["crawlId"],"crawl-source")
@@ -49,7 +49,7 @@ class ReplayManifestTests(unittest.TestCase):
             qp.write_text(json.dumps(quality))
             out=archives/"replay-manifests"
             built=MOD.build(archives,ip,qp,out)
-            self.assertEqual(built,["main.wacz.json"])
+            self.assertEqual(built,["main.wacz.json","source.wacz.json"])
             manifest=json.loads((out/"main.wacz.json").read_text())
             self.assertEqual([x["name"] for x in manifest["resources"]],[
                 "main.wacz","fourth.wacz","third.wacz","source.wacz"
