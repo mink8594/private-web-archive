@@ -85,6 +85,11 @@ def merge_retry(base, incoming):
     success_dates = [value for value in (base.get("last_success_date"), incoming.get("last_success_date")) if value]
     if success_dates:
         result["last_success_date"] = max(success_dates)
+    explicit_success_times = [
+        parse_event_time(state.get("last_success_at"))
+        for state in (base, incoming)
+    ]
+    explicit_success_times = [value for value in explicit_success_times if value is not None]
     success_times = [
         parse_event_time(state.get("last_success_at")) or
         parse_event_time(state.get("last_success_date"), date_only=True)
@@ -92,6 +97,7 @@ def merge_retry(base, incoming):
     ]
     success_times = [value for value in success_times if value is not None]
     latest_success = max(success_times) if success_times else None
+    latest_success_at = max(explicit_success_times) if explicit_success_times else None
 
     failure_states = []
     for state in (base, incoming):
@@ -140,8 +146,8 @@ def merge_retry(base, incoming):
             else:
                 result.pop(key, None)
     success_at_values = [value for value in (base.get("last_success_at"), incoming.get("last_success_at")) if value]
-    if latest_success is not None:
-        result["last_success_at"] = latest_success.isoformat()
+    if latest_success_at is not None:
+        result["last_success_at"] = latest_success_at.isoformat()
     elif success_at_values:
         result["last_success_at"] = success_at_values[-1]
     return result
