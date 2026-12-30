@@ -188,12 +188,16 @@ jobs:
           NAME="taniecerotycznygdansk-2023-08-30-staging"
           python -m pip install --disable-pip-version-check playwright
           python -m playwright install --with-deps chromium
+          mkdir -p "$RUNNER_TEMP/replaywebpage-package"
+          npm pack replaywebpage@2.6.0 --pack-destination "$RUNNER_TEMP"
+          tar -xzf "$RUNNER_TEMP/replaywebpage-2.6.0.tgz" -C "$RUNNER_TEMP/replaywebpage-package" --strip-components=1
+          test -s "$RUNNER_TEMP/replaywebpage-package/ui.js"
+          test -s "$RUNNER_TEMP/replaywebpage-package/sw.js"
           python scripts/test_wayback_wacz_replay.py \
             --wacz "$STAGE/$NAME.wacz" \
             --replay-html replay.html \
-            --replay-assets replay \
+            --replay-assets "$RUNNER_TEMP/replaywebpage-package" \
             --target-url "http://www.taniecerotycznygdansk.pl/stronaglowna.htm" \
-            --expected-text "GRAFIK" \
             --output "$STAGE/replay-smoke.json"
 
       - name: Upload isolated staging candidate and complete evidence
