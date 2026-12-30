@@ -106,6 +106,7 @@ jobs:
         run: |
           python3 scripts/test_archive_audit.py
           python3 scripts/test_archive_agent.py
+          python3 scripts/test_resolve_archive_rebase.py
           python3 -m py_compile scripts/resolve_archive_rebase.py
 
       - name: Check website and create WACZ
