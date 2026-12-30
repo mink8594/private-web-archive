@@ -212,7 +212,8 @@ class AcquireWaybackDayTests(unittest.TestCase):
                       "externalReferenceCount":0}
             acquired=[]
             def fake_acquire(row,out_dir,delay,timeout,retries):
-                acquired.append(row["original"])
+                if row["label"]!="page-0":
+                    acquired.append(row["original"])
                 return {"label":row["label"],"timestamp":row["timestamp"],
                         "original":row["original"],"expected_digest":row["expected_digest"],
                         "http_status":"200","content_type":"text/css","bytes":"1",
