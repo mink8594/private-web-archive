@@ -315,6 +315,8 @@ class AcquireWaybackDayTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
             report=root/"report.tsv"
+            cdx_path=root/"cdx.json"
+            cdx_path.write_text(json.dumps({"ok":True,"records":[]}),encoding="utf-8")
             page={"label":"page-0","timestamp":"20240304120000",
                   "original":"https://taniecerotycznygdansk.pl/index.htm",
                   "expected_digest":"A"*32,"http_status":"200","mimetype":"text/html"}
@@ -345,7 +347,7 @@ class AcquireWaybackDayTests(unittest.TestCase):
                  patch.object(MOD,"validate",return_value=validation), \
                  patch.object(MOD,"audit",return_value=coverage), \
                  patch.object(MOD,"write_report",side_effect=fake_write):
-                MOD.run(root/"cdx.json","20240304",root/"stage",delay=0,max_resources=10)
+                MOD.run(cdx_path,"20240304",root/"stage",delay=0,max_resources=10)
             self.assertGreaterEqual(persisted.count(2),1)
             self.assertGreaterEqual(persisted.count(3),1)
 
