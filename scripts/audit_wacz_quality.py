@@ -32,7 +32,7 @@ def parse_warc_responses(payload):
             match=re.search(rb"HTTP/\d(?:\.\d)?\s+(\d{3})",body)
             if match:
                 ctype_match=re.search(rb"(?im)^Content-Type:\s*([^\r\n]+)",body)
-                http_end=body.find(b"\\r\\n\\r\\n")
+                http_end=body.find(b"\r\n\r\n")
                 payload_body=body[http_end+4:] if http_end>=0 else body
                 found.append({"url":fields.get("warc-target-uri",""),"status":int(match.group(1)),
                               "contentType":ctype_match.group(1).decode("latin-1").strip().lower() if ctype_match else "",
