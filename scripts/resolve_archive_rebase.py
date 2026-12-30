@@ -35,33 +35,108 @@ def merge_index(base, incoming):
         raise ValueError("archive index must be JSON arrays")
     merged = {}
     for item in base + incoming:
-        name = item.get("name")
-        if not isinstance(name, str) or not name.endswith(".wacz"):
+        if not isinstance(item, dict):
             raise ValueError(f"invalid archive index entry: {item!r}")
+        name = item.get("name")
+        if not isinstance(name, str) or Path(name).name != name or "\\" in name or not name.endswith(".wacz"):
+            raise ValueError(f"invalid archive index entry: {item!r}")
+        try:
+            size = int(item.get("size", 0))
+        except (TypeError, ValueError):
+            raise ValueError(f"invalid archive size for {name}: {item.get('size')!r}")
+        if size <= 0:
+            raise ValueError(f"invalid archive size for {name}: {size}")
         old = merged.get(name)
-        if old is None or int(item.get("size", 0)) >= int(old.get("size", 0)):
-            merged[name] = item
+        if old is None:
+            merged[name] = dict(item)
+            continue
+        if int(old.get("size", 0)) != size:
+            raise ValueError(f"immutable archive filename has conflicting sizes: {name}")
+        for key in ("date", "url", "crawlId"):
+            old_value, new_value = old.get(key), item.get(key)
+            if old_value not in (None, "") and new_value not in (None, "") and old_value != new_value:
+                raise ValueError(f"conflicting {key} metadata for immutable archive {name}")
+            if old_value in (None, "") and new_value not in (None, ""):
+                old[key] = new_value
+        for key, value in item.items():
+            if key not in old or old[key] in (None, ""):
+                if value not in (None, ""):
+                    old[key] = value
     return sorted(merged.values(), key=lambda x: (x.get("date", ""), x["name"]), reverse=True)
+
+
+def parse_event_time(value, date_only=False):
+    if not isinstance(value, str) or not value:
+        return None
+    try:
+        if date_only and len(value) == 10:
+            from datetime import datetime, timezone
+            return datetime.fromisoformat(value).replace(tzinfo=timezone.utc)
+        from datetime import datetime, timezone
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed
+    except ValueError:
+        return None
 
 
 def merge_retry(base, incoming):
     result = dict(base)
     result.update(incoming)
-    successes = [x for x in (base.get("last_success_date"), incoming.get("last_success_date")) if x]
-    if successes:
-        result["last_success_date"] = max(successes)
-    # A successful archive publication clears stale retries; otherwise preserve
-    # the more recent retry metadata instead of resetting it accidentally.
-    if incoming.get("last_success_date") and incoming.get("last_success_date") >= base.get("last_success_date", ""):
+    success_dates = [value for value in (base.get("last_success_date"), incoming.get("last_success_date")) if value]
+    if success_dates:
+        result["last_success_date"] = max(success_dates)
+    success_times = [
+        parse_event_time(state.get("last_success_at")) or
+        parse_event_time(state.get("last_success_date"), date_only=True)
+        for state in (base, incoming)
+    ]
+    success_times = [value for value in success_times if value is not None]
+    latest_success = max(success_times) if success_times else None
+
+    failure_states = []
+    for state in (base, incoming):
+        has_failure = (
+            state.get("retry_after") is not None or
+            int(state.get("retry_count", 0) or 0) > 0 or
+            bool(state.get("retry_exhausted")) or
+            bool(state.get("last_error_at"))
+        )
+        if not has_failure:
+            continue
+        failure_time = parse_event_time(state.get("last_error_at")) or parse_event_time(state.get("retry_after"))
+        failure_states.append((failure_time, state))
+    latest_failure = max(
+        failure_states,
+        key=lambda pair: pair[0] or parse_event_time(pair[1].get("last_success_date"), date_only=True) or parse_event_time("1970-01-01", date_only=True),
+        default=None,
+    )
+
+    # A timestamped success only clears failures that happened before it.
+    # Equal timestamps favor the failure state to avoid silently losing a retry.
+    if latest_failure is None or (
+        latest_success is not None and
+        latest_failure[0] is not None and
+        latest_success > latest_failure[0]
+    ):
         result["retry_after"] = None
         result["retry_count"] = 0
         result.pop("last_error_at", None)
+        result.pop("last_failed_run_id", None)
+        result.pop("last_failed_run_number", None)
+        result.pop("retry_exhausted", None)
     else:
-        result["retry_count"] = max(int(base.get("retry_count", 0)), int(incoming.get("retry_count", 0)))
-        if not incoming.get("retry_after"):
-            result["retry_after"] = base.get("retry_after")
+        state = latest_failure[1]
+        result["retry_after"] = state.get("retry_after")
+        result["retry_count"] = int(state.get("retry_count", 0) or 0)
+        for key in ("last_error_at", "last_failed_run_id", "last_failed_run_number", "retry_exhausted"):
+            if key in state:
+                result[key] = state[key]
+            else:
+                result.pop(key, None)
+    success_at_values = [value for value in (base.get("last_success_at"), incoming.get("last_success_at")) if value]
+    if success_at_values:
+        result["last_success_at"] = max(success_at_values)
     return result
-
 
 def write_json(path, value):
     Path(path).parent.mkdir(parents=True, exist_ok=True)
