@@ -68,7 +68,7 @@ replay-web-page{display:block;flex:1 1 auto;width:100%;height:auto;min-height:0}
   const resourceAdded=bResourceUrls.filter(u=>!Object.prototype.hasOwnProperty.call(aResources,u));
   const resourceRemoved=aResourceUrls.filter(u=>!Object.prototype.hasOwnProperty.call(bResources,u));
   const detail=document.createElement('div');
-  detail.textContent='Zmiana tekstu stron: '+textChanged.length+' · zmiana bajtowej zawartości zasobów: '+resourceChanged.length+' · nowe zasoby: '+resourceAdded.length+' · usunięte zasoby: '+resourceRemoved.length+'.';
+  detail.textContent='Zmiana tekstu stron: '+textChanged.length+' · zmiana bajtowej zawartości zasobów: '+resourceChanged.length+' · nowe zasoby: '+resourceAdded.length+' · usunięte zasoby: '+resourceRemoved.length+' · zależności revisit A/B: '+(a?.replayDependencies?.length||0)+'/'+(b?.replayDependencies?.length||0)+'.';
   summary.append(detail);
   addList('Strony ze zmienionym tekstem (hash tekstu)',textChanged);
   addList('Zasoby ze zmienioną zawartością (SHA-256)',resourceChanged);
