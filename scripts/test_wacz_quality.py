@@ -9,6 +9,7 @@ class WaczQualityTests(unittest.TestCase):
     def make_wacz(self,path,broken=False):
         with zipfile.ZipFile(path,"w") as z:
             z.writestr("datapackage.json",json.dumps({"profile":"data-package"}))
+            z.writestr("crawlIds/crawlIds.txt","fixture-crawl-id\n")
             z.writestr("pages/pages.jsonl",json.dumps({"url":"https://taniecerotycznygdansk.pl/grafik.htm"}))
             z.writestr("pages/extraPages.jsonl",json.dumps({"url":"https://taniecerotycznygdansk.pl/galeria.htm"}))
             if broken: payload=b"not-gzip"
@@ -30,6 +31,7 @@ class WaczQualityTests(unittest.TestCase):
             self.assertEqual(r["uniquePages"],2)
             self.assertTrue(r["extraPagesFile"])
             self.assertTrue(r["indexValid"])
+            self.assertEqual(r["crawlId"],"fixture-crawl-id")
             self.assertEqual(len(r["resourceHashes"]),2)
     def test_corrupt_warc_is_detected_even_when_zip_crc_is_valid(self):
         with tempfile.TemporaryDirectory() as d:
