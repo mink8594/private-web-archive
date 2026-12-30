@@ -149,10 +149,10 @@ class PayloadValidationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);report=self.make_case(root)
             with report.open(encoding="utf-8",newline="") as stream:
-                rows=list(csv.DictReader(stream,delimiter="\\t"))
+                rows=list(csv.DictReader(stream,delimiter="\t"))
             rows[0]["capture_original"]="https://www.taniecerotycznygdansk.pl/"
             with report.open("w",encoding="utf-8",newline="") as stream:
-                writer=csv.DictWriter(stream,fieldnames=rows[0].keys(),delimiter="\\t")
+                writer=csv.DictWriter(stream,fieldnames=rows[0].keys(),delimiter="\t")
                 writer.writeheader();writer.writerows(rows)
             result=MOD.validate(report,root)
             self.assertEqual(result["verifiedCount"],1)
