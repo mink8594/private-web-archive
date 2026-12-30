@@ -105,31 +105,17 @@ jobs:
           cat "$OUT/endpoint-probes.tsv"
 
       - name: Retrieve three representative raw page payloads at a conservative rate
-        if: steps.cdx.outputs.available == 'true'
         shell: bash
         run: |
           set -euo pipefail
           OUT="$RUNNER_TEMP/wayback-staging/raw-pages"
           mkdir -p "$OUT"
-          python - "$RUNNER_TEMP/cdx-source/cdx.json" "$OUT/targets.tsv" <<'PY'
-          import json,sys
-          from urllib.parse import urlsplit
-          rows=json.load(open(sys.argv[1],encoding="utf-8"))[1:]
-          wanted={"/":None,"/grafik.htm":None,"/galeria.htm":None}
-          for row in rows:
-              r=dict(zip(["timestamp","original","mimetype","statuscode","digest","length"],row))
-              if r["timestamp"].startswith("20240304") and r["mimetype"]=="text/html" and r["statuscode"]=="200":
-                  path=urlsplit(r["original"]).path or "/"
-                  if path in wanted and wanted[path] is None:
-                      wanted[path]=r
-          with open(sys.argv[2],"w",encoding="utf-8") as out:
-              for path,row in wanted.items():
-                  if row:
-                      out.write("\t".join([path.strip("/") or "root",row["timestamp"],row["original"],row["digest"]])+"\n")
-          if any(v is None for v in wanted.values()):
-              raise SystemExit("Missing one or more expected 2024-03-04 representative CDX records")
-          PY
-          printf 'label\ttimestamp\toriginal\thttp_status\tcontent_type\tbytes\tsha256\tmemento_datetime\tresult\n' > "$OUT/report.tsv"
+          cat > "$OUT/targets.tsv" <<'EOF'
+          root	20240304114339	https://taniecerotycznygdansk.pl/	VRP5C5UE7BXMWPDWQQJPCYHIMAH3KUJZ
+          grafik	20240304125327	https://taniecerotycznygdansk.pl/grafik.htm	TLTLVRUTDPSLSMPCICF726I7Q4WO3S55
+          galeria	20240304104315	https://taniecerotycznygdansk.pl/galeria.htm	IQARN5AVQVGZ7AHBVZIYKZTY36JOZJ66
+          EOF
+          printf 'label\ttimestamp\toriginal\texpected_digest\thttp_status\tcontent_type\tbytes\tsha256\tmemento_datetime\tresult\n' > "$OUT/report.tsv"
           first=true
           while IFS=$'\t' read -r label ts original digest; do
             [ -n "$label" ] || continue
@@ -148,7 +134,7 @@ jobs:
             if [ "$code" != "200" ] || [ "$bytes" -lt 500 ] || [[ "$ctype" != text/html* ]] || [ -z "$memento" ]; then
               result="rejected"
             fi
-            printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$label" "$ts" "$original" "$code" "$ctype" "$bytes" "$sha" "$memento" "$result" >> "$OUT/report.tsv"
+            printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$label" "$ts" "$original" "$digest" "$code" "$ctype" "$bytes" "$sha" "$memento" "$result" >> "$OUT/report.tsv"
             if [ "$result" != "ok" ]; then
               echo "Stopping immediately after unsuccessful/limited response ($code) for $label."
               break
