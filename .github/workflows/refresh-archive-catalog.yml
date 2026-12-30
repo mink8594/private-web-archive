@@ -13,6 +13,8 @@ on:
       - "scripts/audit_wacz_quality.py"
       - "scripts/test_wacz_quality.py"
       - "scripts/test_archive_catalog.py"
+      - "scripts/resolve_archive_rebase.py"
+      - "scripts/test_resolve_archive_rebase.py"
       - "scripts/archive_agent.py"
       - "scripts/test_archive_agent.py"
       - ".github/workflows/archive-agent.yml"
@@ -61,6 +63,8 @@ jobs:
           python3 scripts/test_wacz_quality.py
           python3 scripts/test_replay_manifests.py
           python3 scripts/test_verify_wacz_page_coverage.py
+          python3 scripts/test_archive_agent.py
+          python3 scripts/test_resolve_archive_rebase.py
       - name: Commit refreshed catalogue
         shell: bash
         run: |
