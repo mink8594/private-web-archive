@@ -91,6 +91,23 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("rightViewer", COMPARE)
         self.assertIn("catalog.json", COMPARE)
 
+    def test_replay_page_picker_and_keyboard_shortcuts(self):
+        self.assertIn('id="pageSelect"', REPLAY)
+        self.assertIn("function renderPageSelect()", REPLAY)
+        self.assertIn("localStorage.setItem('archive-last-url',currentUrl)", REPLAY)
+        self.assertIn("localStorage.getItem('archive-last-url')", REPLAY)
+        self.assertIn("e.key.toLowerCase()==='k'", REPLAY)
+        self.assertIn("e.key==='Escape'", REPLAY)
+        self.assertIn("e.key==='Home'", REPLAY)
+        self.assertIn("tb.localeCompare(ta)", REPLAY)
+
+    def test_compare_has_shared_page_picker_and_swap(self):
+        self.assertIn('id="pageSelect"', COMPARE)
+        self.assertIn('id="swap"', COMPARE)
+        self.assertIn("function fillPages()", COMPARE)
+        self.assertIn("common.length", COMPARE)
+        self.assertIn("setAttribute('embed','replayonly')", COMPARE)
+
     def test_readme_matches_removed_home_address_bar(self):
         self.assertNotIn("Strona główna ma pasek adresu i przycisk Go", README)
         self.assertNotIn("Po kliknięciu Go na stronie głównej", README)
