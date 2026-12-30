@@ -15,4 +15,48 @@ class AcquireWaybackDayTests(unittest.TestCase):
         self.assertIn("Memento-Datetime:",raw)
         self.assertTrue(raw.endswith("\r\n\r\n"))
 
+    def test_accepts_exact_origin_404_transport_response(self):
+        import base64,hashlib
+        from unittest.mock import patch
+        from email.message import Message
+        class Response:
+            status=404
+            code=404
+            reason="Not Found"
+            def __init__(self):
+                self.headers=Message()
+                self.headers["Memento-Datetime"]="Wed, 30 Aug 2023 20:13:16 GMT"
+                self.headers["X-Archive-Orig-Status"]="404 Not Found"
+                self.headers["X-Archive-Orig-Content-Type"]="image/jpeg"
+            def read(self): return b"historical 404 response"
+            def __enter__(self): return self
+            def __exit__(self,*args): return False
+        body=b"historical 404 response"
+        digest=base64.b32encode(hashlib.sha1(body).digest()).decode().rstrip("=")
+        row={"label":"missing-image","timestamp":"20230830201316","original":"http://www.taniecerotycznygdansk.pl/missing.jpg","expected_digest":digest,"http_status":"404","mimetype":"image/jpeg"}
+        with tempfile.TemporaryDirectory() as d:
+            with patch("urllib.request.urlopen",return_value=Response()):
+                result=MOD.acquire_one(row,Path(d),delay=0,timeout=5,retries=0)
+            self.assertEqual(result["result"],"ok")
+            self.assertEqual(result["transportStatus"],404)
+            self.assertEqual(result["originStatus"],"404")
+            self.assertEqual((Path(d)/"missing-image.body").read_bytes(),body)
+
+    def test_rejects_transport_404_when_cdx_expected_success(self):
+        from unittest.mock import patch
+        from email.message import Message
+        class Response:
+            status=404
+            code=404
+            reason="Not Found"
+            headers=Message()
+            def read(self): return b"wrong status"
+            def __enter__(self): return self
+            def __exit__(self,*args): return False
+        row={"label":"wrong","timestamp":"20230830201316","original":"http://www.taniecerotycznygdansk.pl/missing.jpg","expected_digest":"A"*32,"http_status":"200","mimetype":"image/jpeg"}
+        with tempfile.TemporaryDirectory() as d:
+            with patch("urllib.request.urlopen",return_value=Response()):
+                result=MOD.acquire_one(row,Path(d),delay=0,timeout=5,retries=0)
+            self.assertEqual(result["result"],"rejected")
+
 if __name__=="__main__":unittest.main(verbosity=2)
