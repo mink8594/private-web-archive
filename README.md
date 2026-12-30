@@ -103,6 +103,6 @@ Workflow `.github/workflows/archive-agent.yml` uruchamia się po zakończeniu `W
 - zapisuje stan, ostatni błąd i historię prób w `archives/agent-state.json`;
 - po bezpiecznej poprawce jawnie uruchamia kolejną próbę archiwizacji;
 - dla błędu nierozpoznanego planuje ograniczone ponowienie z rosnącym opóźnieniem;
-- po sukcesie sprawdza spójność `archives/index.json`, `archives/multiwacz.json`, SHA-256, rozmiary, identyfikatory crawl, integralność ZIP/WACZ i obecność stron odtwarzacza.
+- po sukcesie sprawdza obecność i integralność każdego WACZ z `archives/index.json`, a osobno weryfikuje hash, rozmiar i crawl ID zasobów wskazanych przez bieżący `archives/multiwacz.json`. W trybie standalone manifest może celowo zawierać tylko bieżącą migawkę; starsze WACZ są sprawdzane jako samodzielne pliki, nie jako zasoby tego manifestu.
 
 Agent nie usuwa archiwów ani zależności revisit. Nie wykonuje automatycznych, spekulacyjnych zmian kodu dla nieznanych błędów — w takim przypadku zapisuje diagnostykę i zatrzymuje się po limicie prób, aby nie wprowadzać ryzykownych zmian. Weryfikacja plików i metadanych nie zastępuje testu odtwarzania w prawdziwej przeglądarce ReplayWeb.page.
