@@ -63,7 +63,7 @@ def valid_cdxj(raw):
 
 def inspect(path):
     result={"name":path.name,"exists":path.is_file(),"zipValid":False,"crcValid":False,
-            "packageValid":False,"pagesFile":False,"pageRecords":0,"uniquePages":0,
+            "packageValid":False,"crawlId":None,"declaredDependencies":[],"pagesFile":False,"pageRecords":0,"uniquePages":0,
             "warcFiles":0,"warcGzipValid":False,"warcRecordTypes":{},"revisitRecords":0,"revisitReferences":[],"responseRecordKeys":[],"httpResponses":0,"httpErrorResponses":0,"httpStatusCounts":{},"failedResourceUrls":[],"resourceHashes":{},"indexFiles":[],"indexValid":False,"errors":[],"warnings":[]}
     if not path.is_file():
         result["errors"].append("missing-file"); result["status"]="failed"; return result
@@ -76,7 +76,12 @@ def inspect(path):
                 result["errors"].append("missing-datapackage")
             else:
                 try:
-                    package=json.loads(zf.read("datapackage.json"))
+                    package_bytes=zf.read("datapackage.json")
+                    package=json.loads(package_bytes)
+                    result["crawlId"]=package.get("id") or package.get("crawlId")
+                    relation=package.get("relation") or {}
+                    requires=relation.get("requires",[]) if isinstance(relation,dict) else []
+                    result["declaredDependencies"]=requires if isinstance(requires,list) else []
                     result["packageValid"]=isinstance(package,dict)
                     if not result["packageValid"]: result["errors"].append("invalid-datapackage")
                 except Exception: result["errors"].append("invalid-datapackage")
