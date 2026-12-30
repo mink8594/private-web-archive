@@ -117,4 +117,78 @@ class SelectWaybackResourcesTests(unittest.TestCase):
                 "https://taniecerotycznygdansk.pl/b.htm",
             ])
 
+
+    def test_selects_http_capture_for_https_reference_as_explicit_scheme_alias(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);target="https://taniecerotycznygdansk.pl/logo.gif"
+            source="http://taniecerotycznygdansk.pl/logo.gif"
+            (root/"cdx.json").write_text(json.dumps({"ok":True,"records":[
+                {"timestamp":"20240304115900","original":source,"statuscode":"200","mimetype":"image/gif","digest":"A"*32}
+            ]}),encoding="utf-8")
+            (root/"coverage.json").write_text(json.dumps({"missingReferences":[
+                {"page":"https://taniecerotycznygdansk.pl/index.htm","resource":target,"referringTimestamp":"20240304120000"}
+            ]}),encoding="utf-8")
+            with (root/"pages.tsv").open("w",encoding="utf-8",newline="") as stream:
+                writer=csv.DictWriter(stream,fieldnames=["label","timestamp","original"],delimiter="\\t")
+                writer.writeheader();writer.writerow({"label":"page-0","timestamp":"20240304120000","original":"https://taniecerotycznygdansk.pl/index.htm"})
+            result=MOD.select(root/"cdx.json",root/"coverage.json",root/"pages.tsv",1)
+            item=result["resources"][0]
+            self.assertEqual(item["original"],target)
+            self.assertEqual(item["capture_original"],source)
+            self.assertEqual(item["captureMethod"],"scheme-alias")
+            self.assertEqual(result["unresolvedCount"],0)
+
+    def test_resolves_revisit_using_full_payload_with_matching_digest(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);url="https://taniecerotycznygdansk.pl/photo.jpg"
+            digest="C"*32
+            (root/"cdx.json").write_text(json.dumps({"ok":True,"records":[
+                {"timestamp":"20211011203114","original":url,"statuscode":"200","mimetype":"image/jpeg","digest":digest},
+                {"timestamp":"20220126110226","original":url,"statuscode":"-","mimetype":"warc/revisit","digest":digest},
+            ]}),encoding="utf-8")
+            (root/"coverage.json").write_text(json.dumps({"missingReferences":[
+                {"page":"https://taniecerotycznygdansk.pl/index.htm","resource":url,"referringTimestamp":"20220126110300"}
+            ]}),encoding="utf-8")
+            with (root/"pages.tsv").open("w",encoding="utf-8",newline="") as stream:
+                writer=csv.DictWriter(stream,fieldnames=["label","timestamp","original"],delimiter="\\t")
+                writer.writeheader();writer.writerow({"label":"page-0","timestamp":"20220126110300","original":"https://taniecerotycznygdansk.pl/index.htm"})
+            result=MOD.select(root/"cdx.json",root/"coverage.json",root/"pages.tsv",1)
+            item=result["resources"][0]
+            self.assertEqual(item["timestamp"],"20220126110226")
+            self.assertEqual(item["http_status"],"200")
+            self.assertEqual(item["mimetype"],"image/jpeg")
+            self.assertEqual(item["captureMethod"],"revisit")
+
+    def test_does_not_select_revisit_without_a_matching_full_payload(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);url="https://taniecerotycznygdansk.pl/missing.gif"
+            (root/"cdx.json").write_text(json.dumps({"ok":True,"records":[
+                {"timestamp":"20240304115900","original":url,"statuscode":"-","mimetype":"warc/revisit","digest":"D"*32}
+            ]}),encoding="utf-8")
+            (root/"coverage.json").write_text(json.dumps({"missingReferences":[
+                {"page":"https://taniecerotycznygdansk.pl/index.htm","resource":url,"referringTimestamp":"20240304120000"}
+            ]}),encoding="utf-8")
+            with (root/"pages.tsv").open("w",encoding="utf-8",newline="") as stream:
+                writer=csv.DictWriter(stream,fieldnames=["label","timestamp","original"],delimiter="\\t")
+                writer.writeheader();writer.writerow({"label":"page-0","timestamp":"20240304120000","original":"https://taniecerotycznygdansk.pl/index.htm"})
+            result=MOD.select(root/"cdx.json",root/"coverage.json",root/"pages.tsv",1)
+            self.assertEqual(result["selectedResourceCount"],0)
+            self.assertEqual(result["unresolved"][0]["reason"],"unresolved-revisit-payload")
+
+    def test_supports_ten_year_resource_window(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);url="https://taniecerotycznygdansk.pl/old.gif"
+            (root/"cdx.json").write_text(json.dumps({"ok":True,"records":[
+                {"timestamp":"20180304120000","original":url,"statuscode":"200","mimetype":"image/gif","digest":"E"*32}
+            ]}),encoding="utf-8")
+            (root/"coverage.json").write_text(json.dumps({"missingReferences":[
+                {"page":"https://taniecerotycznygdansk.pl/index.htm","resource":url,"referringTimestamp":"20240304120000"}
+            ]}),encoding="utf-8")
+            with (root/"pages.tsv").open("w",encoding="utf-8",newline="") as stream:
+                writer=csv.DictWriter(stream,fieldnames=["label","timestamp","original"],delimiter="\\t")
+                writer.writeheader();writer.writerow({"label":"page-0","timestamp":"20240304120000","original":"https://taniecerotycznygdansk.pl/index.htm"})
+            result=MOD.select(root/"cdx.json",root/"coverage.json",root/"pages.tsv",3650)
+            self.assertEqual(result["selectedResourceCount"],1)
+            self.assertEqual(result["resources"][0]["timestamp"],"20180304120000")
+
 if __name__=="__main__":unittest.main(verbosity=2)
