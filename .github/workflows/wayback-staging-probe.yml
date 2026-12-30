@@ -1,0 +1,62 @@
+name: Wayback staging probe
+
+on:
+  push:
+    branches:
+      - research/wayback-staging-20261230
+    paths:
+      - .github/workflows/wayback-staging-probe.yml
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Prepare isolated staging directory
+        run: mkdir -p "$RUNNER_TEMP/wayback-probe"
+
+      - name: Fetch representative raw Wayback captures
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/wayback-probe"
+          cat > "$OUT/targets.tsv" <<'EOF'
+          2018-root|20180213101043|http://www.taniecerotycznygdansk.pl:80/
+          2019-root|20191225110622|http://taniecerotycznygdansk.pl:80/
+          2022-home-en|20220123084639|http://taniecerotycznygdansk.pl/stronaglownaeng.htm
+          2024-root|20240304114339|https://taniecerotycznygdansk.pl/
+          2024-grafik|20240304102119|https://taniecerotycznygdansk.pl/grafik.htm
+          2024-galeria|20240304105500|https://taniecerotycznygdansk.pl/galeria.htm
+          2026-home|20260124194655|https://taniecerotycznygdansk.pl/stronaglowna.htm
+          EOF
+          printf 'label\ttimestamp\toriginal_url\tcurl_exit\thttp_status\tcontent_type\tbytes\tsha256\n' > "$OUT/report.tsv"
+          while IFS='|' read -r label ts original; do
+            [ -n "$label" ] || continue
+            safe="$OUT/$label"
+            raw="https://web.archive.org/web/${ts}id_/${original}"
+            echo "Fetching $label: $raw"
+            rc=0
+            curl --location --silent --show-error --fail-with-body \
+              --retry 2 --retry-delay 3 --connect-timeout 20 --max-time 90 \
+              -D "$safe.headers" -o "$safe.body" \
+              -w '%{http_code}\t%{content_type}\t%{size_download}\n' \
+              "$raw" > "$safe.meta" || rc=$?
+            status="$(cut -f1 "$safe.meta" 2>/dev/null || true)"
+            ctype="$(cut -f2 "$safe.meta" 2>/dev/null || true)"
+            bytes="$(wc -c < "$safe.body" 2>/dev/null || echo 0)"
+            sha="$(sha256sum "$safe.body" 2>/dev/null | cut -d' ' -f1 || true)"
+            printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$label" "$ts" "$original" "$rc" "$status" "$ctype" "$bytes" "$sha" >> "$OUT/report.tsv"
+          done < "$OUT/targets.tsv"
+          cat "$OUT/report.tsv"
+
+      - name: Upload probe evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wayback-staging-probe
+          path: ${{ runner.temp }}/wayback-probe/
+          if-no-files-found: error
+          retention-days: 7
