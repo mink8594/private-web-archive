@@ -152,7 +152,6 @@ button{cursor:pointer}
  document.getElementById('pageSearch').addEventListener('input',e=>renderHistory(e.target.value));
  document.getElementById('pageSelect').addEventListener('change',e=>{if(e.target.value)openAt(current,e.target.value);});
  document.getElementById('pageSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){const first=document.querySelector('.history-item');if(first)first.click();}});
- document.getElementById('historyToggle').addEventListener('click',()=>{if(!panel.classList.contains('open'))document.getElementById('pageSearch').focus();});
 
  document.getElementById('compareToggle').addEventListener('click',()=>{const left=items[current],right=items[current+1]||items[current-1];if(!left||!right||left.name===right.name){alert('Potrzebne są co najmniej dwie różne migawki.');return;}const u=new URL('compare.html',location.href);u.searchParams.set('left',left.name);u.searchParams.set('right',right.name);u.searchParams.set('url',pageUrl());location.href=u.href;});
  const applyTheme=dark=>{document.body.classList.toggle('dark',dark);document.getElementById('themeToggle').textContent=dark?'☀':'☾';document.getElementById('themeToggle').title=dark?'Włącz jasny motyw':'Włącz ciemny motyw';};
