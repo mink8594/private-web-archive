@@ -51,6 +51,13 @@ class ResourceCoverageTests(unittest.TestCase):
         self.assertIn("/vector-image.png",parser.refs)
         self.assertIn("/submit.gif",parser.refs)
 
+    def test_audits_external_svg_document_references(self):
+        row={"http_status":"200","mimetype":"image/svg+xml","content_type":"image/svg+xml","original":"https://taniecerotycznygdansk.pl/icons/sprite.svg"}
+        self.assertEqual(MOD.document_kind(row),"svg")
+        refs=MOD.extract_references("svg",'<svg><image href="photo.png"/><use xlink:href="other.svg#shape"/></svg>')
+        self.assertIn("photo.png",refs)
+        self.assertIn("other.svg#shape",refs)
+
     def test_scans_inline_css_and_script_resource_literals(self):
         parser=MOD.ResourceParser()
         parser.feed('<style>.hero{background:url("css-bg.jpg")}</style><script>var icon="js-icon.gif";</script>')
