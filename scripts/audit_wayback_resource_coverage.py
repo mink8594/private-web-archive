@@ -72,18 +72,24 @@ def audit(report_path:Path,payload_dir:Path):
         original=row.get("original","").split("#",1)[0]
         if original: statuses[original].add(str(row.get("http_status","")))
     pages=[r for r in rows if is_html_page(r)]
-    missing=[];known_not_found=[];other_errors=[];external=[]
+    missing=[];known_not_found=[];other_errors=[];external=[];invalid=[]
     same_origin_total=0
     for row in pages:
         parser=ResourceParser();parser.feed(read_html(row,payload_dir))
         for ref in sorted(parser.refs):
             try:
                 absolute=urljoin(row["original"],ref);parsed=urlsplit(absolute)
-            except (TypeError,ValueError):
+            except (TypeError,ValueError) as exc:
+                invalid.append({"page":row.get("original",""),"resource":str(ref),"error":type(exc).__name__})
                 continue
-            if parsed.scheme not in {"http","https"} or not parsed.hostname: continue
+            try:
+                hostname=parsed.hostname
+            except ValueError as exc:
+                invalid.append({"page":row.get("original",""),"resource":str(ref),"error":type(exc).__name__})
+                continue
+            if parsed.scheme not in {"http","https"} or not hostname: continue
             clean=absolute.split("#",1)[0]
-            if parsed.hostname.lower() in HOSTS:
+            if hostname.lower() in HOSTS:
                 same_origin_total+=1
                 observed=statuses.get(clean,set())
                 if "200" in observed: continue
@@ -105,6 +111,7 @@ def audit(report_path:Path,payload_dir:Path):
     not_found_rows=unique(known_not_found)
     error_rows=unique(other_errors)
     external_rows=unique(external)
+    invalid_rows=unique(invalid)
     return {
         "schemaVersion":2,
         "htmlPageCount":len(pages),
@@ -120,7 +127,9 @@ def audit(report_path:Path,payload_dir:Path):
         "otherErrorReferences":error_rows,
         "externalReferenceCount":len(external_rows),
         "externalReferences":external_rows,
-        "complete":not missing_rows and not error_rows,
+        "invalidReferenceCount":len(invalid_rows),
+        "invalidReferences":invalid_rows,
+        "complete":not missing_rows and not error_rows and not invalid_rows,
     }
 
 def main():
@@ -131,10 +140,11 @@ def main():
     args=parser.parse_args()
     result=audit(args.report,args.payload_dir)
     args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(f"HTML pages: {result['htmlPageCount']}; same-origin refs: {result['sameOriginResourceReferenceCount']}; missing: {result['missingReferenceCount']}; known origin 404: {result['knownNotFoundReferenceCount']}; external: {result['externalReferenceCount']}")
+    print(f"HTML pages: {result['htmlPageCount']}; same-origin refs: {result['sameOriginResourceReferenceCount']}; missing: {result['missingReferenceCount']}; known origin 404: {result['knownNotFoundReferenceCount']}; invalid: {result['invalidReferenceCount']}; external: {result['externalReferenceCount']}")
     if not result["complete"]:
         for item in result["missingReferences"]: print("MISSING",item["page"],"->",item["resource"])
         for item in result["otherErrorReferences"]: print("ORIGIN ERROR",item["page"],"->",item["resource"],item["statuses"])
+        for item in result["invalidReferences"]: print("INVALID REFERENCE",item["page"],"->",item["resource"],item["error"])
         raise SystemExit(1)
 
 if __name__=="__main__": main()
