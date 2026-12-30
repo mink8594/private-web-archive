@@ -34,6 +34,10 @@ def build(archives, index_path, quality_path, output_dir):
             else: continue
             if dep_name and dep_name!=name: deps.append(dep_name)
         deps=sorted(set(deps) | set((meta.get("revisitResolution") or {}).get("externalSources") or []))
+        target=output_dir/(name+".json")
+        if not deps:
+            target.unlink(missing_ok=True)
+            continue
         ordered=[];visiting=set();visited=set();errors=[]
         def visit(dep):
             if dep in visited or dep==name: return
@@ -52,13 +56,14 @@ def build(archives, index_path, quality_path, output_dir):
                 child_name for child_name in ((dep_meta.get("revisitResolution") or {}).get("externalSources") or [])
                 if isinstance(child_name,str) and child_name!=dep
             )
-            for child_name in child_names: visit(child_name)
+            for child_name in sorted(child_names): visit(child_name)
             visiting.remove(dep);visited.add(dep);ordered.append(dep)
         for dep in deps: visit(dep)
         if not deps: continue
         if (meta.get("revisitResolution") or {}).get("unresolvedCount",0):
             errors.append("unresolved-revisit-records:"+str(meta["revisitResolution"]["unresolvedCount"]))
-        if errors: 
+        if errors:
+            target.unlink(missing_ok=True)
             print(f"SKIP {name}: {'; '.join(sorted(set(errors)))}")
             continue
         resource_names=[name]+ordered
@@ -71,7 +76,8 @@ def build(archives, index_path, quality_path, output_dir):
             if not crawl_id:
                 crawl_ids=dep_meta.get("crawlIds") or []
                 crawl_id=next((value for value in crawl_ids if isinstance(value,str) and value.strip()),None)
-            if not isinstance(crawl_id,str) or not crawl_id.strip() or crawl_id.startswith("/") or " " in crawl_id:
+            if (not isinstance(crawl_id,str) or not crawl_id.strip() or crawl_id.startswith("/") or
+                chr(92) in crawl_id or " " in crawl_id or ":" in crawl_id or ".." in crawl_id):
                 errors.append("missing-or-invalid-crawl-id:"+resource_name)
                 continue
             resources.append({
@@ -82,6 +88,7 @@ def build(archives, index_path, quality_path, output_dir):
                 "crawlId":crawl_id
             })
         if errors:
+            target.unlink(missing_ok=True)
             print(f"SKIP {name}: {'; '.join(sorted(set(errors)))}")
             continue
         manifest={
@@ -90,7 +97,6 @@ def build(archives, index_path, quality_path, output_dir):
             "description":"Replay manifest including verified revisit dependencies for "+name,
             "resources":resources
         }
-        target=output_dir/(name+".json")
         target.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         meta["replayManifest"]="replay-manifests/"+target.name
         meta["replayDependencies"]=ordered
