@@ -168,8 +168,14 @@ button{cursor:pointer}
   viewer=document.createElement('replay-web-page');viewer.setAttribute('replayBase','./replay/');viewer.setAttribute('embed','replayonly');
   const source=meta(items[index].name).replaySource||('./archives/'+encodeURIComponent(items[index].name));viewer.setAttribute('source',new URL(source,location.href).href);viewer.setAttribute('url',currentUrl);viewer.setAttribute('deepLink','');
   host.append(viewer);
-  if(missingPage)setViewerStatus(fallbackAvailable?'Ta podstrona nie występuje w wybranej migawce. Możesz otworzyć stronę główną archiwum.':'Ta podstrona nie występuje w wybranej migawce, a /grafik.htm nie figuruje w katalogu tej kopii.',true,fallbackAvailable);
-  else if(!catalogAvailable)setViewerStatus('Migawka została przekazana do odtwarzacza, ale katalog szczegółowych metadanych jest niedostępny.',true,false);
+  const snapshotMeta=meta(items[index].name),qualityChecks=snapshotMeta.qualityChecks||{},revisit=qualityChecks.revisitResolution||{};
+  const statusWarnings=[];
+  if((revisit.externalCount||0)>0&&!(snapshotMeta.replayDependencies||[]).length)statusWarnings.push('Uwaga: '+revisit.externalCount+' odwołań revisit wymaga zewnętrznego archiwum, ale nie ma zweryfikowanej zależności MultiWACZ. Część zasobów może się nie odtworzyć.');
+  if((revisit.unresolvedCount||0)>0)statusWarnings.push('Nierozwiązane zależności revisit: '+revisit.unresolvedCount+'.');
+  if(snapshotMeta.qualityStatus==='failed')statusWarnings.push('Kontrola techniczna wykryła problemy z plikiem WACZ; odtwarzanie może być niepełne.');
+  if(missingPage)statusWarnings.push(fallbackAvailable?'Ta podstrona nie występuje w wybranej migawce. Możesz otworzyć stronę główną archiwum.':'Ta podstrona nie występuje w wybranej migawce, a /grafik.htm nie figuruje w katalogu tej kopii.');
+  if(!catalogAvailable)statusWarnings.push('Katalog szczegółowych metadanych jest niedostępny.');
+  if(statusWarnings.length)setViewerStatus(statusWarnings.join(' '),true,missingPage&&fallbackAvailable);
   else setViewerStatus('Migawka została przekazana do ReplayWeb.page. Jeśli treść się nie pojawi, sprawdź połączenie lub wybierz inną kopię.',false,false);
   renderTimeline();renderCoverage();renderPageSelect();
   const q=new URLSearchParams();q.set('file',items[index].name);const hash=new URLSearchParams();hash.set('url',currentUrl);history.replaceState(null,'','?'+q.toString()+'#'+hash.toString());
