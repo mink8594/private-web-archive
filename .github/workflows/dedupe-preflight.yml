@@ -52,6 +52,69 @@ jobs:
           redis-cli -h 127.0.0.1 -p 6379 -n 1 DBSIZE
           echo "Historical WACZ import completed in isolated Redis. Production workflow was not modified."
 
+
+      - name: Prove cross-crawl revisit and dependency metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/dedupe-fixture"
+          cat > "$RUNNER_TEMP/dedupe-fixture/index.html" <<'HTML'
+          <!doctype html><html><head><title>Dedupe fixture</title><link rel="stylesheet" href="/style.css"></head><body><h1>Stable fixture page</h1><img src="/pixel.png" alt="fixture"></body></html>
+          HTML
+          cat > "$RUNNER_TEMP/dedupe-fixture/style.css" <<'CSS'
+          body { background: #f0f0f0; } h1 { color: #123456; }
+          CSS
+          python3 - "$RUNNER_TEMP/dedupe-fixture" <<'PY'
+          from pathlib import Path
+          import base64, sys
+          Path(sys.argv[1], "pixel.png").write_bytes(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p2sAAAAASUVORK5CYII="))
+          PY
+          python3 -m http.server 8765 --directory "$RUNNER_TEMP/dedupe-fixture" --bind 0.0.0.0 > "$RUNNER_TEMP/dedupe-fixture/server.log" 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/index.html >/dev/null && break; sleep 1; done
+          docker run --rm --network host \
+            -v "$RUNNER_TEMP:/tmp/dedupe-test" \
+            webrecorder/browsertrix-crawler:latest crawl \
+            --crawlId dedupe-fixture-first --url http://127.0.0.1:8765/index.html \
+            --scopeType host --workers 1 --timeLimit 90 --text to-pages --generateWACZ \
+            --collection dedupe-fixture-first --redisDedupeUrl redis://127.0.0.1:6379/1
+          docker run --rm --network host \
+            -v "$RUNNER_TEMP:/tmp/dedupe-test" \
+            webrecorder/browsertrix-crawler:latest crawl \
+            --crawlId dedupe-fixture-second --url http://127.0.0.1:8765/index.html \
+            --scopeType host --workers 1 --timeLimit 90 --text to-pages --generateWACZ \
+            --collection dedupe-fixture-second --redisDedupeUrl redis://127.0.0.1:6379/1
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import gzip, json, sys, zipfile
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          wacz=list(root.rglob("*.wacz"))
+          first=[p for p in wacz if "dedupe-fixture-first" in str(p)]
+          second=[p for p in wacz if "dedupe-fixture-second" in str(p)]
+          if not first or not second:
+              raise SystemExit(f"Expected both fixture WACZ files; found: {[str(p) for p in wacz]}")
+          with zipfile.ZipFile(second[-1]) as z:
+              package=json.loads(z.read("datapackage.json"))
+              warcs=[n for n in z.namelist() if n.endswith((".warc.gz",".warc"))]
+              revisit=False
+              for name in warcs:
+                  data=z.read(name)
+                  if name.endswith(".gz"):
+                      data=gzip.decompress(data)
+                  if b"WARC-Type: revisit" in data:
+                      revisit=True
+              rel=package.get("relation") or package.get("relations") or {}
+              requires=rel.get("requires",[]) if isinstance(rel,dict) else []
+              if not revisit:
+                  raise SystemExit("Second crawl did not contain a WARC revisit record; cross-crawl dedupe not proven")
+              if not requires:
+                  raise SystemExit("Second WACZ has revisit records but no relation.requires dependency metadata")
+              print(f"PASS: second crawl contains revisit records and {len(requires)} explicit WACZ dependencies")
+              print(json.dumps(requires,indent=2))
+          PY
+          echo "Cross-crawl revisit + dependency metadata verified against isolated fixture." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Summary
         if: always()
         run: |
