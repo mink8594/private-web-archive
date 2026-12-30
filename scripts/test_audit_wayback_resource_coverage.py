@@ -7,7 +7,7 @@ MOD=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(MOD)
 
 class ResourceCoverageTests(unittest.TestCase):
     def make_fixture(self,root,include_image=True):
-        html=b'<html><img src="logo.gif"><a href="other.htm">other</a><img src="https://outside.example/x.png"></html>'
+        html=b'<html><img src="logo.gif" style><a href="other.htm">other</a><img src="https://outside.example/x.png"></html>'
         compressed=gzip.compress(html)
         (root/"page.body").write_bytes(compressed)
         (root/"page.headers").write_text("HTTP/2 200 OK\r\ncontent-encoding: gzip\r\n\r\n")
