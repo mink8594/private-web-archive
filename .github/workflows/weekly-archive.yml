@@ -303,7 +303,7 @@ jobs:
           key: browsertrix-dedupe-${{ github.run_id }}
 
       - name: Schedule exponential retry after failure
-        if: steps.gate.outputs.run == 'true' && (failure() || steps.capture.outcome == 'failure')
+        if: steps.gate.outputs.run == 'true' && (steps.capture.outcome == 'failure' || steps.publish.outcome == 'failure')
         shell: bash
         run: |
           python3 - <<'PY'
@@ -327,7 +327,7 @@ jobs:
               state["retry_count"]=count+1
               state["retry_after"]=(now+timedelta(hours=delay)).isoformat()
               p.write_text(json.dumps(state,indent=2)+"\n")
-              print(f"Attempt failed; retry {count+1}/4 in {delay} hour(s), at {state['retry_after']}")
+              print(f"Capture/publication failed; retry {count+1}/4 in {delay} hour(s), at {state['retry_after']}")
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
