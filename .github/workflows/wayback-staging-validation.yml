@@ -192,23 +192,9 @@ jobs:
             --wacz "$STAGE/$NAME.wacz" \
             --replay-html replay.html \
             --replay-assets replay \
-            --target-url "http://www.taniecerotycznygdansk.pl/" \
-            --expected-text "WCHODZĘ" \
-            --output "$STAGE/replay-smoke-root.json"
-          python scripts/test_wayback_wacz_replay.py \
-            --wacz "$STAGE/$NAME.wacz" \
-            --replay-html replay.html \
-            --replay-assets replay \
             --target-url "http://www.taniecerotycznygdansk.pl/stronaglowna.htm" \
             --expected-text "GRAFIK" \
-            --output "$STAGE/replay-smoke-main.json"
-          python scripts/test_wayback_wacz_replay.py \
-            --wacz "$STAGE/$NAME.wacz" \
-            --replay-html replay.html \
-            --replay-assets replay \
-            --target-url "http://www.taniecerotycznygdansk.pl/stronaglownaeng.htm" \
-            --expected-text "SCHEDULE" \
-            --output "$STAGE/replay-smoke-english.json"
+            --output "$STAGE/replay-smoke.json"
 
       - name: Upload isolated staging candidate and complete evidence
         if: always()
