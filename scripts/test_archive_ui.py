@@ -101,6 +101,9 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("e.key==='Home'", REPLAY)
         self.assertIn("tb.localeCompare(ta)", REPLAY)
 
+    def test_compare_replay_viewers_flex_fill_their_panes(self):
+        self.assertIn("replay-web-page{display:block;flex:1 1 auto;width:100%;height:auto;min-height:0}", COMPARE)
+
     def test_compare_has_shared_page_picker_and_swap(self):
         self.assertIn('id="pageSelect"', COMPARE)
         self.assertIn('id="swap"', COMPARE)
