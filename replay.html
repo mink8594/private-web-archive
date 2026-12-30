@@ -89,14 +89,18 @@ button{cursor:pointer;font:inherit}#go{height:27px;padding:2px 13px;border:1px s
       // Never pass a manifest to ReplayWeb.page if a crawlId is a local
       // filesystem path or if any resource metadata is incomplete.
       const names=new Set(items.map(x=>x.name));
-      const validManifest=resources.length>0 && resources.every(r=>
-        typeof r.name==='string' && names.has(r.name) &&
-        typeof r.path==='string' && r.path.startsWith('./') &&
-        typeof r.hash==='string' && /^[a-f0-9]{64}$/i.test(r.hash) &&
-        Number.isFinite(Number(r.size)) && Number(r.size)>0 &&
-        typeof r.crawlId==='string' && r.crawlId.length>0 &&
-        !r.crawlId.startsWith('/') && !/^[A-Za-z]:[\\/]/.test(r.crawlId)
-      );
+      const manifestNames=new Set(resources.map(r=>r.name));
+      const validManifest=resources.length>0 &&
+        manifestNames.size===items.length &&
+        items.every(item=>manifestNames.has(item.name)) &&
+        resources.every(r=>
+          typeof r.name==='string' && names.has(r.name) &&
+          typeof r.path==='string' && r.path.startsWith('./') &&
+          typeof r.hash==='string' && /^[a-f0-9]{64}$/i.test(r.hash) &&
+          Number.isFinite(Number(r.size)) && Number(r.size)>0 &&
+          typeof r.crawlId==='string' && r.crawlId.length>0 &&
+          !r.crawlId.startsWith('/') && !/^[A-Za-z]:[\\/]/.test(r.crawlId)
+        );
       multiWaczAvailable=validManifest;
       if(!validManifest) console.warn('MultiWACZ manifest rejected: invalid resource/crawlId metadata; using selected standalone WACZ.');
     }catch(err){console.warn('MultiWACZ manifest could not be validated; using standalone WACZ.',err);}
