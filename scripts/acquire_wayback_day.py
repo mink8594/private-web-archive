@@ -94,9 +94,7 @@ def write_report(path:Path,rows):
         for row in rows: writer.writerow({key:row.get(key,"") for key in FIELDS})
 
 def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=1.5,timeout:int=90,retries:int=2,max_resources:int=100):
-    if max_resources<1: raise ValueError("max_resources must be at least 1")
-    if max_delta_days<0 or max_delta_days>365: raise ValueError("max_delta_days must be 0..365")
-    if delay<0 or timeout<1 or retries<0: raise ValueError("invalid acquisition pacing or retry parameters")
+    if max_resources<0: raise ValueError("max_resources must be non-negative")
     output_dir.mkdir(parents=True,exist_ok=True)
     cdx=json.loads(cdx_path.read_text(encoding="utf-8"))
     pages=select_pages(cdx_path,day)
@@ -107,51 +105,100 @@ def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=
     write_report(report,page_rows)
     page_validation=validate(report,output_dir)
     page_coverage=audit(report,output_dir)
-    (output_dir/"page-resource-coverage.json").write_text(json.dumps(page_coverage,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    (output_dir/"page-validation.json").write_text(json.dumps(page_validation,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    selection=select_resources(cdx_path,output_dir/"page-resource-coverage.json",report,max_delta_days)
-    if len(selection["resources"])>max_resources:
-        overflow=selection["resources"][max_resources:]
-        selection["unresolved"].extend({"url":x["original"],"reason":"resource-cap-exceeded"} for x in overflow)
-        selection["resources"]=selection["resources"][:max_resources]
-        selection["selectedResourceCount"]=len(selection["resources"])
-        selection["unresolvedCount"]=len(selection["unresolved"])
-    (output_dir/"resource-selection.json").write_text(json.dumps(selection,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    resource_rows=[]
-    for row in selection["resources"]:
-        resource_rows.append(acquire_one(row,output_dir,delay,timeout,retries))
-    all_rows=page_rows+resource_rows
+    (output_dir/"page-resource-coverage.json").write_text(json.dumps(page_coverage,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    (output_dir/"page-validation.json").write_text(json.dumps(page_validation,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+
+    all_resource_rows=[]
+    acquired_keys=set()
+    unresolved_by_key={}
+    selection_rounds=[]
+    final_validation=page_validation
+    final_coverage=page_coverage
+    current_coverage_path=output_dir/"page-resource-coverage.json"
+    max_rounds=8
+
+    for round_index in range(max_rounds):
+        selection=select_resources(cdx_path,current_coverage_path,report,max_delta_days)
+        batch=[]
+        for item in selection["resources"]:
+            identity=(item["timestamp"],item["original"],item["expected_digest"],item["http_status"])
+            if identity in acquired_keys:
+                continue
+            if len(all_resource_rows)+len(batch)>=max_resources:
+                selection["unresolved"].append({"url":item["original"],"reason":"resource-cap-exceeded","referringPages":item.get("referringPages",[])})
+                continue
+            row=dict(item)
+            row["label"]=f"resource-{len(all_resource_rows)+len(batch):03d}"
+            batch.append(row)
+            acquired_keys.add(identity)
+
+        for item in selection.get("unresolved",[]):
+            key=json.dumps(item,sort_keys=True,ensure_ascii=False)
+            unresolved_by_key[key]=item
+        selection_rounds.append({
+            "round":round_index+1,
+            "candidateCount":len(selection.get("resources",[])),
+            "newResourceCount":len(batch),
+            "unresolvedCount":len(selection.get("unresolved",[])),
+        })
+        if not batch:
+            break
+
+        acquired_batch=[acquire_one(row,output_dir,delay,timeout,retries) for row in batch]
+        all_resource_rows.extend(acquired_batch)
+        write_report(report,page_rows+all_resource_rows)
+        final_validation=validate(report,output_dir)
+        final_coverage=audit(report,output_dir)
+        current_coverage_path=output_dir/"resource-coverage-current.json"
+        current_coverage_path.write_text(json.dumps(final_coverage,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+        if final_validation["rejectedCount"] or final_coverage["complete"]:
+            break
+
+    all_rows=page_rows+all_resource_rows
     write_report(report,all_rows)
     final_validation=validate(report,output_dir)
     final_coverage=audit(report,output_dir)
-    (output_dir/"strict-validation.json").write_text(json.dumps(final_validation,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    (output_dir/"resource-coverage.json").write_text(json.dumps(final_coverage,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    (output_dir/"strict-validation.json").write_text(json.dumps(final_validation,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    (output_dir/"resource-coverage.json").write_text(json.dumps(final_coverage,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+
+    unresolved=list(unresolved_by_key.values())
+    selection_summary={
+        "schemaVersion":3,
+        "maxDeltaDays":max_delta_days,
+        "roundCount":len(selection_rounds),
+        "rounds":selection_rounds,
+        "selectedResourceCount":len(all_resource_rows),
+        "unresolvedCount":len(unresolved),
+        "resources":all_resource_rows,
+        "unresolved":unresolved,
+    }
     buildable=(
         len(pages)>0
         and page_validation["verifiedCount"]==len(pages)
         and final_validation["rejectedCount"]==0
-        and final_validation["verifiedCount"]==len(pages)+len(resource_rows)
+        and final_validation["verifiedCount"]==len(all_rows)
     )
     complete=(
         buildable
-        and selection["unresolvedCount"]==0
+        and not unresolved
         and final_coverage["complete"]
     )
     summary={
-        "schemaVersion":1,"day":day,"complete":complete,"buildable":buildable,
-        "pageCount":len(pages),"selectedResourceCount":len(resource_rows),
-        "unresolvedResourceCount":selection["unresolvedCount"],
+        "schemaVersion":2,"day":day,"complete":complete,"buildable":buildable,
+        "pageCount":len(pages),"selectedResourceCount":len(all_resource_rows),
+        "resourceAcquisitionRounds":len(selection_rounds),
+        "unresolvedResourceCount":len(unresolved),
         "verifiedPayloadCount":final_validation["verifiedCount"],
         "rejectedPayloadCount":final_validation["rejectedCount"],
         "sameOriginResourceReferenceCount":final_coverage["sameOriginResourceReferenceCount"],
         "missingReferenceCount":final_coverage["missingReferenceCount"],
         "knownNotFoundReferenceCount":final_coverage["knownNotFoundReferenceCount"],
         "externalReferenceCount":final_coverage["externalReferenceCount"],
-        "pageTimeRange":{"first":pages[0]["timestamp"],"last":pages[-1]["timestamp"]},
-        "resourceSelection":selection,
+        "pageTimeRange":{"first":pages[0]["timestamp"],"last":pages[-1]["timestamp"]} if pages else {"first":None,"last":None},
+        "resourceSelection":selection_summary,
         "retrievalErrors":[{"label":x["label"],"error":x["retrievalError"]} for x in all_rows if x.get("retrievalError")],
     }
-    (output_dir/"acquisition-summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    (output_dir/"acquisition-summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
     print(json.dumps({k:v for k,v in summary.items() if k not in {"resourceSelection","retrievalErrors"}},ensure_ascii=False))
     return summary
 
