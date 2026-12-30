@@ -11,7 +11,6 @@ on:
 
 permissions:
   contents: read
-  actions: read
 
 concurrency:
   group: wayback-staging-validation
@@ -44,23 +43,30 @@ jobs:
           python scripts/test_archive_agent.py
           python scripts/test_resolve_archive_rebase.py
 
-      - name: Download the previously verified CDX discovery artifact
-        env:
-          GH_TOKEN: \${{ github.token }}
+      - name: Fetch current CDX metadata (read-only)
+        shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/cdx-source"
-          gh run download 52780262301 \
-            --repo "$GITHUB_REPOSITORY" \
-            --name wayback-cdx-full-discovery \
-            --dir "$RUNNER_TEMP/cdx-source"
-          test -s "$RUNNER_TEMP/cdx-source/wayback-cdx-full-result.json"
+          URL="https://web.archive.org/cdx/search/cdx?url=taniecerotycznygdansk.pl&matchType=domain&output=json&fl=timestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=50000"
+          curl --silent --show-error --fail --location \
+            --connect-timeout 20 --max-time 120 \
+            -A "KopiaStronyResearch/1.0 (read-only CDX metadata)" \
+            "$URL" -o "$RUNNER_TEMP/cdx-source/cdx.json"
+          test -s "$RUNNER_TEMP/cdx-source/cdx.json"
+          python - "$RUNNER_TEMP/cdx-source/cdx.json" <<'PY'
+          import json,sys
+          data=json.load(open(sys.argv[1],encoding="utf-8"))
+          if not isinstance(data,list) or not data or data[0] != ["timestamp","original","mimetype","statuscode","digest","length"]:
+              raise SystemExit("Unexpected CDX JSON schema; refusing to build manifest")
+          print(f"CDX rows: {len(data)-1}")
+          PY
 
       - name: Build candidate manifest (metadata only)
         run: |
           set -euo pipefail
           python scripts/wayback_staging.py \
-            --cdx "$RUNNER_TEMP/cdx-source/wayback-cdx-full-result.json" \
+            --cdx "$RUNNER_TEMP/cdx-source/cdx.json" \
             --catalog archives/catalog.json \
             --output "$RUNNER_TEMP/wayback-staging/candidates.json"
           python -m json.tool "$RUNNER_TEMP/wayback-staging/candidates.json" >/dev/null
