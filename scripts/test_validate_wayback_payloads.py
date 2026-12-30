@@ -38,7 +38,7 @@ class PayloadValidationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);report=self.make_case(root,body=b"historical not found body")
             headers=root/"root.headers"
-            headers.write_text("HTTP/2 200 OK\r\nContent-Type: text/html\r\nX-Archive-Orig-Status: 404 Not Found\r\n",encoding="latin-1")
+            headers.write_text("HTTP/2 404 Not Found\r\nContent-Type: text/html\r\nMemento-Datetime: Wed, 30 Aug 2023 20:13:16 GMT\r\n",encoding="latin-1")
             with report.open(encoding="utf-8",newline="") as stream:
                 rows=list(csv.DictReader(stream,delimiter="\t"))
             rows[0]["http_status"]="404"
