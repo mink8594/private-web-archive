@@ -130,7 +130,7 @@ button{cursor:pointer}
   const count=Number(m.pageCount||0),audit=m.auditComplete===true?'Audyt dnia: kompletny':m.auditComplete===false?'Audyt dnia: wykryto braki':'Audyt dnia: brak raportu';
   el.textContent=m.metadataAvailable?'Metadane kopii dostępne · '+count+' zapisanych podstron · '+audit:'Metadane tej kopii nie są dostępne · '+audit;
   const rows=[];
-  rows.push('<strong>Zakres informacji</strong>: liczba stron dotyczy tej konkretnej kopii; wynik audytu dotyczy całego dnia.');
+  rows.push('Zakres informacji: liczba stron dotyczy tej konkretnej kopii; wynik audytu dotyczy całego dnia.');
   if(m.metadataAvailable)rows.push('Podstrony w WACZ: '+count);
   if(m.auditCapturedCount!=null||m.auditDiscoveredCount!=null)rows.push('Audyt dzienny: '+(m.auditCapturedCount??'—')+' zapisanych / '+(m.auditDiscoveredCount??'—')+' wykrytych');
   if(m.auditMissingCount!=null)rows.push('Brakujące podstrony: '+m.auditMissingCount);
