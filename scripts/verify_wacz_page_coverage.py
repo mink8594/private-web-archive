@@ -13,8 +13,13 @@ PAGE_FILES=("pages/pages.jsonl","pages/extraPages.jsonl")
 def normalized_site_url(value):
     if not isinstance(value,str):
         raise ValueError("page URL is not a string")
-    parsed=urlsplit(value)
-    if parsed.scheme not in {"http","https"} or parsed.hostname not in HOSTS or parsed.username or parsed.password:
+    try:
+        parsed=urlsplit(value)
+        hostname=parsed.hostname
+        port=parsed.port
+    except (TypeError,ValueError) as exc:
+        raise ValueError(f"invalid page URL: {value!r}") from exc
+    if parsed.scheme not in {"http","https"} or hostname not in HOSTS or parsed.username or parsed.password or port is not None:
         raise ValueError(f"out-of-scope or invalid page URL: {value!r}")
     return value.split("#",1)[0]
 
