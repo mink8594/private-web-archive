@@ -21,6 +21,8 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
     with tempfile.TemporaryDirectory(prefix="wayback-replay-smoke-") as temp:
         root=Path(temp)
         shutil.copy2(replay_html,root/"replay.html")
+        if not (replay_assets/"ui.js").is_file() or not (replay_assets/"sw.js").is_file():
+            raise SystemExit("ReplayWeb.page runtime assets are incomplete: expected ui.js and sw.js")
         shutil.copytree(replay_assets,root/"replay",dirs_exist_ok=True)
         archives=root/"archives";archives.mkdir()
         shutil.copy2(wacz,archives/"proof.wacz")
@@ -44,7 +46,7 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
             [sys.executable,"-m","http.server",str(port),"--bind","127.0.0.1","--directory",str(root)],
             stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
         )
-        page_errors=[];resource_failures=[];local_http_failures=[];rendered_text="";frame_title=None;viewer_url=None;status=""
+        page_errors=[];resource_failures=[];external_resource_failures=[];local_http_failures=[];rendered_text="";frame_title=None;viewer_url=None;status=""
         try:
             time.sleep(1)
             with sync_playwright() as playwright:
@@ -57,7 +59,16 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
                     if parsed.hostname in {"taniecerotycznygdansk.pl","www.taniecerotycznygdansk.pl"} and response.status>=400:
                         resource_failures.append({"url":response.url,"status":response.status})
                     if parsed.hostname=="127.0.0.1" and response.status>=400:
-                        local_http_failures.append({"url":response.url,"status":response.status})
+                        match=re.search(r"/\d{14}[a-z]{2}_/(https?://.+)$",parsed.path)
+                        if match:
+                            archived=urlsplit(unquote(match.group(1)))
+                            failure={"url":match.group(1),"status":response.status}
+                            if archived.hostname in {"taniecerotycznygdansk.pl","www.taniecerotycznygdansk.pl"}:
+                                resource_failures.append(failure)
+                            else:
+                                external_resource_failures.append(failure)
+                        else:
+                            local_http_failures.append({"url":response.url,"status":response.status})
                 page.on("response",on_response)
                 url=f"http://127.0.0.1:{port}/replay.html?file=proof.wacz&url={quote(target,safe='')}"
                 page.goto(url,wait_until="domcontentloaded",timeout=60000)
@@ -99,6 +110,7 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
             "pageErrors":page_errors[:30],
             "localHttpFailures":local_http_failures[:30],
             "archivedResourceFailures":resource_failures[:30],
+            "externalResourceFailures":external_resource_failures[:30],
         }
         output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         print(json.dumps(result,ensure_ascii=False))
@@ -108,6 +120,8 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
             raise SystemExit("Replay UI rejected or rewrote the exact historical URL")
         if "nie występuje" in status.casefold():
             raise SystemExit("Replay UI incorrectly reports an indexed page as missing")
+        if local_http_failures:
+            raise SystemExit("ReplayWeb.page runtime or archive API returned local HTTP errors")
         if resource_failures and not allow_missing_resources:
             raise SystemExit("Replay contains missing/error responses for same-origin archived resources")
         return result
