@@ -14,6 +14,7 @@ def parse_stamp(value):
     except ValueError: return None
 
 def select(cdx_path:Path,coverage_path:Path,pages_report:Path,max_delta_days:int=90):
+    if max_delta_days<0 or max_delta_days>365: raise ValueError("max_delta_days must be 0..365")
     cdx=json.loads(cdx_path.read_text(encoding="utf-8"))
     if not isinstance(cdx,dict) or cdx.get("ok") is not True or not isinstance(cdx.get("records"),list):
         raise ValueError("CDX source is not a successful full-index report")
@@ -32,8 +33,12 @@ def select(cdx_path:Path,coverage_path:Path,pages_report:Path,max_delta_days:int
     output=[]
     max_delta=max_delta_days*86400
     for url,pages in sorted(grouped.items()):
-        parsed=urlsplit(url)
-        if parsed.scheme not in {"http","https"} or parsed.hostname not in HOSTS or parsed.username or parsed.password or parsed.port:
+        try:
+            parsed=urlsplit(url)
+            port=parsed.port
+        except (TypeError,ValueError):
+            unresolved.append({"url":url,"reason":"invalid-url"});continue
+        if parsed.scheme not in {"http","https"} or parsed.hostname not in HOSTS or parsed.username or parsed.password or port:
             unresolved.append({"url":url,"reason":"out-of-scope-url"});continue
         page_dates=[page_times[p] for p in pages if page_times.get(p)]
         if not page_dates:
