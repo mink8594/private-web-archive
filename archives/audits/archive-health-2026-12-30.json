@@ -1,7 +1,6 @@
 {
-  "previous_audit": "page-audit-2026-12-29.json",
-  "new_urls": [],
-  "no_longer_captured_urls": [
+  "previous_audit": "page-audit-2026-12-30.json",
+  "new_urls": [
     "https://taniecerotycznygdansk.pl/amelia.htm",
     "https://taniecerotycznygdansk.pl/ana.htm",
     "https://taniecerotycznygdansk.pl/co_to_jest_peep_show_pliki",
@@ -19,13 +18,14 @@
     "https://taniecerotycznygdansk.pl/stronaglownaeng.htm",
     "https://taniecerotycznygdansk.pl/tantryczny.htm"
   ],
-  "new_url_count": 0,
-  "no_longer_captured_count": 16,
-  "current_captured_count": 0,
-  "previous_captured_count": 16,
-  "indexed_archive_count": 3,
-  "indexed_wacz_total_bytes": 20928244,
-  "indexed_wacz_total_mib": 19.96,
+  "no_longer_captured_urls": [],
+  "new_url_count": 16,
+  "no_longer_captured_count": 0,
+  "current_captured_count": 16,
+  "previous_captured_count": 0,
+  "indexed_archive_count": 4,
+  "indexed_wacz_total_bytes": 51451648,
+  "indexed_wacz_total_mib": 49.07,
   "size_warning": false,
   "size_critical": false
 }
