@@ -11,7 +11,13 @@ class WaczQualityTests(unittest.TestCase):
             z.writestr("datapackage.json",json.dumps({"profile":"data-package"}))
             z.writestr("pages/pages.jsonl",json.dumps({"url":"https://taniecerotycznygdansk.pl/grafik.htm"}))
             z.writestr("pages/extraPages.jsonl",json.dumps({"url":"https://taniecerotycznygdansk.pl/galeria.htm"}))
-            payload=b"not-gzip" if broken else gzip.compress(b"HTTP/1.1 200 OK\\r\\n\\r\\nfixture")
+            if broken: payload=gzip.compress(b"not-gzip")
+            else:
+                def response(url):
+                    body=b"HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\nfixture"
+                    head=(b"WARC/1.1\r\nWARC-Type: response\r\nWARC-Target-URI: "+url.encode()+b"\r\nContent-Length: "+str(len(body)).encode()+b"\r\n\r\n")
+                    return head+body+b"\r\n\r\n"
+                payload=gzip.compress(response("https://taniecerotycznygdansk.pl/grafik.htm")+response("https://taniecerotycznygdansk.pl/galeria.htm"))
             z.writestr("archive/data.warc.gz",payload)
             z.writestr("indexes/index.cdxj","")
     def test_valid_wacz_passes_all_integrity_checks(self):
