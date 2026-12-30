@@ -68,7 +68,8 @@ def acquire_one(row,root:Path,delay:float,timeout:int,retries:int):
     body_path.write_bytes(body);headers_path.write_text(headers,encoding="latin-1")
     digest=base64.b32encode(hashlib.sha1(body).digest()).decode("ascii").rstrip("=") if body else ""
     result="ok"
-    if transport!=200 or not body or not memento or not content_type or origin_code!=row["http_status"]:
+    transport_ok=(transport==200 or (transport==404 and row["http_status"]=="404"))
+    if not transport_ok or not body or not memento or not content_type or origin_code!=row["http_status"]:
         result="rejected"
     if digest!=row["expected_digest"]: result="rejected"
     try:
@@ -93,6 +94,9 @@ def write_report(path:Path,rows):
         for row in rows: writer.writerow({key:row.get(key,"") for key in FIELDS})
 
 def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=1.5,timeout:int=90,retries:int=2,max_resources:int=100):
+    if max_resources<1: raise ValueError("max_resources must be at least 1")
+    if max_delta_days<0 or max_delta_days>365: raise ValueError("max_delta_days must be 0..365")
+    if delay<0 or timeout<1 or retries<0: raise ValueError("invalid acquisition pacing or retry parameters")
     output_dir.mkdir(parents=True,exist_ok=True)
     cdx=json.loads(cdx_path.read_text(encoding="utf-8"))
     pages=select_pages(cdx_path,day)
