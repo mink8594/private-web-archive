@@ -87,7 +87,7 @@ def main():
             "size":int(item.get("size") or (path.stat().st_size if path.exists() else 0)),
             "capturedAt":min(times) if times else item.get("capturedAt"),
             "captureEndedAt":max(times) if times else None,
-            "pageCount":len(urls),
+            "pageCount":len(urls) if metadata else None,
             "pages":sorted(urls),
             "metadataAvailable":metadata,
             "pageHistoryScope":"snapshot" if metadata else "day",
