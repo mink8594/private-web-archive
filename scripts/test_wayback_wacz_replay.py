@@ -11,7 +11,7 @@ def read_pages(wacz: Path):
         rows=[json.loads(line) for line in archive.read("pages/pages.jsonl").decode("utf-8").splitlines() if line.strip()]
     return [row["url"] for row in rows if isinstance(row,dict) and isinstance(row.get("url"),str)]
 
-def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target_url: str|None=None, expected_text: str|None=None):
+def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target_url: str|None=None, expected_text: str|None=None, allow_missing_resources: bool=False):
     pages=read_pages(wacz)
     if not pages:
         raise SystemExit("WACZ has no indexed HTML pages")
@@ -103,7 +103,7 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
             raise SystemExit("ReplayWeb.page did not render the requested archived document")
         if viewer_url!=target:
             raise SystemExit("Replay UI rejected or rewrote the exact historical URL")
-        if resource_failures:
+        if resource_failures and not allow_missing_resources:
             raise SystemExit("Replay contains missing/error responses for same-origin archived resources")
 
 def main():
@@ -114,8 +114,9 @@ def main():
     parser.add_argument("--output",required=True,type=Path)
     parser.add_argument("--target-url")
     parser.add_argument("--expected-text")
+    parser.add_argument("--allow-missing-resources",action="store_true")
     args=parser.parse_args()
-    run(args.wacz,args.replay_html,args.replay_assets,args.output,args.target_url,args.expected_text)
+    run(args.wacz,args.replay_html,args.replay_assets,args.output,args.target_url,args.expected_text,args.allow_missing_resources)
 
 if __name__=="__main__":
     main()
