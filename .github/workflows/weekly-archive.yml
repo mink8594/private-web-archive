@@ -102,15 +102,8 @@ jobs:
               --redisDedupeUrl redis://127.0.0.1:6379/1
           done
         # The cache restore step is named so its hit status can gate the initial import.
-      - name: Persist attempt state
-        if: steps.gate.outputs.run == 'true'
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add archives/retry-state.json
-          git commit -m "Record archive attempt state" || true
-          git push
+      # Attempt-state changes are committed together with the archive on success,
+      # or with retry metadata on failure. Avoid an early push racing the recovery agent.
 
       - name: Check website and create WACZ
         id: capture
