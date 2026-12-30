@@ -8,9 +8,6 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,Helvetica,sans-serif}
 .wrap{max-width:1100px;margin:26px auto;padding:0 16px}h1{font-size:27px;margin:0 0 5px}.sub{color:var(--muted);margin:0 0 18px}
 .card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;margin:14px 0}
-#wayback{background:#eee;border:1px solid #bbb;padding:8px;margin-bottom:14px}
-.address{display:flex;gap:6px}.address input{height:29px;flex:1;min-width:80px;padding:3px 7px;border:1px solid #999;font:14px Arial}
-.address button{height:29px;padding:2px 14px;border:1px solid #888;background:#fff;cursor:pointer}
 .head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .year-title{font-size:23px;font-weight:bold;text-align:center}
 .nav{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 15px;cursor:pointer;font-size:20px}.nav:disabled{opacity:.35;cursor:default}
@@ -37,10 +34,6 @@
 </style></head>
 <body><main class="wrap">
 <h1>Archiwum strony</h1><p class="sub">taniecerotycznygdansk.pl · cotygodniowe migawki strony</p>
-<section id="wayback">
- <div class="address"><input id="homeUrl" aria-label="Adres strony do otwarcia w archiwum" value="https://taniecerotycznygdansk.pl/grafik.htm"><button id="homeGo">Go</button></div>
-
-</section>
 <section class="card">
  <div class="head"><button class="nav" id="prev" aria-label="Poprzedni rok">‹</button><div class="year-title" id="yearTitle">Ładowanie archiwów…</div><button class="nav" id="next" aria-label="Następny rok">›</button></div>
  <div class="year-grid" id="yearGrid"></div>
@@ -108,7 +101,5 @@ async function load(){
 }
 document.getElementById('prev').addEventListener('click',()=>{if(yearIndex>0){yearIndex--;render();}});
 document.getElementById('next').addEventListener('click',()=>{if(yearIndex<years.length-1){yearIndex++;render();}});
-document.getElementById('homeGo').addEventListener('click',()=>{if(!archives.length)return;let u=document.getElementById('homeUrl').value.trim();if(!/^https?:\/\//i.test(u))u='https://taniecerotycznygdansk.pl/'+u.replace(/^\/+/, '');window.location.href=replayLink(archives[0],u);});
-document.getElementById('homeUrl').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('homeGo').click();});
 load();
 </script></body></html>
