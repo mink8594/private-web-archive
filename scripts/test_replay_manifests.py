@@ -55,6 +55,24 @@ class ReplayManifestTests(unittest.TestCase):
                 "main.wacz","fourth.wacz","third.wacz","source.wacz"
             ])
 
+    def test_uses_explicit_index_crawl_ids_when_wacz_has_no_crawlids_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);archives,ip,qp=self.setup_fixture(root)
+            index=json.loads(ip.read_text())
+            index[0]["crawlId"]="crawl-main-exact"
+            index[1]["crawlId"]="crawl-source-exact"
+            ip.write_text(json.dumps(index))
+            quality=json.loads(qp.read_text())
+            for snapshot in quality["snapshots"]:
+                snapshot["crawlId"]=None;snapshot["crawlIds"]=[]
+            qp.write_text(json.dumps(quality))
+            built=MOD.build(archives,ip,qp,archives/"replay-manifests")
+            self.assertEqual(built,["main.wacz.json"])
+            manifest=json.loads((archives/"replay-manifests"/"main.wacz.json").read_text())
+            self.assertEqual([x["crawlId"] for x in manifest["resources"]],[
+                "crawl-main-exact","crawl-source-exact"
+            ])
+
     def test_does_not_invent_missing_crawl_id_and_removes_stale_manifest(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);archives,ip,qp=self.setup_fixture(root)
