@@ -175,6 +175,7 @@ jobs:
           fi
           COLLECTION="$(dirname "$(dirname "$PAGE_FILE")")"
           echo "Browsertrix collection resolved to: $COLLECTION"
+          echo "collection_dir=$COLLECTION" >> "$GITHUB_OUTPUT"
           AUDIT="$GITHUB_WORKSPACE/page-audit.json"
           RETRY_LIST="$RUNNER_TEMP/retry-urls.txt"
           for RETRY_ROUND in 0 1 2; do
@@ -327,7 +328,7 @@ jobs:
           ARCHIVE_DATE: ${{ steps.capture.outputs.date }}
           FULL_BACKUP: ${{ steps.gate.outputs.full_backup }}
           BACKUP_QUARTER: ${{ steps.gate.outputs.quarter }}
-          COLLECTION_DIR: ${{ runner.temp }}/crawls/collection/taniecerotycznygdansk-${{ steps.capture.outputs.date }}
+          COLLECTION_DIR: ${{ steps.capture.outputs.collection_dir }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
