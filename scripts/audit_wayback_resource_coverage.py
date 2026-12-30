@@ -27,6 +27,9 @@ class ResourceParser(HTMLParser):
             self.refs.add(values["background"])
         style=values.get("style") or ""
         self.refs.update(re.findall(r"url\(\s*['\"]?([^)'\"\s]+)",style,re.I))
+        for name,value in attrs:
+            if name.lower().startswith("on") and value:
+                self.refs.update(re.findall(r"""['"]([^'"]+\.(?:gif|jpe?g|png|webp|svg|css|js)(?:[?#][^'"]*)?)['"]""",value,re.I))
 
 def read_html(row,payload_dir):
     body=(payload_dir/f"{row['label']}.body").read_bytes()
