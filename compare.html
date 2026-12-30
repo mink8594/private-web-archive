@@ -59,7 +59,7 @@ replay-web-page{display:block;width:100%;height:100%;min-height:0}
   const heading=document.createElement('strong');heading.textContent='Różnice adresów: +'+added.length+' · −'+removed.length+' · wspólne '+shared.length+'. ';summary.append(heading);
   const addList=(label,urls)=>{if(!urls.length)return;const box=document.createElement('details'),s=document.createElement('summary');s.textContent=label+' ('+urls.length+')';box.append(s);urls.sort().forEach(u=>{const row=document.createElement('div');row.textContent=u;box.append(row);});summary.append(box);};
   addList('Dodane w B',added);addList('Nieobecne w B',removed);
-  const quality=x=>x?.qualityStatus==='healthy'?'integralność WACZ OK':x?.qualityStatus==='failed'?'problem WACZ':'WACZ niezweryfikowany';
+  const quality=x=>x?.qualityStatus==='healthy'?'integralność WACZ OK':x?.qualityStatus==='healthy-with-warnings'?'WACZ OK z ostrzeżeniami':x?.qualityStatus==='failed'?'problem WACZ':'WACZ niezweryfikowany';
   document.getElementById('auditInfo').textContent+=' · '+quality(a)+' / '+quality(b);
  }
  function update(){mount('leftViewer',left);mount('rightViewer',right);fillPages();}
