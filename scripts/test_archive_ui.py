@@ -159,6 +159,8 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("u.origin!==new URL(site).origin", REPLAY)
         self.assertIn("Ta podstrona nie występuje w wybranej migawce.", REPLAY)
         self.assertIn("viewerFallback", REPLAY)
+        self.assertIn('id="viewerRetry"', REPLAY)
+        self.assertIn("viewerRetry.addEventListener('click',()=>openAt(current,currentUrl))", REPLAY)
         self.assertIn("Migawka została przekazana do ReplayWeb.page", REPLAY)
         self.assertNotIn("host.addEventListener('load'", REPLAY)
         self.assertIn('role="status" aria-live="polite"', REPLAY)

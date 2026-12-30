@@ -68,11 +68,11 @@ button{cursor:pointer}
  </section>
 </header>
 <dialog id="helpDialog"><h2>Skróty i obsługa archiwum</h2><table><tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Starsza / nowsza migawka</td></tr><tr><td><kbd>Home</kbd></td><td>Najnowsza migawka</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>Otwórz wyszukiwanie historii</td></tr><tr><td><kbd>Esc</kbd></td><td>Zamknij panel</td></tr><tr><td>Wybór podstrony</td><td>Przejście do strony zapisanej w kopii</td></tr></table><p><button class="tool" id="helpClose" type="button">Zamknij</button></p></dialog>
-<div id="viewerStatus" role="status" aria-live="polite"><span id="viewerStatusText">Przygotowywanie odtwarzacza…</span><button id="viewerFallback" type="button" hidden>Otwórz /grafik.htm</button></div><div id="viewerHost"></div>
+<div id="viewerStatus" role="status" aria-live="polite"><span id="viewerStatusText">Przygotowywanie odtwarzacza…</span><button id="viewerRetry" type="button" aria-label="Ponów ładowanie migawki">Ponów ładowanie</button><button id="viewerFallback" type="button" hidden>Otwórz /grafik.htm</button></div><div id="viewerHost"></div>
 <script>
 (async()=>{
  const params=new URLSearchParams(location.search),initial=params.get('file'),api='./archives/index.json',catalogUrl='./archives/catalog.json',site='https://taniecerotycznygdansk.pl/';
- const host=document.getElementById('viewerHost'),panel=document.getElementById('detailPanel'),viewerStatus=document.getElementById('viewerStatusText'),viewerFallback=document.getElementById('viewerFallback');
+ const host=document.getElementById('viewerHost'),panel=document.getElementById('detailPanel'),viewerStatus=document.getElementById('viewerStatusText'),viewerFallback=document.getElementById('viewerFallback'),viewerRetry=document.getElementById('viewerRetry');
  const safeArchivedUrl=value=>{try{const u=new URL(value||site+'grafik.htm');if(u.protocol!=='https:'||u.origin!==new URL(site).origin||u.username||u.password)return site+'grafik.htm';return u.href;}catch(e){return site+'grafik.htm';}};
  let items=[],catalog=[],current=0,currentUrl=safeArchivedUrl(params.get('url')),viewer=null,catalogAvailable=true;
  function setViewerStatus(message,warning=false,showFallback=false){viewerStatus.textContent=message;document.getElementById('viewerStatus').classList.toggle('warning',warning);viewerFallback.hidden=!showFallback;}
@@ -175,6 +175,7 @@ button{cursor:pointer}
   const q=new URLSearchParams();q.set('file',items[index].name);const hash=new URLSearchParams();hash.set('url',currentUrl);history.replaceState(null,'','?'+q.toString()+'#'+hash.toString());
  }
  function openAt(index,url){if(index<0||index>=items.length)return;mount(index,url||pageUrl());}
+ viewerRetry.addEventListener('click',()=>openAt(current,currentUrl));
  viewerFallback.addEventListener('click',()=>openAt(current,site+'grafik.htm'));
  document.getElementById('prev').addEventListener('click',()=>openAt(current+1,pageUrl()));
  document.getElementById('next').addEventListener('click',()=>openAt(current-1,pageUrl()));

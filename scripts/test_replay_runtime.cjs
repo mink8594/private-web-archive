@@ -79,6 +79,13 @@ async function verifyReplay(browser, snapshot, archivedUrl, label, expectedNames
   assert.equal(component.source, expectedSource, label + ": odtwarzacz wybrał niewłaściwe źródło");
   const frames = await waitForReplayContent(page, label);
   if (label === "snapshot-01") {
+    assert.equal(await page.locator("#viewerRetry").isVisible(), true, "Odtwarzacz nie udostępnia ponowienia ładowania");
+    await page.locator("#viewerRetry").click();
+    await page.waitForFunction(expected => {
+      const el = document.querySelector("replay-web-page");
+      return !!(el && el.getAttribute("source") && el.getAttribute("url") === expected);
+    }, archivedUrl, { timeout: 60000 });
+    await waitForReplayContent(page, label + " retry");
     const unsafePage = await browser.newPage();
     const unsafeTarget = new URL(target);
     unsafeTarget.searchParams.set("url", "https://example.com/outside-archive");
