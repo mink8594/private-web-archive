@@ -52,7 +52,7 @@ button{cursor:pointer}
   <select id="snapshotSelect" aria-label="Wybierz kopię z tego dnia"><option>Ładowanie kopii…</option></select>
   <button class="tool" id="historyToggle" title="Historia aktualnej podstrony">Historia podstrony</button>
   <button class="tool" id="compareToggle" title="Porównaj wybrane migawki">Porównaj</button>
-  <button class="tool" id="themeToggle" title="Zmień motyw">☾</button>
+  <button class="tool" id="themeToggle" title="Zmień motyw" aria-label="Zmień motyw" aria-pressed="false">☾</button>
  </div>
  <div id="timeline">
   <select id="yearSelect" aria-label="Wybierz rok"></select>
@@ -164,11 +164,11 @@ button{cursor:pointer}
   current=index;currentUrl=safeArchivedUrl(url||site+'grafik.htm');
   try{localStorage.setItem('archive-last-url',currentUrl);localStorage.setItem('archive-last-file',items[index].name);}catch(e){}
   host.replaceChildren();
-  const pages=currentPages(),hasPage=pages.includes(currentUrl),knownPages=Array.isArray(meta(items[index].name).pages),missingPage=knownPages&&!hasPage;
+  const pages=currentPages(),hasPage=pages.includes(currentUrl),knownPages=Array.isArray(meta(items[index].name).pages),missingPage=knownPages&&!hasPage,fallbackAvailable=pages.includes(site+'grafik.htm');
   viewer=document.createElement('replay-web-page');viewer.setAttribute('replayBase','./replay/');viewer.setAttribute('embed','replayonly');
   const source=meta(items[index].name).replaySource||('./archives/'+encodeURIComponent(items[index].name));viewer.setAttribute('source',new URL(source,location.href).href);viewer.setAttribute('url',currentUrl);viewer.setAttribute('deepLink','');
   host.append(viewer);
-  if(missingPage)setViewerStatus('Ta podstrona nie występuje w wybranej migawce. Możesz otworzyć stronę główną archiwum.',true,pages.includes(site+'grafik.htm'));
+  if(missingPage)setViewerStatus(fallbackAvailable?'Ta podstrona nie występuje w wybranej migawce. Możesz otworzyć stronę główną archiwum.':'Ta podstrona nie występuje w wybranej migawce, a /grafik.htm nie figuruje w katalogu tej kopii.',true,fallbackAvailable);
   else if(!catalogAvailable)setViewerStatus('Migawka została przekazana do odtwarzacza, ale katalog szczegółowych metadanych jest niedostępny.',true,false);
   else setViewerStatus('Migawka została przekazana do ReplayWeb.page. Jeśli treść się nie pojawi, sprawdź połączenie lub wybierz inną kopię.',false,false);
   renderTimeline();renderCoverage();renderPageSelect();
@@ -191,7 +191,7 @@ button{cursor:pointer}
  document.getElementById('pageSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){const first=document.querySelector('.history-item');if(first)first.click();}});
 
  document.getElementById('compareToggle').addEventListener('click',()=>{const left=items[current],right=items[current+1]||items[current-1];if(!left||!right||left.name===right.name){alert('Potrzebne są co najmniej dwie różne migawki.');return;}const u=new URL('compare.html',location.href);u.searchParams.set('left',left.name);u.searchParams.set('right',right.name);u.searchParams.set('url',pageUrl());location.href=u.href;});
- const applyTheme=dark=>{document.body.classList.toggle('dark',dark);document.getElementById('themeToggle').textContent=dark?'☀':'☾';document.getElementById('themeToggle').title=dark?'Włącz jasny motyw':'Włącz ciemny motyw';};
+ const applyTheme=dark=>{const button=document.getElementById('themeToggle');document.body.classList.toggle('dark',dark);button.textContent=dark?'☀':'☾';button.title=dark?'Włącz jasny motyw':'Włącz ciemny motyw';button.setAttribute('aria-label',button.title);button.setAttribute('aria-pressed',String(dark));};
  try{applyTheme(localStorage.getItem('archive-theme')==='dark');}catch(e){applyTheme(false);}
  document.getElementById('themeToggle').addEventListener('click',()=>{const dark=!document.body.classList.contains('dark');applyTheme(dark);try{localStorage.setItem('archive-theme',dark?'dark':'light');}catch(e){}});
  document.addEventListener('keydown',e=>{

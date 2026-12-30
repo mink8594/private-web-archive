@@ -9,7 +9,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,Helvetica,sans-serif}
 .wrap{max-width:1100px;margin:26px auto;padding:0 16px}.brand-line{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}h1{font-size:27px;margin:0}.sub{color:var(--muted);margin:0}
 .card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;margin:14px 0}
-.head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}.head-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.head-tools select,.head-tools button{height:30px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);padding:4px 8px;cursor:pointer}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}.head-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.head-tools select,.head-tools button{height:30px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);padding:4px 8px;cursor:pointer}.head-tools button{font-size:11px}
 .year-title{font-size:23px;font-weight:bold;text-align:center}
 .nav{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 15px;cursor:pointer;font-size:20px}.nav:disabled{opacity:.35;cursor:default}
 /* Compact annual view: six small month calendars per row on desktop. */
@@ -83,7 +83,7 @@ function render(){
    const visible=copies.length>=minCopies;
    b.type='button';b.className='day'+(visible?' available':'')+(date===selected?' selected':'');b.textContent=d;b.disabled=!visible;
    b.setAttribute('aria-label',visible?'Otwórz migawki z '+date+'. Liczba kopii: '+copies.length:'Brak migawki spełniającej filtr '+date);
-   if(visible){b.title=date+' — '+copies.length+' '+copyWord(copies.length);if(copies.length>1){const badge=document.createElement('span');badge.className='day-count';badge.textContent=copies.length>99?'99+':copies.length;badge.setAttribute('aria-hidden','true');b.append(badge);}b.addEventListener('click',()=>choose(a));}
+   if(visible){const newest=copies.slice().sort((x,y)=>(catalog.find(m=>m.name===y.name)?.capturedAt||'').localeCompare(catalog.find(m=>m.name===x.name)?.capturedAt||''))[0]||a;const captured=catalog.find(m=>m.name===newest.name)?.capturedAt;const captureLabel=captured?new Intl.DateTimeFormat('pl-PL',{dateStyle:'short',timeStyle:'medium',timeZone:'Europe/Warsaw'}).format(new Date(captured)):'';b.title=date+' — '+copies.length+' '+copyWord(copies.length)+(captureLabel?' · najnowsza kopia: '+captureLabel:'');if(copies.length>1){const badge=document.createElement('span');badge.className='day-count';badge.textContent=copies.length>99?'99+':copies.length;badge.setAttribute('aria-hidden','true');b.append(badge);}b.addEventListener('click',()=>choose(a));}
    days.append(b);
   }
   card.append(days);grid.append(card);
@@ -121,6 +121,6 @@ async function load(){
 document.getElementById('prev').addEventListener('click',()=>{if(yearIndex>0){yearIndex--;try{localStorage.setItem('archive-calendar-year',years[yearIndex]);}catch(e){}render();}});
 document.getElementById('next').addEventListener('click',()=>{if(yearIndex<years.length-1){yearIndex++;try{localStorage.setItem('archive-calendar-year',years[yearIndex]);}catch(e){}render();}});
 document.getElementById('copyFilter').addEventListener('change',e=>{minCopies=Number(e.target.value)||1;render();});
-const setTheme=dark=>{document.body.classList.toggle('dark',dark);document.getElementById('themeToggle').textContent=dark?'☀':'☾';};try{setTheme(localStorage.getItem('archive-theme')==='dark');}catch(e){}document.getElementById('themeToggle').addEventListener('click',()=>{const d=!document.body.classList.contains('dark');setTheme(d);try{localStorage.setItem('archive-theme',d?'dark':'light');}catch(e){}});
+const setTheme=dark=>{const button=document.getElementById('themeToggle');document.body.classList.toggle('dark',dark);button.textContent=dark?'☀':'☾';button.setAttribute('aria-pressed',String(dark));button.setAttribute('aria-label',dark?'Włącz jasny motyw':'Włącz ciemny motyw');};try{setTheme(localStorage.getItem('archive-theme')==='dark');}catch(e){}document.getElementById('themeToggle').addEventListener('click',()=>{const d=!document.body.classList.contains('dark');setTheme(d);try{localStorage.setItem('archive-theme',d?'dark':'light');}catch(e){}});
 load();
 </script></body></html>

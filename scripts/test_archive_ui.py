@@ -175,6 +175,11 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn('id="latestArchive"', INDEX)
         self.assertIn("archive-calendar-year", INDEX)
         self.assertIn("archive-calendar-date", INDEX)
+        self.assertIn("najnowsza kopia: '+captureLabel", INDEX)
+        self.assertIn("aria-pressed", INDEX)
+        self.assertIn("button.setAttribute('aria-pressed',String(dark))", REPLAY)
+        self.assertIn("button.setAttribute('aria-pressed',String(dark))", COMPARE)
+        self.assertIn("pozostałe '+(urls.length-limit)+' pominięto", COMPARE)
 
     def test_readme_matches_removed_home_address_bar(self):
         self.assertNotIn("Strona główna ma pasek adresu i przycisk Go", README)

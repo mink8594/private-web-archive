@@ -25,7 +25,7 @@ replay-web-page{display:block;flex:1 1 auto;width:100%;height:auto;min-height:0}
  <strong>Porównanie migawek</strong>
  <input id="url" aria-label="Adres podstrony" value="">
  <select id="pageSelect" aria-label="Podstrony wspólne dla obu migawek"><option value="">Wybierz podstronę…</option></select><button id="go">Otwórz adres</button><button id="swap" title="Zamień migawki A i B">Zamień A/B</button>
- <button id="viewMode" type="button" title="Przełącz widok porównania">Suwak</button><label id="revealLabel" hidden>Podział <input id="revealControl" type="range" min="5" max="95" value="50" aria-label="Pozycja suwaka porównania"></label><button id="theme">☾</button><button id="helpToggle" type="button" title="Pomoc">?</button>
+ <button id="viewMode" type="button" title="Przełącz widok porównania">Suwak</button><label id="revealLabel" hidden>Podział <input id="revealControl" type="range" min="5" max="95" value="50" aria-label="Pozycja suwaka porównania"></label><button id="theme" type="button" aria-label="Zmień motyw" aria-pressed="false">☾</button><button id="helpToggle" type="button" title="Pomoc">?</button>
 </header>
 <div id="status" role="status">Ładowanie katalogu archiwum…</div><div id="compareTools"><span id="auditInfo" role="status"></span><span id="changeSummary" role="status"></span></div>
 <main id="compareMain">
@@ -60,7 +60,7 @@ replay-web-page{display:block;flex:1 1 auto;width:100%;height:auto;min-height:0}
   const ap=new Set(a?.pages||[]),bp=new Set(b?.pages||[]),added=[...bp].filter(u=>!ap.has(u)),removed=[...ap].filter(u=>!bp.has(u)),shared=[...ap].filter(u=>bp.has(u));
   const summary=document.getElementById('changeSummary');summary.replaceChildren();
   const heading=document.createElement('strong');heading.textContent='Różnice adresów: +'+added.length+' · −'+removed.length+' · wspólne '+shared.length+'. ';summary.append(heading);
-  const addList=(label,urls)=>{if(!urls.length)return;const box=document.createElement('details'),s=document.createElement('summary');s.textContent=label+' ('+urls.length+')';box.append(s);urls.sort().forEach(u=>{const row=document.createElement('div');row.textContent=u;box.append(row);});summary.append(box);};
+  const addList=(label,urls)=>{if(!urls.length)return;const box=document.createElement('details'),s=document.createElement('summary'),limit=100;s.textContent=label+' ('+urls.length+')';box.append(s);urls.slice().sort().slice(0,limit).forEach(u=>{const row=document.createElement('div');row.textContent=u;box.append(row);});if(urls.length>limit){const more=document.createElement('div');more.textContent='Pokazano pierwsze '+limit+' pozycji; pozostałe '+(urls.length-limit)+' pominięto, aby zachować płynność interfejsu.';box.append(more);}summary.append(box);};
   addList('Dodane podstrony w B',added);addList('Nieobecne podstrony w B',removed);
   const aText=a?.pageTextHashes||{},bText=b?.pageTextHashes||{};
   const textComparable=shared.filter(u=>aText[u]&&bText[u]);
@@ -112,6 +112,7 @@ replay-web-page{display:block;flex:1 1 auto;width:100%;height:auto;min-height:0}
   left.addEventListener('change',remember);right.addEventListener('change',remember);
   let savedView='split',savedReveal='50';try{savedView=localStorage.getItem('archive-compare-view')||'split';savedReveal=localStorage.getItem('archive-compare-reveal')||'50';}catch(e){}
   reveal.value=savedReveal;main.style.setProperty('--reveal',savedReveal+'%');
+  document.getElementById('viewMode').setAttribute('aria-pressed',String(savedView==='slider'));
   if(savedView==='slider'){main.classList.add('slider-mode');document.getElementById('viewMode').textContent='Dwie kolumny';revealLabel.hidden=false;}
   document.getElementById('viewMode').onclick=()=>{const slider=!main.classList.contains('slider-mode');main.classList.toggle('slider-mode',slider);document.getElementById('viewMode').textContent=slider?'Dwie kolumny':'Suwak';revealLabel.hidden=!slider;document.getElementById('viewMode').setAttribute('aria-pressed',String(slider));try{localStorage.setItem('archive-compare-view',slider?'slider':'split');}catch(e){}};
   reveal.addEventListener('input',()=>{main.style.setProperty('--reveal',reveal.value+'%');try{localStorage.setItem('archive-compare-reveal',reveal.value);}catch(e){}});
@@ -119,7 +120,7 @@ replay-web-page{display:block;flex:1 1 auto;width:100%;height:auto;min-height:0}
   document.getElementById('helpClose').onclick=()=>document.getElementById('helpDialog').close();
   url.addEventListener('change',()=>{if(update())remember();});
  }catch(e){status.textContent='Nie można przygotować porównania: '+e.message+'. Najpierw uruchom generator katalogu WACZ.';}
- const apply=dark=>{document.body.classList.toggle('dark',dark);document.getElementById('theme').textContent=dark?'☀':'☾';document.getElementById('theme').title=dark?'Włącz jasny motyw':'Włącz ciemny motyw';};
+ const apply=dark=>{const button=document.getElementById('theme');document.body.classList.toggle('dark',dark);button.textContent=dark?'☀':'☾';button.title=dark?'Włącz jasny motyw':'Włącz ciemny motyw';button.setAttribute('aria-label',button.title);button.setAttribute('aria-pressed',String(dark));};
  try{apply(localStorage.getItem('archive-theme')==='dark');}catch(e){}
  document.getElementById('theme').onclick=()=>{const d=!document.body.classList.contains('dark');apply(d);try{localStorage.setItem('archive-theme',d?'dark':'light');}catch(e){}};
 })();
