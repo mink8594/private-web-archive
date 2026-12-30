@@ -69,7 +69,7 @@ class SelectWaybackResourcesTests(unittest.TestCase):
                 {"page":"https://taniecerotycznygdansk.pl/page.htm","resource":url,"referringTimestamp":"20240304115900"},
             ]}),encoding="utf-8")
             with (root/"pages.tsv").open("w",encoding="utf-8",newline="") as stream:
-                writer=csv.DictWriter(stream,fieldnames=["label","timestamp","original"],delimiter="\\t")
+                writer=csv.DictWriter(stream,fieldnames=["label","timestamp","original"],delimiter="\t")
                 writer.writeheader();writer.writerow({"label":"page-0","timestamp":"20240304100100","original":"https://taniecerotycznygdansk.pl/page.htm"})
             result=MOD.select(root/"cdx.json",root/"coverage.json",root/"pages.tsv",1)
             self.assertEqual(result["selectedResourceCount"],2)
@@ -87,7 +87,7 @@ class SelectWaybackResourcesTests(unittest.TestCase):
                 {"page":"https://taniecerotycznygdansk.pl/css/site.css","resource":url,"sourceType":"css","referringTimestamp":"20240304115900"},
             ]}),encoding="utf-8")
             with (root/"pages.tsv").open("w",encoding="utf-8",newline="") as stream:
-                writer=csv.DictWriter(stream,fieldnames=["label","timestamp","original"],delimiter="\\t")
+                writer=csv.DictWriter(stream,fieldnames=["label","timestamp","original"],delimiter="\t")
                 writer.writeheader();writer.writerow({"label":"page-0","timestamp":"20240304100100","original":"https://taniecerotycznygdansk.pl/index.htm"})
             result=MOD.select(root/"cdx.json",root/"coverage.json",root/"pages.tsv",1)
             self.assertEqual(result["selectedResourceCount"],1)
