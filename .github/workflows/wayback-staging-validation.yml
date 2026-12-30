@@ -378,7 +378,6 @@ jobs:
             --replay-assets "$RUNNER_TEMP/replaywebpage-package" \
             --target-url "https://taniecerotycznygdansk.pl/stronaglowna.htm" \
             --report "$RUNNER_TEMP/wayback-staging/2024-03-04/report.tsv" \
-            --allow-missing-resources \
             --output "$STAGE/replay-smoke.json"
 
       - name: Acquire and audit 2026-01-14 two-page image-rich candidate
@@ -478,7 +477,6 @@ jobs:
             --replay-assets "$RUNNER_TEMP/replaywebpage-package" \
             --target-url "https://taniecerotycznygdansk.pl/leyla.htm" \
             --report "$RUNNER_TEMP/wayback-staging/2026-01-14/report.tsv" \
-            --allow-missing-resources \
             --output "$STAGE/replay-smoke.json"
 
       - name: Enforce historical candidate completeness after all partial replay diagnostics
