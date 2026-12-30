@@ -44,7 +44,7 @@ Powrót do deduplikacji wymaga osobnego wdrożenia i testów: wiarygodnego mapow
 GitHub Pages:
 https://mink8594.github.io/private-web-archive/
 
-Panel pobiera listę z `archives/index.json`. Kalendarz pokazuje dni, dla których istnieje migawka.
+Panel pobiera listę z `archives/index.json`. Kalendarz pokazuje dni, dla których istnieje migawka. Na szerokim ekranie wyświetla sześć kompaktowych miesięcy w rzędzie (dwa rzędy na cały rok); na mniejszych ekranach układ przechodzi kolejno na cztery, trzy i dwie kolumny. Kliknięcie zielonego dnia otwiera migawkę z danego dnia bezpośrednio na `/grafik.htm`. Główna strona kalendarza nie ma dodatkowego paska adresu — pole adresu i przycisk Go są dostępne w odtwarzaczu.
 
 ## Odtwarzanie
 
@@ -77,10 +77,10 @@ Repozytorium jest publiczne. Nie wolno umieszczać w nim haseł, tokenów, danyc
 
 ## Nawigacja historyczna
 
-- Strona główna ma pasek adresu i przycisk Go oraz roczną i miesięczną oś czasu w stylu Wayback Machine.
-- Odtwarzacz pokazuje własną oś lat/miesięcy oraz strzałki poprzedniej i następnej migawki.
+- Strona główna pokazuje kompaktowy kalendarz roczny; zielone dni otwierają migawkę z danego dnia na `/grafik.htm`.
+- Odtwarzacz ma pole adresu z przyciskiem Go, link powrotu do głównego kalendarza, oś lat oraz 12 miesięcznych pól. Każdy pionowy znacznik w miesiącu odpowiada jednej opublikowanej kopii; podpowiedź pokazuje dokładną liczbę kopii.
+- Odtwarzacz ma strzałki poprzedniej i następnej migawki.
 - Zmiana migawki zachowuje aktualny adres strony (np. `/grafik.htm`), o ile ReplayWeb.page udostępnia go w stanie osadzonego odtwarzacza. Jeśli danej podstrony nie ma w starszej migawce, odtwarzacz pokaże informację o braku tej strony.
-- Po kliknięciu Go na stronie głównej można otworzyć najnowszą migawkę od razu pod wskazanym adresem.
 
 ## Ponawianie nieudanego backupu
 
