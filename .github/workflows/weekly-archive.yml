@@ -404,7 +404,7 @@ jobs:
           cp "$RUNNER_TEMP/page-audit-${{ steps.capture.outputs.date }}.json" "archives/audits/page-audit-${{ steps.capture.outputs.date }}.json"
           cp archive-health.json "archives/audits/archive-health-${{ steps.capture.outputs.date }}.json"
           python3 scripts/build_archive_catalog.py
-          git add -f archives/*.wacz "archives/audits/page-audit-${{ steps.capture.outputs.date }}.json" "archives/audits/archive-health-${{ steps.capture.outputs.date }}.json" archives/index.json archives/multiwacz.json archives/retry-state.json
+          git add -f archives/*.wacz "archives/audits/page-audit-${{ steps.capture.outputs.date }}.json" "archives/audits/archive-health-${{ steps.capture.outputs.date }}.json" archives/index.json archives/catalog.json archives/multiwacz.json archives/retry-state.json
           git commit -m "Publish archive ${{ steps.capture.outputs.date }}"
           for attempt in 1 2 3 4 5; do
             if git push origin HEAD:main; then
