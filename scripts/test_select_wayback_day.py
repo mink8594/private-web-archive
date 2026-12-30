@@ -21,6 +21,7 @@ class SelectWaybackDayTests(unittest.TestCase):
                 self.row("20240304140000","https://taniecerotycznygdansk.pl/missing.htm",status="404"),
                 self.row("20240305120000","https://taniecerotycznygdansk.pl/next.htm"),
                 self.row("20240304150000","https://outside.example/page.htm"),
+                self.row("20240304160000","https://taniecerotycznygdansk.pl/leyla7.jpg",mime="text/html"),
             ])
             rows=MOD.select(cdx,"20240304")
             self.assertEqual(len(rows),2)
