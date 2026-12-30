@@ -55,7 +55,13 @@ def build(report_path: Path, payload_dir: Path, output: Path):
             warc_date = capture_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
             original = row["original"]
             original_type = headers.get("x-archive-orig-content-type") or row.get("content_type") or "application/octet-stream"
-            http_headers = [("Content-Type", original_type), ("Content-Length", str(len(body)))]
+            http_headers = [("Content-Type", original_type)]
+            original_encoding = headers.get("x-archive-orig-content-encoding")
+            if not original_encoding and body.startswith(b"\\x1f\\x8b") and headers.get("content-encoding", "").lower() == "gzip":
+                original_encoding = "gzip"
+            if original_encoding:
+                http_headers.append(("Content-Encoding", original_encoding))
+            http_headers.append(("Content-Length", str(len(body))))
             for source, target in (
                 ("x-archive-orig-date", "Date"),
                 ("x-archive-orig-last-modified", "Last-Modified"),
