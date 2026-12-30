@@ -76,6 +76,10 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("subset.slice().sort", REPLAY)
         self.assertIn("month-bars", REPLAY)
 
+    def test_replay_embed_hides_redundant_navigation_toolbar(self):
+        self.assertIn("viewer.setAttribute('embed','replayonly')", REPLAY)
+        self.assertNotIn("viewer.setAttribute('embed','default')", REPLAY)
+
     def test_replay_page_history_compare_and_dark_mode(self):
         self.assertIn("catalog.json", REPLAY)
         self.assertIn("m.pages||[]", REPLAY)
