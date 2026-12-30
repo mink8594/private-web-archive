@@ -64,6 +64,8 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("subset.length?", REPLAY)
 
     def test_timeline_has_one_marker_per_archived_copy(self):
+        self.assertIn("month-copy", REPLAY)
+        self.assertIn("subset.forEach", REPLAY)
         self.assertIn("grid-template-columns:repeat(12,minmax(0,1fr))", REPLAY)
         self.assertIn("subset.length?", REPLAY)
 
