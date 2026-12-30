@@ -29,8 +29,8 @@ replay-web-page{display:block;width:100%;height:100%;min-height:0}
 </header>
 <div id="status" role="status">Ładowanie katalogu archiwum…</div>
 <main>
- <section class="pane"><div class="pane-head"><span>Starsza / wersja A</span><select id="left"></select></div><replay-web-page id="leftViewer" replayBase="./replay/" embed="default"></replay-web-page></section>
- <section class="pane"><div class="pane-head"><span>Nowsza / wersja B</span><select id="right"></select></div><replay-web-page id="rightViewer" replayBase="./replay/" embed="default"></replay-web-page></section>
+ <section class="pane"><div class="pane-head"><span>Migawka A</span><select id="left"></select></div><replay-web-page id="leftViewer" replayBase="./replay/" embed="default"></replay-web-page></section>
+ <section class="pane"><div class="pane-head"><span>Migawka B</span><select id="right"></select></div><replay-web-page id="rightViewer" replayBase="./replay/" embed="default"></replay-web-page></section>
 </main>
 <script>
 (async()=>{
@@ -38,12 +38,12 @@ replay-web-page{display:block;width:100%;height:100%;min-height:0}
  const left=document.getElementById('left'),right=document.getElementById('right'),url=document.getElementById('url'),status=document.getElementById('status');
  url.value=fallback;let items=[];
  const time=s=>{if(!s)return 'godzina nieustalona';const d=new Date(s);return new Intl.DateTimeFormat('pl-PL',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Warsaw'}).format(d);};
- function fill(select,selected){select.replaceChildren();items.forEach(x=>{const o=document.createElement('option');o.value=x.name;o.textContent=x.date+' '+time(x.capturedAt)+' · '+(x.pageCount||0)+' stron';select.append(o);});if(selected&&items.some(x=>x.name===selected))select.value=selected;}
+ function fill(select,selected){select.replaceChildren();items.forEach(x=>{const o=document.createElement('option');o.value=x.name;o.textContent=x.date+' '+time(x.capturedAt)+' · '+(x.pageCount??x.auditCapturedCount??'—')+' stron';select.append(o);});if(selected&&items.some(x=>x.name===selected))select.value=selected;}
  function mount(id,select){const x=items.find(a=>a.name===select.value);if(!x)return;const el=document.getElementById(id);el.setAttribute('source',new URL('./archives/'+encodeURIComponent(x.name),location.href).href);el.setAttribute('url',url.value);el.setAttribute('deepLink','');}
  function update(){mount('leftViewer',left);mount('rightViewer',right);}
  try{
   const res=await fetch('./archives/catalog.json',{cache:'no-store'});if(!res.ok)throw new Error('Brak katalogu metadanych');
-  const data=await res.json();items=(data.snapshots||[]).filter(x=>x.name&&x.metadataAvailable);
+  const data=await res.json();items=(data.snapshots||[]).filter(x=>x.name);
   if(!items.length)throw new Error('Katalog nie zawiera metadanych stron WACZ');
   const l=params.get('left'),r=params.get('right');fill(left,l);fill(right,r||items[0].name);
   if(left.value===right.value&&items.length>1)right.value=items[1].name;
