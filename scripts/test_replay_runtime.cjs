@@ -176,7 +176,9 @@ async function verifyComparison(browser, leftSnapshot, rightSnapshot, archivedUr
       dependencySnapshot: dependencySnapshot.name,
       dependencySource: dependencyName,
       rangeResponses: requests.filter(x => x.status === 206).length,
-      totalWaczRequests: requests.length,\n      verifiedRangeFiles: deliveryChecks.length,\n      rangeFiles: deliveryChecks
+      totalWaczRequests: requests.length,
+      verifiedRangeFiles: deliveryChecks.length,
+      rangeFiles: deliveryChecks
     }, null, 2));
   } finally {
     await browser.close();
