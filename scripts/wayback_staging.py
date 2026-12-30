@@ -38,14 +38,17 @@ def load_catalog(path):
         return {}
     data = json.loads(path.read_text(encoding="utf-8"))
     snapshots = data.get("snapshots", []) if isinstance(data, dict) else []
+    if not isinstance(snapshots, list):
+        raise ValueError("Catalogue snapshots must be a list")
     result = {}
     for snap in snapshots:
         if not isinstance(snap, dict):
             continue
         name = snap.get("name")
-        if not isinstance(name, str):
+        pages = snap.get("pages", [])
+        if not isinstance(name, str) or not isinstance(pages, list):
             continue
-        result[name] = set(x for x in snap.get("pages", []) if isinstance(x, str))
+        result[name] = set(x for x in pages if isinstance(x, str))
     return result
 
 def build(source, days, catalog_path=None):
@@ -84,9 +87,15 @@ def build(source, days, catalog_path=None):
     existing_urls = set().union(*catalog.values()) if catalog else set()
     candidates = []
     for day in days:
-        if not re.fullmatch(r"\d{8}", day):
+        if not isinstance(day, str) or not re.fullmatch(r"\d{8}", day):
             raise ValueError(f"Invalid candidate day: {day}")
+        try:
+            datetime.strptime(day, "%Y%m%d")
+        except ValueError as exc:
+            raise ValueError(f"Invalid candidate calendar date: {day}") from exc
         group = [r for r in rows if r["timestamp"].startswith(day)]
+        if not group:
+            continue
         html = [r for r in group if r.get("mimetype") == "text/html"]
         successful_html = [r for r in html if str(r.get("statuscode")) == "200"]
         urls = sorted({r["original"].split("#", 1)[0] for r in successful_html})
