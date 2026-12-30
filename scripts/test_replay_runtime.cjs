@@ -165,7 +165,7 @@ async function verifyComparison(browser, leftSnapshot, rightSnapshot, archivedUr
 
     const missing = [...allSnapshots].filter(name => !results.some(x => x.archive === name));
     assert.deepEqual(missing, [], "Nie sprawdzono wszystkich WACZ: " + missing.join(", "));
-    assert.equal(deliveryChecks.length, snapshots.length + snapshots.filter(x => (x.replayDependencies || []).length).length + (latest.pages || []).length + (dependencySnapshot.pages || []).length, "Nie sprawdzono wszystkich plików WACZ przez HTTP Range");
+    assert.equal(deliveryChecks.length, snapshots.length + snapshots.filter(x => (x.replayDependencies || []).length).length + (latest.pages || []).length + 2 * (dependencySnapshot.pages || []).length, "Nie sprawdzono wszystkich plików WACZ przez HTTP Range");
     console.log("REPLAY RUNTIME SUMMARY:", JSON.stringify({
       indexedSnapshots: snapshots.length,
       verifiedSnapshots: new Set(results.map(x => x.archive)).size,
