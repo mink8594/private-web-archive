@@ -2,161 +2,111 @@ name: One-time Wayback CDX discovery
 
 on:
   push:
-    branches:
-      - main
-    paths:
-      - ".github/workflows/wayback-discovery.yml"
-
+    branches: [main]
+    paths: [".github/workflows/wayback-discovery.yml"]
 permissions:
   contents: read
-
 concurrency:
   group: wayback-cdx-discovery
   cancel-in-progress: false
-
 jobs:
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 12
     steps:
       - name: Query Wayback CDX index (read-only)
         shell: bash
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json, time, urllib.parse, urllib.request, urllib.error
+          import json, time, urllib.parse, urllib.request
           from pathlib import Path
           from datetime import datetime, timezone
 
-          ENDPOINTS = [
-              "https://web.archive.org/cdx/search/cdx",
-              "https://web.archive.org/web/timemap/cdx",
-          ]
-          QUERIES = [
-              {"url": "taniecerotycznygdansk.pl", "matchType": "domain"},
-              {"url": "www.taniecerotycznygdansk.pl", "matchType": "domain"},
-          ]
-          FIELDS = ["timestamp", "original", "mimetype", "statuscode", "digest", "length"]
-          HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; WaybackArchiveResearch/1.0; +https://github.com/mink8594/private-web-archive)"}
-          errors = []
-          all_records = {}
-          query_summaries = []
+          endpoints = ["https://web.archive.org/cdx/search/cdx", "https://web.archive.org/web/timemap/cdx"]
+          fields = ["timestamp", "original", "mimetype", "statuscode", "digest", "length"]
+          headers = {"User-Agent": "Mozilla/5.0 (compatible; WaybackArchiveResearch/1.1; +https://github.com/mink8594/private-web-archive)"}
+          params = {"url":"taniecerotycznygdansk.pl","matchType":"domain","output":"json","fl":",".join(fields),
+                    "filter":"mimetype:.*html.*","limit":"20000","showResumeKey":"true","gzip":"false"}
+          errors, rows, endpoint, resume, pages = [], [], None, None, 0
 
-          def request_json(url):
-              req = urllib.request.Request(url, headers=HEADERS)
-              with urllib.request.urlopen(req, timeout=150) as response:
+          def fetch(url):
+              req = urllib.request.Request(url, headers=headers)
+              with urllib.request.urlopen(req, timeout=45) as response:
                   raw = response.read()
               parsed = json.loads(raw.decode("utf-8"))
               if not isinstance(parsed, list) or not parsed or not isinstance(parsed[0], list):
-                  raise ValueError("Unexpected CDX JSON response")
+                  raise ValueError("Unexpected CDX JSON response: " + repr(parsed)[:300])
               header = parsed[0]
-              if not set(FIELDS).issubset(set(header)):
-                  raise ValueError("CDX response missing required columns")
-              rows, resume = [], None
+              if not set(fields).issubset(set(header)):
+                  raise ValueError("CDX response missing required columns: " + repr(header))
+              result, key = [], None
               for item in parsed[1:]:
-                  if item == []:
-                      continue
-                  if isinstance(item, list) and len(item) == 1 and isinstance(item[0], str):
-                      resume = item[0]
-                  elif isinstance(item, list) and len(item) == len(header):
-                      rows.append(dict(zip(header, item)))
-                  else:
-                      raise ValueError("Unexpected CDX row shape")
-              return rows, resume
+                  if item == []: continue
+                  if isinstance(item,list) and len(item)==1 and isinstance(item[0],str): key=item[0]
+                  elif isinstance(item,list) and len(item)==len(header): result.append(dict(zip(header,item)))
+                  else: raise ValueError("Unexpected CDX row shape: "+repr(item)[:300])
+              return result,key
 
-          for query in QUERIES:
-              base_params = {
-                  **query,
-                  "output": "json",
-                  "fl": ",".join(FIELDS),
-                  "limit": "150000",
-                  "showResumeKey": "true",
-                  "gzip": "false",
-              }
-              selected_endpoint = None
-              first_rows = None
-              resume = None
-              for endpoint in ENDPOINTS:
-                  for attempt in range(1, 5):
-                      try:
-                          url = endpoint + "?" + urllib.parse.urlencode(base_params)
-                          first_rows, resume = request_json(url)
-                          selected_endpoint = endpoint
-                          break
-                      except Exception as exc:
-                          errors.append({"query": query, "endpoint": endpoint, "attempt": attempt, "error": repr(exc)})
-                          time.sleep(attempt * 5)
-                  if selected_endpoint:
-                      break
-              if not selected_endpoint:
-                  raise RuntimeError("Unable to query Wayback CDX for " + query["url"])
+          for candidate in endpoints:
+              for attempt in range(1,3):
+                  try:
+                      rows,resume=fetch(candidate+"?"+urllib.parse.urlencode(params))
+                      endpoint=candidate; pages=1; break
+                  except Exception as exc:
+                      errors.append({"stage":"initial","endpoint":candidate,"attempt":attempt,"type":type(exc).__name__,"error":str(exc)[:1000]})
+                      time.sleep(3)
+              if endpoint: break
 
-              rows = list(first_rows)
-              pages = 1
+          if endpoint:
               while resume:
-                  params = dict(base_params)
-                  params["resumeKey"] = resume
-                  url = selected_endpoint + "?" + urllib.parse.urlencode(params)
-                  page_ok = False
-                  for attempt in range(1, 5):
+                  q=dict(params); q["resumeKey"]=resume
+                  page_ok=False
+                  for attempt in range(1,4):
                       try:
-                          new_rows, next_resume = request_json(url)
-                          rows.extend(new_rows)
-                          resume = next_resume
-                          page_ok = True
-                          break
+                          extra,next_key=fetch(endpoint+"?"+urllib.parse.urlencode(q))
+                          rows.extend(extra); resume=next_key; pages+=1; page_ok=True; break
                       except Exception as exc:
-                          errors.append({"query": query, "endpoint": selected_endpoint, "page": pages + 1, "attempt": attempt, "error": repr(exc)})
-                          time.sleep(attempt * 5)
-                  if not page_ok:
-                      raise RuntimeError("CDX pagination failed; refusing to publish a partial result")
-                  pages += 1
-                  if pages > 200:
-                      raise RuntimeError("Safety limit exceeded: more than 200 CDX pages")
-                  time.sleep(1)
+                          errors.append({"stage":"pagination","page":pages+1,"attempt":attempt,"type":type(exc).__name__,"error":str(exc)[:1000]})
+                          time.sleep(3)
+                  if not page_ok or pages>100:
+                      errors.append({"stage":"pagination","fatal":True,"message":"Pagination incomplete; partial rows discarded."})
+                      rows=[]; break
+                  time.sleep(0.5)
 
-              query_summaries.append({
-                  "query": query, "endpoint": selected_endpoint,
-                  "pages": pages, "recordCount": len(rows)
-              })
-              for row in rows:
-                  key = tuple(str(row.get(k, "")) for k in FIELDS)
-                  all_records[key] = row
+          availability=[]
+          if not rows:
+              for original in ["https://taniecerotycznygdansk.pl/","http://taniecerotycznygdansk.pl/",
+                               "https://www.taniecerotycznygdansk.pl/","http://www.taniecerotycznygdansk.pl/"]:
+                  url="https://archive.org/wayback/available?"+urllib.parse.urlencode({"url":original})
+                  try:
+                      req=urllib.request.Request(url,headers=headers)
+                      with urllib.request.urlopen(req,timeout=25) as response: payload=json.loads(response.read().decode("utf-8"))
+                      availability.append({"url":original,"response":payload})
+                  except Exception as exc:
+                      availability.append({"url":original,"type":type(exc).__name__,"error":str(exc)[:1000]})
 
-          records = sorted(all_records.values(), key=lambda r: (r.get("timestamp", ""), r.get("original", "")))
-          html = [r for r in records if str(r.get("mimetype", "")).lower().split(";")[0] in ("text/html", "application/xhtml+xml")]
-          by_day = {}
+          unique={tuple(str(row.get(k,"")) for k in fields):row for row in rows}
+          records=sorted(unique.values(),key=lambda r:(r.get("timestamp",""),r.get("original","")))
+          html=[r for r in records if str(r.get("mimetype","")).lower().split(";")[0] in ("text/html","application/xhtml+xml")]
+          days={}
           for row in html:
-              stamp = row.get("timestamp", "")
-              if len(stamp) >= 8:
-                  by_day.setdefault(stamp[:8], []).append(row)
-          html_urls = sorted({r.get("original", "") for r in html})
-          result = {
-              "ok": True,
-              "source": "Internet Archive Wayback CDX",
-              "retrievedAtUtc": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
-              "queries": query_summaries,
-              "recordCount": len(records),
-              "htmlRecordCount": len(html),
-              "uniqueHtmlUrlCount": len(html_urls),
-              "htmlCaptureDays": sorted(by_day),
-              "htmlRecords": html,
-              "uniqueHtmlUrls": html_urls,
-              "records": records,
-              "requestErrorsRecovered": errors,
-              "scope": "Domain CDX records for taniecerotycznygdansk.pl and www.taniecerotycznygdansk.pl; all schemes and indexed resource types returned by CDX.",
-              "limitations": [
-                  "CDX records are index metadata, not complete WARC/WACZ replay packages.",
-                  "Revisit records may require payloads captured at other timestamps.",
-                  "The query cannot prove that Wayback has indexed every resource ever published.",
-                  "Other unrelated domains or historical domain aliases are outside this query."
-              ]
-          }
-          Path("wayback-cdx-result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-          print(json.dumps({k: result[k] for k in ("ok", "recordCount", "htmlRecordCount", "uniqueHtmlUrlCount", "htmlCaptureDays", "queries")}, ensure_ascii=False, indent=2))
+              stamp=row.get("timestamp","")
+              if len(stamp)>=8: days.setdefault(stamp[:8],[]).append(row)
+          result={"ok":bool(endpoint and rows),"source":"Internet Archive Wayback CDX",
+                  "retrievedAtUtc":datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z"),
+                  "query":params,"endpoint":endpoint,"pageCount":pages,"recordCount":len(records),
+                  "htmlRecordCount":len(html),"uniqueHtmlUrlCount":len({r.get("original","") for r in html}),
+                  "htmlCaptureDays":sorted(days),"htmlRecords":html,"records":records,
+                  "availabilityFallback":availability,"errors":errors,
+                  "limitations":["This pass enumerates HTML first; non-HTML resources are not yet enumerated.",
+                                 "CDX metadata does not guarantee complete replay packages.",
+                                 "Revisit records may require payloads captured at other timestamps.",
+                                 "No index query can prove every historical resource was captured."]}
+          Path("wayback-cdx-result.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({k:result[k] for k in ("ok","endpoint","pageCount","recordCount","htmlRecordCount","uniqueHtmlUrlCount","htmlCaptureDays","errors","availabilityFallback")},ensure_ascii=False,indent=2))
           PY
-
-      - name: Upload CDX report
+      - name: Upload CDX report and diagnostics
         uses: actions/upload-artifact@v4
         with:
           name: wayback-cdx-discovery
