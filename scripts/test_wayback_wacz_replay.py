@@ -154,6 +154,7 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
             and bool(frame_title)
             and viewer_url==target
             and "nie występuje" not in status.casefold()
+            and (not expected_text or expected_text.casefold() in rendered_text.casefold())
             and not local_http_failures
             and (allow_missing_resources or not unexpected_resource_failures)
         )
@@ -180,6 +181,7 @@ def run_all(wacz:Path,replay_html:Path,replay_assets:Path,output:Path,preferred_
     }
     output.write_text(json.dumps(aggregate,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(aggregate,ensure_ascii=False))
+    aggregate["allPassed"]=aggregate["allPassed"] and not unobserved_expected_errors
     if len(results)!=len(pages) or not aggregate["allPassed"]:
         raise SystemExit("Not every indexed HTML page passed ReplayWeb.page smoke testing; inspect per-page diagnostics and screenshots")
     return aggregate
