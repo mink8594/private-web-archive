@@ -46,7 +46,8 @@ button{cursor:pointer;font:inherit}#go{height:27px;padding:2px 13px;border:1px s
  const host=document.getElementById('viewerHost'), urlInput=document.getElementById('pageUrl');
  let items=[],current=0,currentUrl=params.get('url')||site+'grafik.htm',viewer=null,multiWaczAvailable=false;
  const valid=/^taniecerotycznygdansk-\d{4}-\d{2}-\d{2}(?:-[a-z0-9-]+)?\.wacz$/i;
- const snapshotOrder=(a,b)=>Number(b.size||0)-Number(a.size||0)||a.name.localeCompare(b.name);
+ const snapshotVersion=n=>{const m=n.match(/-(\d+)\.wacz$/);return m?Number(m[1]):0;};
+ const snapshotOrder=(a,b)=>snapshotVersion(b.name)-snapshotVersion(a.name)||Number(b.size||0)-Number(a.size||0)||b.name.localeCompare(a.name);
  const fmt=d=>new Intl.DateTimeFormat('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));
  function pageUrl(){const fromHash=new URLSearchParams(location.hash.replace(/^#/,'')).get('url');return fromHash||currentUrl||urlInput.value||site+'grafik.htm';}
  function renderTimeline(){
