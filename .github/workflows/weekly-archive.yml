@@ -246,6 +246,33 @@ jobs:
           print(f"Validated WACZ: {size} bytes")
           PY
           python3 scripts/verify_wacz_page_coverage.py "$TARGET" --audit "$AUDIT"
+          QUALITY_INDEX="$RUNNER_TEMP/wacz-quality-index.json"
+          python3 - "$TARGET" "$QUALITY_INDEX" <<'PY'
+          import json,os,sys
+          from pathlib import Path
+          archive=Path(sys.argv[1])
+          Path(sys.argv[2]).write_text(json.dumps([{"name":archive.name,"size":archive.stat().st_size}]),encoding="utf-8")
+          PY
+          python3 scripts/audit_wacz_quality.py --archives "$RUNNER_TEMP" --index "$QUALITY_INDEX" --output "$RUNNER_TEMP/wacz-quality.json"
+          python3 - "$RUNNER_TEMP/wacz-quality.json" "$AUDIT" <<'PY'
+          import json,sys
+          quality=json.load(open(sys.argv[1],encoding="utf-8"))
+          audit=json.load(open(sys.argv[2],encoding="utf-8"))
+          if len(quality.get("snapshots",[]))!=1:
+              raise SystemExit("Expected exactly one newly captured WACZ quality result")
+          snapshot=quality["snapshots"][0]
+          blocking_prefixes=("missing-wacz-index","invalid-or-empty-wacz-index","fewer-http-responses-than-page-records","external-revisit-dependencies","unresolved-revisit-dependencies")
+          blocking=[warning for warning in snapshot.get("warnings",[]) if warning.startswith(blocking_prefixes)]
+          if snapshot.get("status")=="failed" or blocking:
+              raise SystemExit(f"WACZ quality gate failed: errors={snapshot.get('errors')}, blockingWarnings={blocking}")
+          expected=set(audit.get("captured_urls",[]))
+          response_urls={row.get("url") for row in snapshot.get("responseRecordKeys",[]) if row.get("url")}
+          revisit_urls={row.get("url") for row in snapshot.get("revisitReferences",[]) if row.get("url")}
+          missing=sorted(expected-(response_urls|revisit_urls))
+          if missing:
+              raise SystemExit("WACZ lacks WARC response/revisit records for audited pages: "+", ".join(missing[:20]))
+          print(f"WACZ quality gate passed: {snapshot['uniquePages']} indexed pages; {snapshot['httpResponses']} HTTP responses; {snapshot['revisitRecords']} revisits.")
+          PY
           echo "path=$TARGET" >> "$GITHUB_OUTPUT"
           echo "date=$DATE" >> "$GITHUB_OUTPUT"
           echo "size=$(stat -c%s "$TARGET")" >> "$GITHUB_OUTPUT"
