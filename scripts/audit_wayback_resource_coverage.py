@@ -14,11 +14,28 @@ class ResourceParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.refs=set()
+        self.in_script=False
+        self.in_style=False
+    def handle_endtag(self,tag):
+        if tag.lower()=="script": self.in_script=False
+        if tag.lower()=="style": self.in_style=False
+    def handle_data(self,data):
+        if self.in_style:
+            self.refs.update(re.findall(r"url\(\s*['\"]?([^)'\"]+)",data,re.I))
+        if self.in_script:
+            self.refs.update(re.findall(r"""['"]([^'"]+\.(?:gif|jpe?g|png|webp|svg|css|js)(?:[?#][^'"]*)?)['"]""",data,re.I))
     def handle_starttag(self,tag,attrs):
-        values=dict(attrs)
         tag=tag.lower()
+        if tag=="script": self.in_script=True
+        if tag=="style": self.in_style=True
         if tag in RESOURCE_TAGS and values.get("src"):
             self.refs.add(values["src"])
+        if values.get("srcset"):
+            self.refs.update(x.strip().split()[0] for x in values["srcset"].split(",") if x.strip())
+        if tag=="video" and values.get("poster"):
+            self.refs.add(values["poster"])
+        if tag in {"object","embed"} and values.get("data"):
+            self.refs.add(values["data"])
         if tag=="link" and values.get("href"):
             rel=set((values.get("rel") or "").lower().split())
             if rel & RESOURCE_LINK_RELS:
@@ -49,28 +66,36 @@ def audit(report_path:Path,payload_dir:Path):
     captured={r.get("original","").split("#",1)[0] for r in rows if r.get("original")}
     pages=[r for r in rows if r.get("http_status")=="200" and (r.get("mimetype")=="text/html" or r.get("content_type","").lower().startswith("text/html"))]
     missing=[]
-    total=0
+    external=[]
+    same_origin_total=0
     for row in pages:
         parser=ResourceParser()
         parser.feed(read_html(row,payload_dir))
         for ref in sorted(parser.refs):
             absolute=urljoin(row["original"],ref)
             parsed=urlsplit(absolute)
-            if parsed.scheme not in {"http","https"} or parsed.hostname not in HOSTS:
+            if parsed.scheme not in {"http","https"} or not parsed.hostname:
                 continue
             clean=absolute.split("#",1)[0]
-            total+=1
-            if clean not in captured:
-                missing.append({"page":row["original"],"resource":clean})
-    unique_missing={ (x["page"],x["resource"]) for x in missing }
+            if parsed.hostname.lower() in HOSTS:
+                same_origin_total+=1
+                if clean not in captured:
+                    missing.append({"page":row["original"],"resource":clean})
+            else:
+                external.append({"page":row["original"],"resource":clean})
+    unique_missing={(x["page"],x["resource"]) for x in missing}
     missing_rows=[{"page":p,"resource":u} for p,u in sorted(unique_missing)]
+    unique_external={(x["page"],x["resource"]) for x in external}
+    external_rows=[{"page":p,"resource":u} for p,u in sorted(unique_external)]
     return {
         "schemaVersion":1,
         "htmlPageCount":len(pages),
         "capturedUrlCount":len(captured),
-        "sameOriginResourceReferenceCount":total,
+        "sameOriginResourceReferenceCount":same_origin_total,
         "missingReferenceCount":len(missing_rows),
         "missingReferences":missing_rows,
+        "externalReferenceCount":len(external_rows),
+        "externalReferences":external_rows,
         "complete":not missing_rows,
     }
 
