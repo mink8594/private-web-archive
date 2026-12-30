@@ -30,6 +30,51 @@ class ReplayManifestTests(unittest.TestCase):
             self.assertEqual(manifest["resources"][1]["crawlId"],"crawl-source")
             self.assertEqual(manifest["resources"][1]["hash"],hashlib.sha256(b"source-wacz").hexdigest())
             self.assertEqual(manifest["resources"][1]["path"],"../source.wacz")
+    def test_includes_declared_and_revisit_dependencies_recursively_in_deterministic_order(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);archives,ip,qp=self.setup_fixture(root)
+            (archives/"third.wacz").write_bytes(b"third-wacz")
+            (archives/"fourth.wacz").write_bytes(b"fourth-wacz")
+            index=json.loads(ip.read_text())
+            index.extend([{"name":"third.wacz","size":10},{"name":"fourth.wacz","size":11}])
+            ip.write_text(json.dumps(index))
+            quality=json.loads(qp.read_text())
+            source=quality["snapshots"][1]
+            source["declaredDependencies"]=[{"filename":"third.wacz"}]
+            source["revisitResolution"]["externalSources"]=["fourth.wacz"]
+            quality["snapshots"].extend([
+                {"name":"third.wacz","crawlId":"crawl-third","declaredDependencies":[],"revisitResolution":{"externalSources":[],"unresolvedCount":0}},
+                {"name":"fourth.wacz","crawlId":"crawl-fourth","declaredDependencies":[],"revisitResolution":{"externalSources":[],"unresolvedCount":0}},
+            ])
+            qp.write_text(json.dumps(quality))
+            out=archives/"replay-manifests"
+            built=MOD.build(archives,ip,qp,out)
+            self.assertEqual(built,["main.wacz.json"])
+            manifest=json.loads((out/"main.wacz.json").read_text())
+            self.assertEqual([x["name"] for x in manifest["resources"]],[
+                "main.wacz","fourth.wacz","third.wacz","source.wacz"
+            ])
+
+    def test_does_not_invent_missing_crawl_id_and_removes_stale_manifest(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);archives,ip,qp=self.setup_fixture(root)
+            quality=json.loads(qp.read_text())
+            quality["snapshots"][1]["crawlIds"]=[]
+            qp.write_text(json.dumps(quality))
+            out=archives/"replay-manifests";out.mkdir()
+            stale=out/"main.wacz.json";stale.write_text('{"resources":[]}')
+            self.assertEqual(MOD.build(archives,ip,qp,out),[])
+            self.assertFalse(stale.exists())
+
+    def test_rejects_quality_snapshot_path_traversal(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);archives,ip,qp=self.setup_fixture(root)
+            quality=json.loads(qp.read_text())
+            quality["snapshots"][0]["name"]="../outside.wacz"
+            qp.write_text(json.dumps(quality))
+            with self.assertRaisesRegex(ValueError,"invalid or unindexed quality snapshot"):
+                MOD.build(archives,ip,qp,archives/"replay-manifests")
+
     def test_refuses_manifest_with_unresolved_revisit_dependencies(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);archives,ip,qp=self.setup_fixture(root)
