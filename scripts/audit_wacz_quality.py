@@ -27,16 +27,24 @@ def parse_warc_responses(payload):
         except ValueError: break
         body_start=end+4;body_end=body_start+length
         if body_end>len(payload): break
-        if fields.get("warc-type","").lower()=="response":
+        record_type=fields.get("warc-type","").lower()
+        if record_type=="response":
             body=payload[body_start:body_end]
-            match=re.search(rb"HTTP/\d(?:\.\d)?\s+(\d{3})",body)
+            match=re.search(rb"HTTP/\\d(?:\\.\\d)?\\s+(\\d{3})",body)
             if match:
-                ctype_match=re.search(rb"(?im)^Content-Type:\s*([^\r\n]+)",body)
-                http_end=body.find(b"\r\n\r\n")
+                ctype_match=re.search(rb"(?im)^Content-Type:\\s*([^\\r\\n]+)",body)
+                http_end=body.find(b"\\r\\n\\r\\n")
                 payload_body=body[http_end+4:] if http_end>=0 else body
-                found.append({"url":fields.get("warc-target-uri",""),"status":int(match.group(1)),
+                found.append({"recordType":"response","url":fields.get("warc-target-uri",""),"status":int(match.group(1)),
                               "contentType":ctype_match.group(1).decode("latin-1").strip().lower() if ctype_match else "",
                               "sha256":hashlib.sha256(payload_body).hexdigest()})
+        elif record_type=="revisit":
+            found.append({"recordType":"revisit","url":fields.get("warc-target-uri",""),
+                          "refersTo":fields.get("warc-refers-to",""),
+                          "refersToTarget":fields.get("warc-refers-to-target-uri",""),
+                          "refersToDate":fields.get("warc-refers-to-date","")})
+        elif record_type:
+            found.append({"recordType":record_type})
         pos=body_end
     return found
 
@@ -56,7 +64,7 @@ def valid_cdxj(raw):
 def inspect(path):
     result={"name":path.name,"exists":path.is_file(),"zipValid":False,"crcValid":False,
             "packageValid":False,"pagesFile":False,"pageRecords":0,"uniquePages":0,
-            "warcFiles":0,"warcGzipValid":False,"httpResponses":0,"httpErrorResponses":0,"httpStatusCounts":{},"failedResourceUrls":[],"resourceHashes":{},"indexFiles":[],"indexValid":False,"errors":[],"warnings":[]}
+            "warcFiles":0,"warcGzipValid":False,"warcRecordTypes":{},"revisitRecords":0,"revisitReferences":[],"httpResponses":0,"httpErrorResponses":0,"httpStatusCounts":{},"failedResourceUrls":[],"resourceHashes":{},"indexFiles":[],"indexValid":False,"errors":[],"warnings":[]}
     if not path.is_file():
         result["errors"].append("missing-file"); result["status"]="failed"; return result
     try:
@@ -101,8 +109,14 @@ def inspect(path):
                 except Exception:
                     gzip_ok=False; result["errors"].append("invalid-warc-gzip:"+name)
             result["warcGzipValid"]=gzip_ok and bool(warcs)
-            result["httpResponses"]=len(responses)
+            result["httpResponses"]=sum(1 for row in responses if "status" in row)
             for row in responses:
+                record_type=row.get("recordType","response")
+                result["warcRecordTypes"][record_type]=result["warcRecordTypes"].get(record_type,0)+1
+                if record_type=="revisit":
+                    result["revisitRecords"]+=1
+                    result["revisitReferences"].append({key:row.get(key,"") for key in ("url","refersTo","refersToTarget","refersToDate")})
+                if "status" not in row: continue
                 code=str(row["status"]);result["httpStatusCounts"][code]=result["httpStatusCounts"].get(code,0)+1
                 if row["url"] and row.get("sha256"):
                     result["resourceHashes"][row["url"]]=row["sha256"]
