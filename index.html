@@ -26,6 +26,7 @@
 @media(max-width:1000px){.year-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:700px){.year-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:540px){.year-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.month-days{gap:3px}.day{font-size:11px}}
+@media(max-width:380px){.year-grid{grid-template-columns:1fr}.month-card{padding:9px}.month-title{font-size:14px}.weekday{font-size:11px}.day{font-size:13px}}
 .legend,.notice,.meta{color:var(--muted);font-size:13px}
 .legend{flex-wrap:wrap}.day-count-legend{font-size:11px;color:var(--muted)}.legend{display:flex;gap:8px;align-items:center;margin-top:12px}
 .dot{width:11px;height:11px;border-radius:3px;background:#e6f4ea;border:1px solid #c4e3ce}
@@ -55,6 +56,7 @@ const API='./archives/index.json';
 let archives=[],years=[],yearIndex=0,selected=null;
 const grid=document.getElementById('yearGrid'),title=document.getElementById('yearTitle'),statusEl=document.getElementById('status');
 const pad=n=>String(n).padStart(2,'0');
+function copyWord(n){return n===1?'kopia':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'kopie':'kopii';}
 function replayLink(a,url){return new URL('replay.html?file='+encodeURIComponent(a.name)+(url?'&url='+encodeURIComponent(url):''),location.href).href;}
 function render(){
  grid.replaceChildren();
@@ -78,7 +80,7 @@ function render(){
    const date=year+'-'+pad(m)+'-'+pad(d),copies=byDate.get(date)||[],a=copies[0],b=document.createElement('button');
    b.type='button';b.className='day'+(copies.length?' available':'')+(date===selected?' selected':'');b.textContent=d;b.disabled=!copies.length;
    b.setAttribute('aria-label',copies.length?'Otwórz najnowszą migawkę z '+date+'. Liczba kopii: '+copies.length:'Brak migawki '+date);
-   if(copies.length){b.title=date+' — '+copies.length+(copies.length===1?' kopia':' kopie/kopii');if(copies.length>1){const badge=document.createElement('span');badge.className='day-count';badge.textContent=copies.length>99?'99+':copies.length;badge.setAttribute('aria-hidden','true');b.append(badge);}b.addEventListener('click',()=>choose(a));}
+   if(copies.length){b.title=date+' — '+copies.length+' '+copyWord(copies.length);if(copies.length>1){const badge=document.createElement('span');badge.className='day-count';badge.textContent=copies.length>99?'99+':copies.length;badge.setAttribute('aria-hidden','true');b.append(badge);}b.addEventListener('click',()=>choose(a));}
    days.append(b);
   }
   card.append(days);grid.append(card);
