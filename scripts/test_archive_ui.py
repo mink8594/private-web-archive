@@ -23,7 +23,8 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("@media(max-width:1000px)", INDEX)
         self.assertIn("@media(max-width:700px)", INDEX)
         self.assertIn("@media(max-width:540px)", INDEX)
-        self.assertNotRegex(INDEX, r"@media\(max-width:600px\)[^}]*\.day\{[^}]*min-height:39px")
+        self.assertNotIn(".day{min-height:39px}", INDEX)
+        self.assertNotIn(".day{aspect-ratio:1/1;min-width:0;min-height:39px", INDEX)
 
     def test_replay_has_calendar_return_link_and_full_viewport(self):
         self.assertIn('id="archiveHome"', REPLAY)
