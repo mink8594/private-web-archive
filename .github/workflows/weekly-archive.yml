@@ -348,7 +348,7 @@ jobs:
               "crawlId": crawl_id,
           }
           Path("archives/multiwacz.json").write_text(
-              json.dumps({"resources":[resource]}, ensure_ascii=False, indent=2) + "\\n"
+              json.dumps({"resources":[resource]}, ensure_ascii=False, indent=2) + "\n"
           )
           print(f"Standalone manifest created for {archive.name}; legacy archives remain standalone.")
 
