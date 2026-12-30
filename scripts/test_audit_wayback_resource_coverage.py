@@ -38,6 +38,19 @@ class ResourceCoverageTests(unittest.TestCase):
             self.assertEqual(result["missingReferenceCount"],1)
             self.assertTrue(result["missingReferences"][0]["resource"].endswith("/button3.jpg"))
 
+    def test_srcset_parser_preserves_data_urls_and_extracts_real_candidates(self):
+        refs=MOD.parse_srcset("data:image/png;base64,AAAA 1x, /images/real.jpg 2x")
+        self.assertIn("data:image/png;base64,AAAA",refs)
+        self.assertIn("/images/real.jpg",refs)
+        self.assertEqual(len(refs),2)
+
+    def test_html_parser_discovers_social_preview_and_svg_resources(self):
+        parser=MOD.ResourceParser()
+        parser.feed('<meta property="og:image" content="/social.jpg"><svg><image xlink:href="/vector-image.png"></image></svg><input type="image" src="/submit.gif">')
+        self.assertIn("/social.jpg",parser.refs)
+        self.assertIn("/vector-image.png",parser.refs)
+        self.assertIn("/submit.gif",parser.refs)
+
     def test_scans_inline_css_and_script_resource_literals(self):
         parser=MOD.ResourceParser()
         parser.feed('<style>.hero{background:url("css-bg.jpg")}</style><script>var icon="js-icon.gif";</script>')
