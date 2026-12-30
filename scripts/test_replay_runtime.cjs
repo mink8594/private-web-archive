@@ -19,7 +19,7 @@ async function verifyReplay(browser, file, archivedUrl, label) {
   page.on("pageerror", error => errors.push(error.message));
   const target = new URL("replay.html", base);
   target.searchParams.set("file", file);
-  target.hash = new URLSearchParams({ url: archivedUrl }).toString();
+  target.searchParams.set("url", archivedUrl);
   await page.goto(target.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForFunction(() => {
     const el = document.querySelector("replay-web-page");
