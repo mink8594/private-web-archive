@@ -15,7 +15,7 @@ from select_wayback_resources import select as select_resources
 from validate_wayback_payloads import validate
 from audit_wayback_resource_coverage import audit
 
-FIELDS=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result","mimetype"]
+FIELDS=["label","timestamp","original","capture_original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result","mimetype"]
 USER_AGENT="KopiaStronyResearch/1.0 (read-only exact Wayback capture acquisition)"
 
 def capture_url(timestamp:str,original:str)->str:
@@ -36,7 +36,7 @@ def response_metadata(response):
     return memento,origin_code,content_type
 
 def acquire_one(row,root:Path,delay:float,timeout:int,retries:int):
-    label=row["label"];url=capture_url(row["timestamp"],row["original"])
+    label=row["label"];url=capture_url(row["timestamp"],row.get("capture_original") or row["original"])
     if delay: time.sleep(delay)
     last_error=None
     for attempt in range(retries+1):
@@ -82,6 +82,7 @@ def acquire_one(row,root:Path,delay:float,timeout:int,retries:int):
         result="rejected"
     return {
         "label":label,"timestamp":row["timestamp"],"original":row["original"],
+        "capture_original":row.get("capture_original") or row["original"],
         "expected_digest":row["expected_digest"],"http_status":row["http_status"],
         "content_type":content_type,"bytes":str(len(body)),
         "sha256":hashlib.sha256(body).hexdigest() if body else "",
