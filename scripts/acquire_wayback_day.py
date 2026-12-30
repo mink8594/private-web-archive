@@ -112,7 +112,6 @@ def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=
 
     all_resource_rows=[]
     acquired_keys=set()
-    latest_unresolved=[]
     selection_rounds=[]
     final_validation=page_validation
     final_coverage=page_coverage
@@ -135,11 +134,6 @@ def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=
             acquired_keys.add(identity)
 
         round_unresolved=list(selection.get("unresolved",[]))
-        round_unresolved.extend(
-            item for item in selection.get("unresolved",[])
-            if item.get("reason")=="resource-cap-exceeded"
-        )
-        latest_unresolved=round_unresolved
         selection_rounds.append({
             "round":round_index+1,
             "candidateCount":len(selection.get("resources",[])),
