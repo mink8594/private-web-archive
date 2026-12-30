@@ -34,7 +34,7 @@ button{cursor:pointer}
 #detailPanel.open{display:flex}
 #coverage{font-size:12px;color:var(--muted)}
 #pageSearch,#pageSelect{height:30px;min-width:190px;max-width:340px;flex:1;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);padding:4px 8px}
-#historyResults{display:flex;gap:5px;flex-wrap:wrap;width:100%;max-height:100px;overflow:auto}
+#historyResults{display:flex;gap:5px;flex-wrap:wrap;width:100%;max-height:100px;overflow:auto}#coverageDetails{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:12px}#pageQuickSearch{height:30px;min-width:190px;max-width:340px;flex:1;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);padding:4px 8px}#helpDialog{border:1px solid var(--line);border-radius:10px;max-width:420px;width:calc(100% - 32px);background:var(--panel);color:var(--ink);padding:16px}#helpDialog::backdrop{background:#10182899}#helpDialog h2{font-size:16px;margin:0 0 10px}#helpDialog table{width:100%;border-collapse:collapse}#helpDialog td{padding:5px;border-bottom:1px solid var(--line)}#helpDialog kbd{border:1px solid var(--line);border-radius:4px;padding:2px 5px;background:var(--bg)}
 .history-item{border:1px solid var(--line);background:var(--soft);color:var(--accent);border-radius:5px;padding:4px 7px}
 @media(max-width:850px){#toolbar{flex-wrap:wrap}#themeToggle{margin-left:0}#snapshotSelect{max-width:160px}#timeline{flex-wrap:wrap}#monthline{flex-basis:100%}}
 @media(max-width:520px){#archiveHeader{padding:5px;gap:4px}#toolbar{gap:4px}#archiveHome{font-size:11px;padding:3px 6px}#dateLabel{font-size:15px}#copyLabel{font-size:10px}#snapshotSelect{max-width:120px;min-width:95px;font-size:11px}.tool{padding:3px 6px;font-size:11px}#monthline{gap:2px} .month{height:32px}.month-label{font-size:9px}.month-bars{height:7px}}
@@ -60,10 +60,14 @@ button{cursor:pointer}
  </div>
  <section id="detailPanel" aria-label="Szczegóły archiwum">
   <div id="coverage" role="status">Status archiwum: sprawdzanie…</div>
-  <select id="pageSelect" aria-label="Podstrony dostępne w tej migawce"><option value="">Podstrony tej migawki…</option></select><input id="pageSearch" placeholder="Szukaj historii podstrony…" aria-label="Szukaj historii podstrony">
+  <button class="tool" id="coverageDetailsToggle" type="button" aria-expanded="false">Szczegóły audytu</button>
+  <div id="coverageDetails" hidden></div>
+  <select id="pageSelect" aria-label="Podstrony dostępne w tej migawce"><option value="">Podstrony tej migawki…</option></select><input id="pageQuickSearch" list="pageSuggestions" placeholder="Przejdź do podstrony…" aria-label="Przejdź do podstrony"><datalist id="pageSuggestions"></datalist><input id="pageSearch" placeholder="Szukaj historii podstrony…" aria-label="Szukaj historii podstrony">
+  <button class="tool" id="helpToggle" type="button" title="Skróty klawiaturowe">?</button>
   <div id="historyResults"></div>
  </section>
 </header>
+<dialog id="helpDialog"><h2>Skróty i obsługa archiwum</h2><table><tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Starsza / nowsza migawka</td></tr><tr><td><kbd>Home</kbd></td><td>Najnowsza migawka</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>Otwórz wyszukiwanie historii</td></tr><tr><td><kbd>Esc</kbd></td><td>Zamknij panel</td></tr><tr><td>Wybór podstrony</td><td>Przejście do strony zapisanej w kopii</td></tr></table><p><button class="tool" id="helpClose" type="button">Zamknij</button></p></dialog>
 <div id="viewerHost"></div>
 <script>
 (async()=>{
@@ -109,22 +113,32 @@ button{cursor:pointer}
   sameDay.forEach((x)=>{const o=document.createElement('option');o.value=x.name;const m=meta(x.name);o.textContent=fmtTime(m.capturedAt)+' · '+(m.pageCount||'—')+' podstr.';sel.append(o);});
   if(active)sel.value=active.name;
  }
+ function currentPages(){const active=meta(items[current]?.name);return [...new Set((active.pages||[]).filter(u=>typeof u==='string'&&u.startsWith(site)))].sort((a,b)=>a.localeCompare(b));}
  function renderPageSelect(){
   const sel=document.getElementById('pageSelect');sel.replaceChildren();
-  const active=meta(items[current]?.name),pages=[...new Set((active.pages||[]).filter(u=>typeof u==='string'&&u.startsWith(site)))].sort((a,b)=>a.localeCompare(b));
+  const pages=currentPages();
   const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=pages.length?'Podstrony tej migawki…':'Brak listy podstron';sel.append(placeholder);
   pages.forEach(u=>{const o=document.createElement('option');o.value=u;try{o.textContent=new URL(u).pathname.replace(/^\//,'')||'/';}catch(e){o.textContent=u;}o.title=u;sel.append(o);});
   sel.value=pages.includes(currentUrl)?currentUrl:'';
   sel.disabled=!pages.length;
+  const list=document.getElementById('pageSuggestions');list.replaceChildren();pages.forEach(u=>{const o=document.createElement('option');o.value=u;try{o.label=new URL(u).pathname.replace(/^\\//,'')||'/';}catch(e){}list.append(o);});
+  const quick=document.getElementById('pageQuickSearch');quick.value=pages.includes(currentUrl)?currentUrl:'';
+  quick.disabled=!pages.length;
  }
  function renderCoverage(){
-  const m=meta(items[current]?.name),el=document.getElementById('coverage');
-  if(!m.metadataAvailable){el.textContent=m.auditComplete===true?'Audyt dnia: kompletne ('+(m.auditCapturedCount||'—')+'/'+(m.auditDiscoveredCount||'—')+' stron). Dokładny czas i lista stron tej konkretnej kopii pojawią się po odczytaniu metadanych WACZ.':m.auditComplete===false?'Audyt dnia wykrył braki; szczegóły są w raporcie archiwum. Metadane tej kopii nie są jeszcze dostępne.':'Metadane tej kopii nie są jeszcze dostępne.';return;}
-  let s='WACZ: '+(m.pageCount||0)+' podstron.';
-  if(m.auditComplete===true)s+=' Audyt dnia: kompletne ('+(m.auditCapturedCount||m.pageCount)+' zapisanych stron).';
-  else if(m.auditComplete===false)s+=' Audyt dnia: wykryto braki ('+(m.auditMissingCount||0)+' do ponowienia).';
-  else s+=' Brak raportu kompletności dla tego dnia.';
-  el.textContent=s;
+  const m=meta(items[current]?.name),el=document.getElementById('coverage'),details=document.getElementById('coverageDetails'),toggle=document.getElementById('coverageDetailsToggle');
+  const count=Number(m.pageCount||0),audit=m.auditComplete===true?'Audyt dnia: kompletny':m.auditComplete===false?'Audyt dnia: wykryto braki':'Audyt dnia: brak raportu';
+  el.textContent=m.metadataAvailable?'Metadane kopii dostępne · '+count+' zapisanych podstron · '+audit:'Metadane tej kopii nie są dostępne · '+audit;
+  const rows=[];
+  rows.push('<strong>Zakres informacji</strong>: liczba stron dotyczy tej konkretnej kopii; wynik audytu dotyczy całego dnia.');
+  if(m.metadataAvailable)rows.push('Podstrony w WACZ: '+count);
+  if(m.auditCapturedCount!=null||m.auditDiscoveredCount!=null)rows.push('Audyt dzienny: '+(m.auditCapturedCount??'—')+' zapisanych / '+(m.auditDiscoveredCount??'—')+' wykrytych');
+  if(m.auditMissingCount!=null)rows.push('Brakujące podstrony: '+m.auditMissingCount);
+  if(m.auditSkippedCount!=null)rows.push('Pominięte przez reguły crawlowania: '+m.auditSkippedCount);
+  if(m.auditScope)rows.push('Zakres audytu: '+m.auditScope);
+  if(!m.metadataAvailable)rows.push('Nie można potwierdzić kompletności tej konkretnej kopii na podstawie dostępnych metadanych.');
+  details.replaceChildren();rows.forEach((line,i)=>{const p=document.createElement('div');p.textContent=line;details.append(p);});
+  toggle.hidden=rows.length===0;
  }
  function renderHistory(query){
   const out=document.getElementById('historyResults');out.replaceChildren();
@@ -137,7 +151,7 @@ button{cursor:pointer}
  }
  function mount(index,url){
   current=index;currentUrl=url||site+'grafik.htm';
-  try{localStorage.setItem('archive-last-url',currentUrl);}catch(e){}
+  try{localStorage.setItem('archive-last-url',currentUrl);localStorage.setItem('archive-last-file',items[index].name);}catch(e){}
   host.replaceChildren();
   viewer=document.createElement('replay-web-page');viewer.setAttribute('replayBase','./replay/');viewer.setAttribute('embed','replayonly');
   viewer.setAttribute('source',new URL('./archives/'+encodeURIComponent(items[index].name),location.href).href);viewer.setAttribute('url',currentUrl);viewer.setAttribute('deepLink','');
@@ -151,6 +165,12 @@ button{cursor:pointer}
  document.getElementById('historyToggle').addEventListener('click',()=>{panel.classList.toggle('open');if(panel.classList.contains('open'))document.getElementById('pageSearch').focus();});
  document.getElementById('pageSearch').addEventListener('input',e=>renderHistory(e.target.value));
  document.getElementById('pageSelect').addEventListener('change',e=>{if(e.target.value)openAt(current,e.target.value);});
+ document.getElementById('pageQuickSearch').addEventListener('change',e=>{const q=e.target.value.trim();const match=currentPages().find(u=>u===q||u.toLowerCase().endsWith('/'+q.toLowerCase())||u.toLowerCase().includes(q.toLowerCase()));if(match)openAt(current,match);else{e.target.setCustomValidity('Ta podstrona nie występuje w wybranej migawce.');e.target.reportValidity();}});
+ document.getElementById('pageQuickSearch').addEventListener('input',e=>e.target.setCustomValidity(''));
+ document.getElementById('coverageDetailsToggle').addEventListener('click',()=>{const d=document.getElementById('coverageDetails'),open=d.hidden;d.hidden=!open;document.getElementById('coverageDetailsToggle').setAttribute('aria-expanded',String(open));});
+ document.getElementById('helpToggle').addEventListener('click',()=>document.getElementById('helpDialog').showModal());
+ document.getElementById('helpClose').addEventListener('click',()=>document.getElementById('helpDialog').close());
+ document.getElementById('helpDialog').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close();});
  document.getElementById('pageSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){const first=document.querySelector('.history-item');if(first)first.click();}});
 
  document.getElementById('compareToggle').addEventListener('click',()=>{const left=items[current],right=items[current+1]||items[current-1];if(!left||!right||left.name===right.name){alert('Potrzebne są co najmniej dwie różne migawki.');return;}const u=new URL('compare.html',location.href);u.searchParams.set('left',left.name);u.searchParams.set('right',right.name);u.searchParams.set('url',pageUrl());location.href=u.href;});
@@ -171,7 +191,7 @@ button{cursor:pointer}
    return tb.localeCompare(ta)||b.date.localeCompare(a.date)||Number((b.name.match(/-(\\d+)\\.wacz$/)||[])[1]||0)-Number((a.name.match(/-(\\d+)\\.wacz$/)||[])[1]||0);
   });
   if(!items.length)throw new Error('Brak opublikowanych migawek');
-  let ix=items.findIndex(x=>x.name===initial);if(ix<0)ix=0;
+  let ix=items.findIndex(x=>x.name===initial);if(ix<0){try{const remembered=localStorage.getItem('archive-last-file');ix=items.findIndex(x=>x.name===remembered);}catch(e){}}if(ix<0)ix=0;
   if(!params.get('url')){try{const remembered=localStorage.getItem('archive-last-url');if(remembered&&remembered.startsWith(site))currentUrl=remembered;}catch(e){}}
   mount(ix,currentUrl);
  }catch(e){document.getElementById('dateLabel').textContent='Błąd';host.textContent='Nie udało się załadować archiwum: '+e.message+'. Odśwież stronę za chwilę.';}
