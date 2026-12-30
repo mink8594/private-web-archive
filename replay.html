@@ -17,16 +17,16 @@ button{cursor:pointer;font:inherit}#go{height:27px;padding:2px 13px;border:1px s
 .year{border:0;background:transparent;padding:2px 7px;color:var(--blue);font-weight:bold;font-size:16px}
 .year.active{color:#111;background:#ffe95c;font-size:19px}
 .year:disabled{opacity:.35}
-.monthline{height:34px;display:flex;align-items:stretch;gap:2px;overflow:hidden;background:#e6e6e6;padding:2px 0}
-.month{flex:1;min-width:10px;border:1px solid #ccc;background:#fff;position:relative;display:flex;align-items:flex-end;justify-content:center;gap:2px;padding:2px 3px;cursor:default}
+.monthline{height:17px;display:flex;align-items:stretch;gap:1px;overflow:hidden;background:#e6e6e6;padding:1px 0}
+.month{flex:1;min-width:5px;border:1px solid #ccc;background:#fff;position:relative;display:flex;align-items:flex-end;justify-content:center;gap:1px;padding:1px 2px;cursor:default}
 .month.has{cursor:pointer}
 .month.has:hover{background:#fff8cf}
-.month-copy{display:block;flex:1 1 3px;max-width:7px;min-width:2px;height:100%;background:#222}
+.month-copy{display:block;flex:1 1 2px;max-width:4px;min-width:1px;height:100%;background:#222}
 .month.current{outline:2px solid #ffe95c;z-index:1}
 #dateLabel{min-width:90px;text-align:center;font-size:21px;font-weight:bold;color:#222}
-#viewerHost{display:block;width:100%;height:calc(100vh - 88px);min-height:320px}
+#viewerHost{display:block;width:100%;height:calc(100vh - 71px);min-height:320px}
 #viewerHost replay-web-page{display:block;width:100%;height:100%;min-height:320px}
-@media(max-width:600px){#dateLabel{min-width:66px;font-size:17px}.year{padding:2px 5px;font-size:14px}#viewerHost{height:calc(100vh - 88px);min-height:280px}}
+@media(max-width:600px){#dateLabel{min-width:66px;font-size:17px}.year{padding:2px 5px;font-size:14px}#viewerHost{height:calc(100vh - 71px);min-height:280px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/replaywebpage@2.6.0/ui.js"></script>
 </head>
