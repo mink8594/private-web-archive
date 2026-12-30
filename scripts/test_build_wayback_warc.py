@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+import base64,csv,gzip,hashlib,importlib.util,tempfile,unittest
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+SPEC=importlib.util.spec_from_file_location("build_wayback_warc",ROOT/"scripts/build_wayback_warc.py")
+MOD=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(MOD)
+
+class BuildWaybackWarcTests(unittest.TestCase):
+    def make_payload(self,root,redirect=False):
+        body=b"<html><title>Fixture</title></html>"
+        (root/"root.body").write_bytes(body)
+        hdr="HTTP/2 200 OK\r\ncontent-type: text/html\r\nx-archive-orig-content-type: text/html; charset=windows-1250\r\nx-archive-orig-date: Mon, 04 Mar 2024 11:43:39 GMT\r\n\r\n"
+        if redirect: hdr="HTTP/2 302 Found\r\nx-archive-redirect-reason: found capture\r\n\r\n"+hdr
+        (root/"root.headers").write_text(hdr,encoding="latin-1")
+        digest=base64.b32encode(hashlib.sha1(body).digest()).decode().rstrip("=")
+        with (root/"report.tsv").open("w",encoding="utf-8",newline="") as f:
+            w=csv.DictWriter(f,fieldnames=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result"],delimiter="\t")
+            w.writeheader();w.writerow({"label":"root","timestamp":"20240304114339","original":"https://taniecerotycznygdansk.pl/","expected_digest":digest,"http_status":"200","content_type":"text/html","memento_datetime":"Mon, 04 Mar 2024 11:43:39 GMT"})
+    def test_builds_gzip_warc_with_exact_target_and_capture_date(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);self.make_payload(root)
+            output=root/"sample.warc.gz"
+            result=MOD.build(root/"report.tsv",root,output)
+            self.assertEqual(result["recordCount"],1)
+            raw=gzip.decompress(output.read_bytes())
+            self.assertIn(b"WARC-Type: response",raw)
+            self.assertIn(b"WARC-Date: 2024-03-04T11:43:39Z",raw)
+            self.assertIn(b"WARC-Target-URI: https://taniecerotycznygdansk.pl/",raw)
+            self.assertTrue(raw.endswith(b"\r\n\r\n"))
+    def test_refuses_fallback_redirect(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);self.make_payload(root,redirect=True)
+            with self.assertRaises(ValueError):
+                MOD.build(root/"report.tsv",root,root/"bad.warc.gz")
+
+if __name__=="__main__":unittest.main(verbosity=2)
