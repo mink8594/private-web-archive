@@ -144,5 +144,19 @@ class PayloadValidationTests(unittest.TestCase):
             result=MOD.validate(report,root)
             self.assertIn("wayback-fallback-redirect",result["payloads"][0]["errors"])
 
+
+    def test_accepts_www_and_bare_host_alias_with_same_path(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);report=self.make_case(root)
+            with report.open(encoding="utf-8",newline="") as stream:
+                rows=list(csv.DictReader(stream,delimiter="\\t"))
+            rows[0]["capture_original"]="https://www.taniecerotycznygdansk.pl/"
+            with report.open("w",encoding="utf-8",newline="") as stream:
+                writer=csv.DictWriter(stream,fieldnames=rows[0].keys(),delimiter="\\t")
+                writer.writeheader();writer.writerows(rows)
+            result=MOD.validate(report,root)
+            self.assertEqual(result["verifiedCount"],1)
+            self.assertEqual(result["rejectedCount"],0)
+
 if __name__=="__main__":
     unittest.main(verbosity=2)
