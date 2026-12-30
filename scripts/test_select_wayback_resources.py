@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+import csv,importlib.util,json,tempfile,unittest
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+SPEC=importlib.util.spec_from_file_location("select_wayback_resources",ROOT/"scripts/select_wayback_resources.py")
+MOD=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(MOD)
+
+class SelectWaybackResourcesTests(unittest.TestCase):
+    def test_selects_nearest_capture_and_prefers_200_on_equal_distance(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            cdx={"ok":True,"records":[
+                {"timestamp":"20240303120000","original":"https://taniecerotycznygdansk.pl/logo.gif","statuscode":"200","mimetype":"image/gif","digest":"A"*32},
+                {"timestamp":"20240305120000","original":"https://taniecerotycznygdansk.pl/logo.gif","statuscode":"404","mimetype":"text/html","digest":"B"*32},
+            ]}
+            (root/"cdx.json").write_text(json.dumps(cdx),encoding="utf-8")
+            (root/"coverage.json").write_text(json.dumps({"missingReferences":[{"page":"https://taniecerotycznygdansk.pl/","resource":"https://taniecerotycznygdansk.pl/logo.gif"}]}),encoding="utf-8")
+            with (root/"pages.tsv").open("w",encoding="utf-8",newline="") as stream:
+                writer=csv.DictWriter(stream,fieldnames=["label","timestamp","original"],delimiter="\t")
+                writer.writeheader();writer.writerow({"label":"page-0","timestamp":"20240304120000","original":"https://taniecerotycznygdansk.pl/"})
+            result=MOD.select(root/"cdx.json",root/"coverage.json",root/"pages.tsv",90)
+            self.assertEqual(result["selectedResourceCount"],1)
+            self.assertEqual(result["resources"][0]["http_status"],"200")
+            self.assertEqual(result["unresolvedCount"],0)
+    def test_reports_resources_without_a_nearby_capture_as_unresolved(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            (root/"cdx.json").write_text(json.dumps({"ok":True,"records":[]}),encoding="utf-8")
+            (root/"coverage.json").write_text(json.dumps({"missingReferences":[{"page":"https://taniecerotycznygdansk.pl/","resource":"https://taniecerotycznygdansk.pl/missing.gif"}]}),encoding="utf-8")
+            with (root/"pages.tsv").open("w",encoding="utf-8",newline="") as stream:
+                writer=csv.DictWriter(stream,fieldnames=["label","timestamp","original"],delimiter="\t")
+                writer.writeheader();writer.writerow({"label":"page-0","timestamp":"20240304120000","original":"https://taniecerotycznygdansk.pl/"})
+            result=MOD.select(root/"cdx.json",root/"coverage.json",root/"pages.tsv",30)
+            self.assertEqual(result["selectedResourceCount"],0)
+            self.assertEqual(result["unresolvedCount"],1)
+
+if __name__=="__main__":unittest.main(verbosity=2)
