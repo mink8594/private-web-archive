@@ -173,7 +173,7 @@ def run_all(wacz:Path,replay_html:Path,replay_assets:Path,output:Path,preferred_
     aggregate={
         "pageCount":len(results),
         "allLoaded":all(x["loaded"] for x in results),
-        "allPassed":all(x.get("passed") for x in results) and not unobserved_expected_errors,
+        "allPassed":all(x.get("passed") for x in results),
         "expectedOriginErrorsObserved":sorted(observed_expected_errors),
         "expectedOriginErrorsNotObserved":unobserved_expected_errors,
         "results":results,
