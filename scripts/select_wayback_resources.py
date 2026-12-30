@@ -20,7 +20,7 @@ def url_variants(url):
     host=parsed.hostname or ""
     other_host=host[4:] if host.startswith("www.") else "www."+host
     path_variants=[(parsed.path,0)]
-    suffix=re.search(r"(\\.[A-Za-z0-9]+)$",parsed.path)
+    suffix=re.search(r"(\.[A-Za-z0-9]+)$",parsed.path)
     if suffix:
         ext=suffix.group(1)
         alternate=ext.upper() if ext==ext.lower() else ext.lower()
