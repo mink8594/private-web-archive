@@ -77,6 +77,8 @@ def main():
             except (OSError,zipfile.BadZipFile):
                 pass
         audit=audits.get(item.get("date",""),{})
+        if not metadata and isinstance(audit.get("captured_urls"),list):
+            urls.update(audit["captured_urls"])
         snapshots.append({
             "name":name,
             "date":item.get("date"),
