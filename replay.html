@@ -135,7 +135,7 @@ button{cursor:pointer}
   if(m.auditCapturedCount!=null||m.auditDiscoveredCount!=null)rows.push('Audyt dzienny: '+(m.auditCapturedCount??'—')+' zapisanych / '+(m.auditDiscoveredCount??'—')+' wykrytych');
   if(m.auditMissingCount!=null)rows.push('Brakujące podstrony w audycie dziennym: '+m.auditMissingCount);
   const quality=m.qualityStatus;
-  rows.push('Integralność pliku WACZ: '+(quality==='healthy'?'kontrole techniczne zaliczone':quality==='failed'?'wykryto problem techniczny': 'niezweryfikowana'));
+  rows.push('Integralność pliku WACZ: '+(quality==='healthy'?'kontrole techniczne zaliczone':quality==='healthy-with-warnings'?'kontrole zaliczone z ostrzeżeniami':quality==='failed'?'wykryto problem techniczny': 'niezweryfikowana'));
   if(m.qualityChecks)rows.push('Kontrole WACZ: ZIP/CRC '+(m.qualityChecks.crcValid?'OK':'—')+' · datapackage '+(m.qualityChecks.packageValid?'OK':'—')+' · WARC gzip '+(m.qualityChecks.warcGzipValid?'OK':'—')+' · indeks CDXJ '+(m.qualityChecks.cdxjFiles?'obecny':'brak'));
   (m.qualityErrors||[]).forEach(x=>rows.push('Błąd WACZ: '+x));
   (m.qualityWarnings||[]).forEach(x=>rows.push('Ostrzeżenie WACZ: '+x));
