@@ -26,7 +26,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: wayback-staging-validation
+  group: wayback-staging-validation-replay-fix
   cancel-in-progress: false
 
 jobs:
