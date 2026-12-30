@@ -9,11 +9,28 @@ from urllib.parse import urljoin,urlsplit
 
 HOSTS={"taniecerotycznygdansk.pl","www.taniecerotycznygdansk.pl"}
 NON_DOCUMENT_SUFFIXES={".jpg",".jpeg",".png",".gif",".webp",".svg",".ico",".css",".js",".xml",".json",".pdf",".woff",".woff2",".ttf",".eot",".mp4",".mp3",".zip",".swf"}
-RESOURCE_TAGS={"img","script","iframe","frame","source","embed","video","audio"}
-RESOURCE_LINK_RELS={"stylesheet","icon","shortcut icon","preload"}
+RESOURCE_TAGS={"img","script","iframe","frame","source","embed","video","audio","track","image"}
+RESOURCE_LINK_RELS={"stylesheet","icon","shortcut icon","apple-touch-icon","mask-icon","manifest","preload"}
 ASSET_LITERAL_RE=re.compile(r"""['"]([^'"]+\.(?:gif|jpe?g|png|webp|svg|ico|css|js|woff2?|ttf)(?:[?#][^'"]*)?)['"]""",re.I)
 CSS_URL_RE=re.compile(r"""url\(\s*(['"]?)(.*?)\1\s*\)""",re.I)
 CSS_IMPORT_RE=re.compile(r"""@import\s+(?:url\(\s*)?(['"])(.*?)\1\s*\)?""",re.I)
+
+def parse_srcset(value):
+    refs=set();index=0
+    while index<len(value):
+        while index<len(value) and (value[index].isspace() or value[index]==","): index+=1
+        if index>=len(value): break
+        start=index
+        is_data=value[index:index+5].lower()=="data:"
+        if is_data:
+            while index<len(value) and not value[index].isspace(): index+=1
+        else:
+            while index<len(value) and not value[index].isspace() and value[index]!=",": index+=1
+        candidate=value[start:index].strip()
+        if candidate: refs.add(candidate)
+        while index<len(value) and value[index]!=",": index+=1
+        if index<len(value): index+=1
+    return refs
 
 class ResourceParser(HTMLParser):
     def __init__(self):
@@ -34,9 +51,15 @@ class ResourceParser(HTMLParser):
         if tag=="style": self.in_style=True
         if tag in RESOURCE_TAGS and values.get("src"): self.refs.add(values["src"])
         if values.get("srcset"):
-            self.refs.update(x.strip().split()[0] for x in values["srcset"].split(",") if x.strip())
+            self.refs.update(parse_srcset(values["srcset"]))
         if tag=="video" and values.get("poster"): self.refs.add(values["poster"])
         if tag in {"object","embed"} and values.get("data"): self.refs.add(values["data"])
+        if tag in {"image","use","feimage"}:
+            self.refs.update(value for name,value in attrs if name.lower() in {"href","xlink:href"} and value)
+        if tag=="input" and values.get("type","").lower()=="image" and values.get("src"): self.refs.add(values["src"])
+        if tag=="meta" and values.get("content"):
+            meta_name=(values.get("property") or values.get("name") or "").lower()
+            if meta_name in {"og:image","og:image:url","twitter:image","twitter:image:src"}: self.refs.add(values["content"])
         if tag=="link" and values.get("href"):
             rel=set((values.get("rel") or "").lower().split())
             if rel & RESOURCE_LINK_RELS: self.refs.add(values["href"])
