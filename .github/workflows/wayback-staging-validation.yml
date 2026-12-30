@@ -367,7 +367,7 @@ jobs:
           PY
 
       - name: Replay all 18 pages from the 2024 candidate in Chromium
-        if: steps.acquire2024.outputs.complete == 'true'
+        if: steps.acquire2024.outputs.buildable == 'true'
         run: |
           set -euo pipefail
           STAGE="$RUNNER_TEMP/wayback-staging/2024-03-04/wacz"
