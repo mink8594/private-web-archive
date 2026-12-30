@@ -65,7 +65,7 @@ class WaczPageCoverageTests(unittest.TestCase):
         for url in (
             "https://taniecerotycznygdansk.pl:8443/page.htm",
             "https://taniecerotycznygdansk.pl:bad/page.htm",
-            "https://taniecerotycznygdansk.pl/[invalid",
+            "https://[invalid/page.htm",
         ):
             with self.subTest(url=url):
                 with self.assertRaisesRegex(ValueError,"invalid|out-of-scope"):
