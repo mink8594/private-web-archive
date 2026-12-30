@@ -93,6 +93,8 @@ def inspect(path):
                     if row["url"]: result["failedResourceUrls"].append(row["url"])
             if result["httpErrorResponses"]:
                 result["warnings"].append("http-error-responses:"+str(result["httpErrorResponses"]))
+            if result["uniquePages"] and result["httpResponses"] < result["uniquePages"]:
+                result["warnings"].append("fewer-http-responses-than-page-records")
             result["cdxjFiles"]=sum(1 for n in names if n.endswith(".cdxj"))
             if not result["cdxjFiles"]: result["warnings"].append("missing-cdxj")
     except (OSError,zipfile.BadZipFile) as exc:
