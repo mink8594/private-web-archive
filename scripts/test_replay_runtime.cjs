@@ -123,6 +123,7 @@ async function verifyComparison(browser, leftSnapshot, rightSnapshot, archivedUr
   }));
   assert.ok(data.summary.includes("zmiana bajtowej zawartości zasobów"), "Porównywarka nie pokazała porównania zasobów: " + data.summary);
   assert.ok(data.leftSource && data.rightSource, "Porównywarka nie podpięła obu źródeł WACZ");
+  assert.ok(data.leftRect?.width > 300 && data.leftRect?.height > 300 && data.rightRect?.width > 300 && data.rightRect?.height > 300, "Panele porównania nie wypełniają dostępnej przestrzeni: " + JSON.stringify({left:data.leftRect,right:data.rightRect}));
   const deadline = Date.now() + 60000;
   let visibleFrames = [];
   while (Date.now() < deadline) {
