@@ -110,7 +110,7 @@ def parse_capture_time(value):
     except ValueError: return None
 
 def audit(report_path:Path,payload_dir:Path,max_delta_days:int=90):
-    if max_delta_days<0 or max_delta_days>365: raise ValueError("max_delta_days must be 0..365")
+    if max_delta_days<0 or max_delta_days>3650: raise ValueError("max_delta_days must be 0..3650")
     with report_path.open(encoding="utf-8",newline="") as stream:
         rows=list(csv.DictReader(stream,delimiter="\t"))
     captures=defaultdict(list)
