@@ -144,6 +144,7 @@ class SelectWaybackResourcesTests(unittest.TestCase):
             digest="C"*32
             (root/"cdx.json").write_text(json.dumps({"ok":True,"records":[
                 {"timestamp":"20211011203114","original":url,"statuscode":"200","mimetype":"image/jpeg","digest":digest},
+                {"timestamp":"20220126110220","original":"https://taniecerotycznygdansk.pl/other-error.htm","statuscode":"404","mimetype":"text/html","digest":digest},
                 {"timestamp":"20220126110226","original":url,"statuscode":"-","mimetype":"warc/revisit","digest":digest},
             ]}),encoding="utf-8")
             (root/"coverage.json").write_text(json.dumps({"missingReferences":[
