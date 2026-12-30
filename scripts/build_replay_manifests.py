@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build per-snapshot MultiWACZ manifests for verified cross-crawl revisit dependencies."""
+"""Build per-snapshot MultiWACZ manifests for verified dependencies without modifying WACZ files."""
 import argparse, hashlib, json
 from pathlib import Path
 
