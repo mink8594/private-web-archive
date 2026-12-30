@@ -14,8 +14,8 @@ TIMESTAMP_RE=re.compile(r"^\d{14}$")
 def is_extension_case_alias(target_path:str,capture_path:str)->bool:
     if target_path==capture_path:
         return True
-    target_match=re.search(r"(\\.[A-Za-z0-9]+)$",target_path)
-    capture_match=re.search(r"(\\.[A-Za-z0-9]+)$",capture_path)
+    target_match=re.search(r"(\.[A-Za-z0-9]+)$",target_path)
+    capture_match=re.search(r"(\.[A-Za-z0-9]+)$",capture_path)
     if not target_match or not capture_match:
         return False
     return (
