@@ -166,6 +166,10 @@ button{cursor:pointer}
   if(!ir.ok)throw new Error('HTTP '+ir.status);
   items=(await ir.json()).filter(x=>/\.wacz$/i.test(x.name)).sort((a,b)=>b.date.localeCompare(a.date)||Number((b.name.match(/-(\d+)\.wacz$/)||[])[1]||0)-Number((a.name.match(/-(\d+)\.wacz$/)||[])[1]||0));
   if(cr.ok){const data=await cr.json();catalog=data.snapshots||[];}
+  items.sort((a,b)=>{
+   const ta=meta(a.name).capturedAt||'',tb=meta(b.name).capturedAt||'';
+   return tb.localeCompare(ta)||b.date.localeCompare(a.date)||Number((b.name.match(/-(\\d+)\\.wacz$/)||[])[1]||0)-Number((a.name.match(/-(\\d+)\\.wacz$/)||[])[1]||0);
+  });
   if(!items.length)throw new Error('Brak opublikowanych migawek');
   let ix=items.findIndex(x=>x.name===initial);if(ix<0)ix=0;
   if(!params.get('url')){try{const remembered=localStorage.getItem('archive-last-url');if(remembered&&remembered.startsWith(site))currentUrl=remembered;}catch(e){}}
