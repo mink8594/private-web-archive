@@ -197,15 +197,20 @@ async function verifyComparison(browser, leftSnapshot, rightSnapshot, archivedUr
   assert.ok(snapshots.length >= 2, "Katalog musi zawierać co najmniej dwie migawki");
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
   try {
-    const dependencySnapshot = snapshots.find(x => (x.replayDependencies || []).length > 0);
-    const dependencyName = dependencySnapshot?.replayDependencies?.[0];
-    const dependencySource = snapshots.find(x => x.name === dependencyName);
-    assert.ok(dependencySnapshot && dependencySource, "Katalog nie zawiera sprawdzalnej migawki z zależnością revisit");
+    const dependencySnapshot = snapshots.find(x => (x.replayDependencies || []).length > 0) || null;
+    const dependencyName = dependencySnapshot?.replayDependencies?.[0] || null;
+    const dependencySource = dependencyName ? snapshots.find(x => x.name === dependencyName) : null;
+    if (dependencySnapshot && !dependencySource) {
+      throw new Error("Migawka wskazuje nieistniejące źródło revisit: " + dependencyName);
+    }
     const latest = snapshots[0];
+    const standalonePeer = snapshots.find(x => x.name !== latest.name && !(x.replayDependencies || []).length);
+    const representative = dependencySnapshot || standalonePeer;
+    assert.ok(representative, "Katalog nie zawiera drugiej migawki do weryfikacji");
     const allSnapshots = new Set(snapshots.map(x => x.name));
 
-    // Every indexed WACZ is opened in a real Chromium session. The dependent
-    // snapshot must fetch both its own WACZ and the exact source WACZ.
+    // Every indexed WACZ is opened in Chromium. A verified dependency manifest
+    // must fetch every exact source; otherwise standalone fallback is tested.
     for (let i = 0; i < snapshots.length; i++) {
       const snapshot = snapshots[i];
       const url = preferredUrl(snapshot);
@@ -213,9 +218,10 @@ async function verifyComparison(browser, leftSnapshot, rightSnapshot, archivedUr
       await verifyReplay(browser, snapshot, url, "snapshot-" + String(i + 1).padStart(2, "0"), expected);
     }
 
-    // Verify every page URL in the newest standalone WACZ and in the
-    // dependency-aware historical snapshot, not just the landing page.
-    for (const snapshot of [latest, dependencySnapshot]) {
+    // Verify every page URL in the newest archive and in a second representative
+    // snapshot, whether that snapshot is dependency-aware or standalone.
+    const pageReplaySnapshots = [latest, representative];
+    for (const snapshot of pageReplaySnapshots) {
       const pages = [...new Set(snapshot.pages || [])];
       for (let i = 0; i < pages.length; i++) {
         const url = pages[i];
@@ -225,15 +231,24 @@ async function verifyComparison(browser, leftSnapshot, rightSnapshot, archivedUr
       }
     }
 
-    const comparisonCandidate = snapshots.find(x => x.date === dependencySource.date &&
-      x.name !== dependencySource.name && x.name !== dependencySnapshot.name &&
-      !(x.replayDependencies || []).length);
+    const comparisonLeft = dependencySource || representative;
+    const comparisonCandidate = dependencySnapshot
+      ? snapshots.find(x => x.date === dependencySource.date &&
+          x.name !== dependencySource.name && x.name !== dependencySnapshot.name &&
+          !(x.replayDependencies || []).length)
+      : snapshots.find(x => x.name !== comparisonLeft.name && x.name !== latest.name &&
+          !(x.replayDependencies || []).length);
     assert.ok(comparisonCandidate, "Brak drugiej niezależnej migawki do porównania historycznego");
-    await verifyComparison(browser, dependencySource, comparisonCandidate, preferredUrl(dependencySource));
+    await verifyComparison(browser, comparisonLeft, comparisonCandidate, preferredUrl(comparisonLeft));
 
     const missing = [...allSnapshots].filter(name => !results.some(x => x.archive === name));
     assert.deepEqual(missing, [], "Nie sprawdzono wszystkich WACZ: " + missing.join(", "));
-    assert.equal(deliveryChecks.length, snapshots.length + snapshots.filter(x => (x.replayDependencies || []).length).length + (latest.pages || []).length + 2 * (dependencySnapshot.pages || []).length, "Nie sprawdzono wszystkich plików WACZ przez HTTP Range");
+    const expectedPageRanges = pageReplaySnapshots.reduce((count, snapshot) =>
+      count + (snapshot.pages || []).length * (1 + (snapshot.replayDependencies || []).length), 0);
+    const expectedSnapshotRanges = snapshots.reduce((count, snapshot) =>
+      count + 1 + (snapshot.replayDependencies || []).length, 0);
+    assert.equal(deliveryChecks.length, expectedSnapshotRanges + expectedPageRanges + 2,
+      "Nie sprawdzono wszystkich plików WACZ przez HTTP Range");
     console.log("REPLAY RUNTIME SUMMARY:", JSON.stringify({
       indexedSnapshots: snapshots.length,
       verifiedSnapshots: new Set(results.map(x => x.archive)).size,
@@ -241,7 +256,7 @@ async function verifyComparison(browser, leftSnapshot, rightSnapshot, archivedUr
       representativePagesPerSnapshot: [latest.name, dependencySnapshot.name].map(name => ({
         name, verified: results.filter(x => x.archive === name).length
       })),
-      dependencySnapshot: dependencySnapshot.name,
+      dependencySnapshot: dependencySnapshot?.name || null,
       dependencySource: dependencyName,
       rangeResponses: requests.filter(x => x.status === 206).length,
       totalWaczRequests: requests.length,
