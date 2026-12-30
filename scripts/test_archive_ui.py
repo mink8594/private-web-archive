@@ -14,6 +14,12 @@ class ArchiveUITests(unittest.TestCase):
         self.assertNotIn("getElementById('homeUrl')", INDEX)
         self.assertNotIn("homeGo", INDEX)
 
+    def test_calendar_shows_copy_counts_and_archive_summary(self):
+        self.assertIn("const byDate=new Map()", INDEX)
+        self.assertIn("className='day-count'", INDEX)
+        self.assertIn("Liczba kopii: "+"'+copies.length", INDEX)
+        self.assertIn("Najnowsza migawka: "+"'+latest", INDEX)
+
     def test_calendar_day_opens_default_grafik_snapshot(self):
         self.assertIn("https://taniecerotycznygdansk.pl/grafik.htm", INDEX)
         self.assertIn("window.location.href=replayLink(a,url)", INDEX)
@@ -35,6 +41,16 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn('id="next"', REPLAY)
         self.assertIn('id="viewerHost"', REPLAY)
         self.assertIn("height:calc(100vh - 71px)", REPLAY)
+
+    def test_replay_shows_copy_ordinal_and_keyboard_navigation(self):
+        self.assertIn("Kopia '+ordinal+' z '+sameDay.length", REPLAY)
+        self.assertIn("e.key==='ArrowLeft'", REPLAY)
+        self.assertIn("e.key==='ArrowRight'", REPLAY)
+
+    def test_timeline_has_accessible_month_controls_and_copy_counts(self):
+        self.assertIn("document.createElement('button');el.type='button';el.className='month'", REPLAY)
+        self.assertIn("el.setAttribute('aria-label'", REPLAY)
+        self.assertIn("monthItems.length+' '", REPLAY)
 
     def test_timeline_has_one_marker_per_archived_copy(self):
         self.assertIn("monthItems.forEach(()=>{const bar=document.createElement('span');bar.className='month-copy';el.append(bar);});", REPLAY)
