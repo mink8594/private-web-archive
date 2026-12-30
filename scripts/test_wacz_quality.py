@@ -9,7 +9,7 @@ class WaczQualityTests(unittest.TestCase):
     def make_wacz(self,path,broken=False):
         with zipfile.ZipFile(path,"w") as z:
             z.writestr("datapackage.json",json.dumps({"profile":"data-package"}))
-            z.writestr("pages/pages.jsonl",json.dumps({"url":"https://taniecerotycznygdansk.pl/grafik.htm"}))
+            z.writestr("pages/pages.jsonl",json.dumps({"url":"https://taniecerotycznygdansk.pl/grafik.htm"}))\n            z.writestr("pages/extraPages.jsonl",json.dumps({"url":"https://taniecerotycznygdansk.pl/galeria.htm"}))
             payload=b"not-gzip" if broken else gzip.compress(b"HTTP/1.1 200 OK\\r\\n\\r\\nfixture")
             z.writestr("archive/data.warc.gz",payload)
             z.writestr("indexes/index.cdxj","")
@@ -20,7 +20,7 @@ class WaczQualityTests(unittest.TestCase):
             self.assertEqual(r["status"],"healthy")
             self.assertTrue(r["zipValid"] and r["crcValid"] and r["packageValid"])
             self.assertTrue(r["pagesFile"] and r["warcGzipValid"])
-            self.assertEqual(r["uniquePages"],1)
+            self.assertEqual(r["uniquePages"],2)\n            self.assertTrue(r["extraPagesFile"])
     def test_corrupt_warc_is_detected_even_when_zip_crc_is_valid(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"broken.wacz";self.make_wacz(p,True)
