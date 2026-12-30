@@ -58,7 +58,22 @@ replay-web-page{display:block;width:100%;height:100%;min-height:0}
   const summary=document.getElementById('changeSummary');summary.replaceChildren();
   const heading=document.createElement('strong');heading.textContent='Różnice adresów: +'+added.length+' · −'+removed.length+' · wspólne '+shared.length+'. ';summary.append(heading);
   const addList=(label,urls)=>{if(!urls.length)return;const box=document.createElement('details'),s=document.createElement('summary');s.textContent=label+' ('+urls.length+')';box.append(s);urls.sort().forEach(u=>{const row=document.createElement('div');row.textContent=u;box.append(row);});summary.append(box);};
-  addList('Dodane w B',added);addList('Nieobecne w B',removed);
+  addList('Dodane podstrony w B',added);addList('Nieobecne podstrony w B',removed);
+  const aText=a?.pageTextHashes||{},bText=b?.pageTextHashes||{};
+  const textChanged=shared.filter(u=>aText[u]&&bText[u]&&aText[u]!==bText[u]);
+  const aResources=a?.resourceHashes||{},bResources=b?.resourceHashes||{};
+  const aResourceUrls=Object.keys(aResources),bResourceUrls=Object.keys(bResources);
+  const resourceShared=bResourceUrls.filter(u=>Object.prototype.hasOwnProperty.call(aResources,u));
+  const resourceChanged=resourceShared.filter(u=>aResources[u]!==bResources[u]);
+  const resourceAdded=bResourceUrls.filter(u=>!Object.prototype.hasOwnProperty.call(aResources,u));
+  const resourceRemoved=aResourceUrls.filter(u=>!Object.prototype.hasOwnProperty.call(bResources,u));
+  const detail=document.createElement('div');
+  detail.textContent='Zmiana tekstu stron: '+textChanged.length+' · zmiana bajtowej zawartości zasobów: '+resourceChanged.length+' · nowe zasoby: '+resourceAdded.length+' · usunięte zasoby: '+resourceRemoved.length+'.';
+  summary.append(detail);
+  addList('Strony ze zmienionym tekstem (hash tekstu)',textChanged);
+  addList('Zasoby ze zmienioną zawartością (SHA-256)',resourceChanged);
+  addList('Nowe zasoby w B',resourceAdded);
+  addList('Zasoby nieobecne w B',resourceRemoved);
   const quality=x=>x?.qualityStatus==='healthy'?'integralność WACZ OK':x?.qualityStatus==='healthy-with-warnings'?'WACZ OK z ostrzeżeniami':x?.qualityStatus==='failed'?'problem WACZ':'WACZ niezweryfikowany';
   document.getElementById('auditInfo').textContent+=' · '+quality(a)+' / '+quality(b);
  }
