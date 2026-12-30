@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Read-only integrity audit for every indexed standalone WACZ archive."""
-import argparse, gzip, json, re, zipfile
+import argparse, gzip, json, re, zipfile, hashlib
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -32,15 +32,18 @@ def parse_warc_responses(payload):
             match=re.search(rb"HTTP/\d(?:\.\d)?\s+(\d{3})",body)
             if match:
                 ctype_match=re.search(rb"(?im)^Content-Type:\s*([^\r\n]+)",body)
+                http_end=body.find(b"\\r\\n\\r\\n")
+                payload_body=body[http_end+4:] if http_end>=0 else body
                 found.append({"url":fields.get("warc-target-uri",""),"status":int(match.group(1)),
-                              "contentType":ctype_match.group(1).decode("latin-1").strip().lower() if ctype_match else ""})
+                              "contentType":ctype_match.group(1).decode("latin-1").strip().lower() if ctype_match else "",
+                              "sha256":hashlib.sha256(payload_body).hexdigest()})
         pos=body_end
     return found
 
 def inspect(path):
     result={"name":path.name,"exists":path.is_file(),"zipValid":False,"crcValid":False,
             "packageValid":False,"pagesFile":False,"pageRecords":0,"uniquePages":0,
-            "warcFiles":0,"warcGzipValid":False,"httpResponses":0,"httpErrorResponses":0,"httpStatusCounts":{},"failedResourceUrls":[],"cdxjFiles":0,"errors":[],"warnings":[]}
+            "warcFiles":0,"warcGzipValid":False,"httpResponses":0,"httpErrorResponses":0,"httpStatusCounts":{},"failedResourceUrls":[],"resourceHashes":{},"indexFiles":[],"indexValid":False,"errors":[],"warnings":[]}
     if not path.is_file():
         result["errors"].append("missing-file"); result["status"]="failed"; return result
     try:
@@ -88,6 +91,8 @@ def inspect(path):
             result["httpResponses"]=len(responses)
             for row in responses:
                 code=str(row["status"]);result["httpStatusCounts"][code]=result["httpStatusCounts"].get(code,0)+1
+                if row["url"] and row.get("sha256"):
+                    result["resourceHashes"][row["url"]]=row["sha256"]
                 if row["status"]>=400:
                     result["httpErrorResponses"]+=1
                     if row["url"]: result["failedResourceUrls"].append(row["url"])
@@ -95,8 +100,21 @@ def inspect(path):
                 result["warnings"].append("http-error-responses:"+str(result["httpErrorResponses"]))
             if result["uniquePages"] and result["httpResponses"] < result["uniquePages"]:
                 result["warnings"].append("fewer-http-responses-than-page-records")
-            result["cdxjFiles"]=sum(1 for n in names if n.endswith(".cdxj"))
-            if not result["cdxjFiles"]: result["warnings"].append("missing-cdxj")
+            index_names=sorted(n for n in names if n.startswith("indexes/") and n.rsplit("/",1)[-1].lower().endswith((".cdx",".cdxj",".cdx.gz",".cdxj.gz",".idx")))
+            result["indexFiles"]=index_names
+            index_valid=False
+            for index_name in index_names:
+                try:
+                    raw=zf.read(index_name)
+                    if index_name.lower().endswith(".gz"): raw=gzip.decompress(raw)
+                    if raw.strip():
+                        index_valid=True
+                        break
+                except Exception:
+                    continue
+            result["indexValid"]=index_valid
+            if not index_names: result["warnings"].append("missing-wacz-index")
+            elif not index_valid: result["warnings"].append("invalid-or-empty-wacz-index")
     except (OSError,zipfile.BadZipFile) as exc:
         result["errors"].append("invalid-zip:"+type(exc).__name__)
     result["status"]=("healthy-with-warnings" if result["warnings"] else "healthy") if not result["errors"] else "failed"
