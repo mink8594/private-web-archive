@@ -22,6 +22,18 @@ class PayloadValidationTests(unittest.TestCase):
             result=MOD.validate(report,root)
             self.assertEqual(result["verifiedCount"],1)
             self.assertEqual(result["rejectedCount"],0)
+    def test_accepts_verified_binary_resource_mime(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);report=self.make_case(root,body=b"GIF89a fixture")
+            with report.open(encoding="utf-8",newline="") as stream:
+                rows=list(csv.DictReader(stream,delimiter="\\t"))
+            rows[0]["content_type"]="image/gif"
+            with report.open("w",encoding="utf-8",newline="") as stream:
+                writer=csv.DictWriter(stream,fieldnames=rows[0].keys(),delimiter="\\t")
+                writer.writeheader();writer.writerows(rows)
+            result=MOD.validate(report,root)
+            self.assertEqual(result["verifiedCount"],1)
+
     def test_rejects_nearby_capture_substituted_by_wayback(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);report=self.make_case(root,memento="Thu, 08 Aug 2024 16:13:26 GMT")
