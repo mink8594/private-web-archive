@@ -82,6 +82,8 @@ def build(archives, index_path, quality_path, output_dir):
             if not crawl_id:
                 crawl_ids=dep_meta.get("crawlIds") or []
                 crawl_id=next((value for value in crawl_ids if isinstance(value,str) and value.strip()),None)
+            if not crawl_id:
+                crawl_id=indexed[resource_name].get("crawlId")
             if (not isinstance(crawl_id,str) or not crawl_id.strip() or crawl_id.startswith("/") or
                 chr(92) in crawl_id or " " in crawl_id or ":" in crawl_id or ".." in crawl_id):
                 errors.append("missing-or-invalid-crawl-id:"+resource_name)
