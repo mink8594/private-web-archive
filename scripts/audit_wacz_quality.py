@@ -28,18 +28,20 @@ def inspect(path):
                     result["packageValid"]=isinstance(package,dict)
                     if not result["packageValid"]: result["errors"].append("invalid-datapackage")
                 except Exception: result["errors"].append("invalid-datapackage")
-            page_name="pages/pages.jsonl"
-            result["pagesFile"]=page_name in names
+            page_names=[n for n in ("pages/pages.jsonl","pages/extraPages.jsonl") if n in names]
+            result["pagesFile"]="pages/pages.jsonl" in names
+            result["extraPagesFile"]="pages/extraPages.jsonl" in names
             if not result["pagesFile"]: result["errors"].append("missing-pages-jsonl")
             else:
                 urls=set()
                 try:
-                    for raw in zf.read(page_name).decode("utf-8-sig").splitlines():
-                        if not raw.strip(): continue
-                        row=json.loads(raw); result["pageRecords"]+=1
-                        if isinstance(row,dict):
-                            u=row.get("url") or row.get("originalUrl") or row.get("original_url")
-                            if isinstance(u,str) and u.startswith(("http://","https://")): urls.add(u.split("#",1)[0])
+                    for page_name in page_names:
+                        for raw in zf.read(page_name).decode("utf-8-sig").splitlines():
+                            if not raw.strip(): continue
+                            row=json.loads(raw); result["pageRecords"]+=1
+                            if isinstance(row,dict):
+                                u=row.get("url") or row.get("originalUrl") or row.get("original_url")
+                                if isinstance(u,str) and u.startswith(("http://","https://")): urls.add(u.split("#",1)[0])
                     result["uniquePages"]=len(urls)
                     if not urls: result["errors"].append("empty-pages-jsonl")
                 except Exception as exc: result["errors"].append("invalid-pages-jsonl:"+type(exc).__name__)
@@ -58,7 +60,7 @@ def inspect(path):
             if not result["cdxjFiles"]: result["warnings"].append("missing-cdxj")
     except (OSError,zipfile.BadZipFile) as exc:
         result["errors"].append("invalid-zip:"+type(exc).__name__)
-    result["status"]="healthy" if not result["errors"] else "failed"
+    result["status"]=("healthy-with-warnings" if result["warnings"] else "healthy") if not result["errors"] else "failed"
     return result
 
 def main():
@@ -73,7 +75,7 @@ def main():
     rows=json.loads(index.read_text(encoding="utf-8"))
     results=[inspect(args.archives/x["name"]) for x in rows if isinstance(x,dict) and re.fullmatch(r"taniecerotycznygdansk-[0-9]{4}-[0-9]{2}-[0-9]{2}(?:-[A-Za-z0-9-]+)?\.wacz",x.get("name",""))]
     report={"schemaVersion":1,"generatedAt":datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z"),
-            "snapshotCount":len(results),"healthyCount":sum(x.get("status")=="healthy" for x in results),
+            "snapshotCount":len(results),"healthyCount":sum(x.get("status","").startswith("healthy") for x in results),\n            "warningCount":sum(x.get("status")=="healthy-with-warnings" for x in results),
             "failedCount":sum(x.get("status")!="healthy" for x in results),"snapshots":results}
     output.parent.mkdir(parents=True,exist_ok=True);output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"WACZ quality: {report['healthyCount']}/{report['snapshotCount']} healthy; failures={report['failedCount']}")
