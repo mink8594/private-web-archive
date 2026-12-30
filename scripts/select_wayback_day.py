@@ -19,9 +19,13 @@ def select(cdx_path:Path,day:str):
         ts=row.get("timestamp","");url=row.get("original","")
         if not ts.startswith(day) or row.get("statuscode")!="200" or row.get("mimetype")!="text/html":
             continue
-        try: parsed=urlsplit(url)
-        except ValueError: continue
-        if parsed.scheme not in {"http","https"} or parsed.hostname not in HOSTS or parsed.username or parsed.password or parsed.port:
+        try:
+            parsed=urlsplit(url)
+            port=parsed.port
+            datetime.strptime(ts,"%Y%m%d%H%M%S")
+        except (TypeError,ValueError):
+            continue
+        if parsed.scheme not in {"http","https"} or parsed.hostname not in HOSTS or parsed.username or parsed.password or port:
             continue
         if not re.fullmatch(r"\d{14}",ts) or not re.fullmatch(r"[A-Z2-7]{32}",row.get("digest","")):
             continue
