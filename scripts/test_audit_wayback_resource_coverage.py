@@ -32,7 +32,7 @@ class ResourceCoverageTests(unittest.TestCase):
     def test_detects_images_preloaded_from_inline_event_handlers(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);report=self.make_fixture(root,True)
-            body=b'<html><body onload="FP_preloadImgs(\\'button3.jpg\\')"></body></html>'
+            body=b"<html><body onload=\"FP_preloadImgs('button3.jpg')\"></body></html>"
             compressed=gzip.compress(body)
             (root/"page.body").write_bytes(compressed)
             result=MOD.audit(report,root)
