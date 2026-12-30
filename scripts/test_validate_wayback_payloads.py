@@ -9,11 +9,11 @@ MOD=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(MOD)
 class PayloadValidationTests(unittest.TestCase):
     def make_case(self,root,timestamp="20240304114339",body=b"historical html",memento="Mon, 04 Mar 2024 11:43:39 GMT",redirect=False):
         payload=root/"root.body";payload.write_bytes(body)
-        headers=root/"root.headers";headers.write_text(("HTTP/2 302\\r\\nX-Archive-Redirect-Reason: found capture\\r\\n" if redirect else "HTTP/2 200\\r\\n")+"Content-Type: text/html\\r\\n",encoding="latin-1")
+        headers=root/"root.headers";headers.write_text(("HTTP/2 302\r\nX-Archive-Redirect-Reason: found capture\r\n" if redirect else "HTTP/2 200\r\n")+"Content-Type: text/html\r\n",encoding="latin-1")
         digest=base64.b32encode(hashlib.sha1(body).digest()).decode().rstrip("=")
         report=root/"report.tsv"
         with report.open("w",encoding="utf-8",newline="") as f:
-            w=csv.DictWriter(f,fieldnames=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result"],delimiter="\\t")
+            w=csv.DictWriter(f,fieldnames=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result"],delimiter="\t")
             w.writeheader();w.writerow({"label":"root","timestamp":timestamp,"original":"https://taniecerotycznygdansk.pl/","expected_digest":digest,"http_status":"200","content_type":"text/html","memento_datetime":memento})
         return report
     def test_accepts_exact_capture_and_matching_cdx_digest(self):
@@ -30,10 +30,10 @@ class PayloadValidationTests(unittest.TestCase):
     def test_rejects_digest_mismatch_even_when_http_200(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);report=self.make_case(root,body=b"different body")
-            rows=list(csv.DictReader(report.open(),delimiter="\\t"))
+            rows=list(csv.DictReader(report.open(),delimiter="\t"))
             rows[0]["expected_digest"]="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
             with report.open("w",encoding="utf-8",newline="") as f:
-                w=csv.DictWriter(f,fieldnames=rows[0].keys(),delimiter="\\t");w.writeheader();w.writerows(rows)
+                w=csv.DictWriter(f,fieldnames=rows[0].keys(),delimiter="\t");w.writeheader();w.writerows(rows)
             result=MOD.validate(report,root)
             self.assertIn("cdx-digest-mismatch",result["payloads"][0]["errors"])
     def test_rejects_wayback_fallback_redirect(self):
