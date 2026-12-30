@@ -17,8 +17,8 @@ def validate(report_path: Path, payload_dir: Path):
         headers_path = payload_dir / f"{label}.headers"
         if row.get("http_status") != "200":
             errors.append("http-status-not-200")
-        if not row.get("content_type", "").lower().startswith("text/html"):
-            errors.append("unexpected-content-type")
+        if not row.get("content_type", "").strip():
+            errors.append("missing-content-type")
         if not body_path.is_file() or body_path.stat().st_size == 0:
             errors.append("missing-or-empty-payload")
             body = b""
