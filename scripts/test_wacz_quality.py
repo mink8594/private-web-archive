@@ -31,6 +31,16 @@ class WaczQualityTests(unittest.TestCase):
             self.assertTrue(r["crcValid"])
             self.assertFalse(r["warcGzipValid"])
             self.assertTrue(any(x.startswith("invalid-warc-gzip:") for x in r["errors"]))
+    def test_extracts_http_errors_from_warc_records(self):
+        block=b"HTTP/1.1 404 Not Found\\r\\nContent-Type: image/png\\r\\n\\r\\nbroken"
+        header=(b"WARC/1.1\\r\\nWARC-Type: response\\r\\n"
+                b"WARC-Target-URI: https://taniecerotycznygdansk.pl/missing.png\\r\\n"
+                b"Content-Length: "+str(len(block)).encode()+b"\\r\\n\\r\\n")
+        rows=MOD.parse_warc_responses(header+block+b"\\r\\n\\r\\n")
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["status"],404)
+        self.assertEqual(rows[0]["contentType"],"image/png")
+
     def test_missing_archive_is_not_reported_as_healthy(self):
         with tempfile.TemporaryDirectory() as d:
             r=MOD.inspect(Path(d)/"missing.wacz")
