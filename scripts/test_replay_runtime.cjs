@@ -117,6 +117,14 @@ async function verifyComparison(browser, leftSnapshot, rightSnapshot, archivedUr
   }));
   assert.ok(data.summary.includes("zmiana bajtowej zawartości zasobów"), "Porównywarka nie pokazała porównania zasobów: " + data.summary);
   assert.ok(data.leftSource && data.rightSource, "Porównywarka nie podpięła obu źródeł WACZ");
+  const deadline = Date.now() + 60000;
+  let visibleFrames = [];
+  while (Date.now() < deadline) {
+    visibleFrames = (await visibleFrameData(page)).filter(x => x.textLength > 20 || x.imageCount > 0);
+    if (visibleFrames.length >= 2) break;
+    await page.waitForTimeout(1000);
+  }
+  assert.ok(visibleFrames.length >= 2, "Porównywarka nie odtworzyła obu stron jednocześnie; widoczne ramki=" + JSON.stringify(visibleFrames));
   assert.deepEqual(errors, [], "Porównywarka zgłosiła błędy JavaScript");
   await page.screenshot({ path: path.join(output, "historical-comparison.png"), fullPage: true });
   console.log(JSON.stringify({ label: "historical-comparison", ...data }, null, 2));
