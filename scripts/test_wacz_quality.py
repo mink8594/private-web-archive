@@ -6,9 +6,11 @@ ROOT=Path(__file__).resolve().parents[1]
 SPEC=importlib.util.spec_from_file_location("audit_wacz_quality",ROOT/"scripts/audit_wacz_quality.py")
 MOD=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(MOD)
 class WaczQualityTests(unittest.TestCase):
-    def make_wacz(self,path,broken=False,include_crawl_ids=True):
+    def make_wacz(self,path,broken=False,include_crawl_ids=True,package_crawl_id=None):
         with zipfile.ZipFile(path,"w") as z:
-            z.writestr("datapackage.json",json.dumps({"profile":"data-package"}))
+            package={"profile":"data-package"}
+            if package_crawl_id is not None: package["crawlId"]=package_crawl_id
+            z.writestr("datapackage.json",json.dumps(package))
             if include_crawl_ids:
                 z.writestr("crawlIds/crawlIds.txt","fixture-crawl-id\n")
             z.writestr("pages/pages.jsonl",json.dumps({"url":"https://taniecerotycznygdansk.pl/grafik.htm"}))
@@ -49,6 +51,14 @@ class WaczQualityTests(unittest.TestCase):
             result=MOD.inspect(p)
             MOD.apply_index_crawl_id(result,{"crawlId":"different-crawl-id"})
             self.assertIn("index-crawl-id-not-present-in-wacz-crawlIds",result["errors"])
+            self.assertEqual(result["status"],"failed")
+
+    def test_rejects_filesystem_path_as_datapackage_crawl_id(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"bad-crawl-id.wacz"
+            self.make_wacz(p,include_crawl_ids=False,package_crawl_id="/work/archives/source.wacz")
+            result=MOD.inspect(p)
+            self.assertIn("invalid-datapackage-crawlId",result["errors"])
             self.assertEqual(result["status"],"failed")
 
     def test_corrupt_warc_is_detected_even_when_zip_crc_is_valid(self):
