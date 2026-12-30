@@ -103,6 +103,7 @@ class ResourceCoverageTests(unittest.TestCase):
             missing={item["resource"] for item in result["missingReferences"]}
             self.assertIn("https://taniecerotycznygdansk.pl/css/nested.css",missing)
             self.assertIn("https://taniecerotycznygdansk.pl/css/bg.jpg",missing)
+            self.assertIn("https://taniecerotycznygdansk.pl/css/nested.css",missing)
             self.assertIn("https://taniecerotycznygdansk.pl/js/script-icon.gif",missing)
             self.assertEqual(result["cssDocumentCount"],1)
             self.assertEqual(result["javascriptDocumentCount"],1)
