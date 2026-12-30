@@ -23,11 +23,11 @@ button{cursor:pointer}
 #timeline{display:flex;align-items:center;gap:6px;min-width:0;min-height:25px;flex:0 0 auto}
 #yearSelect{height:25px;min-width:76px;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:var(--ink);font-weight:bold;padding:2px 5px}
 #monthline{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;flex:1;min-width:0}
-.month{height:24px;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--muted);padding:2px;overflow:hidden}
+.month{height:34px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--muted);padding:2px;overflow:hidden}.month-label{font-size:10px;line-height:11px}.month-bars{display:flex;align-items:flex-end;justify-content:center;gap:1px;width:100%;height:8px;overflow:hidden}.month-copy{display:block;flex:0 1 2px;min-width:1px;max-width:3px;height:100%;background:currentColor;border-radius:1px}
 .month.has{color:var(--ink);cursor:pointer}
 .month.current{border-color:var(--accent);background:var(--soft);color:var(--accent);font-weight:bold}
 .month:disabled{opacity:.48;cursor:default}
-.month-count{font-size:10px;font-weight:bold}
+
 #viewerHost{display:block;flex:1 1 auto;width:100%;height:auto;min-height:0}
 #viewerHost replay-web-page{display:block;width:100%;height:100%;min-height:0}
 #detailPanel{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 10px;border-top:1px solid var(--line);background:var(--panel)}
@@ -37,7 +37,7 @@ button{cursor:pointer}
 #historyResults{display:flex;gap:5px;flex-wrap:wrap;width:100%;max-height:100px;overflow:auto}
 .history-item{border:1px solid var(--line);background:var(--soft);color:var(--accent);border-radius:5px;padding:4px 7px}
 @media(max-width:850px){#toolbar{flex-wrap:wrap}#themeToggle{margin-left:0}#snapshotSelect{max-width:160px}#timeline{flex-wrap:wrap}#monthline{flex-basis:100%}}
-@media(max-width:520px){#archiveHeader{padding:5px;gap:4px}#toolbar{gap:4px}#archiveHome{font-size:11px;padding:3px 6px}#dateLabel{font-size:15px}#copyLabel{font-size:10px}#snapshotSelect{max-width:120px;min-width:95px;font-size:11px}.tool{padding:3px 6px;font-size:11px}#monthline{gap:2px}.month{height:22px;font-size:10px}}
+@media(max-width:520px){#archiveHeader{padding:5px;gap:4px}#toolbar{gap:4px}#archiveHome{font-size:11px;padding:3px 6px}#dateLabel{font-size:15px}#copyLabel{font-size:10px}#snapshotSelect{max-width:120px;min-width:95px;font-size:11px}.tool{padding:3px 6px;font-size:11px}#monthline{gap:2px} .month{height:32px}.month-label{font-size:9px}.month-bars{height:7px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/replaywebpage@2.6.0/ui.js"></script>
 </head>
@@ -86,7 +86,9 @@ button{cursor:pointer}
    const subset=items.filter(x=>x.date.slice(0,4)===selectedYear&&Number(x.date.slice(5,7))===m);
    const b=document.createElement('button');b.type='button';b.className='month'+(subset.length?' has':'')+(Number(items[current]?.date.slice(5,7))===m?' current':'');b.disabled=!subset.length;
    const label=new Intl.DateTimeFormat('pl-PL',{month:'short'}).format(new Date(Date.UTC(2024,m-1,1))).replace('.','');
-   b.textContent=label+(subset.length?' · '+subset.length:'');b.title=label+': '+subset.length+' '+copyWord(subset.length);
+   const name=document.createElement('span');name.className='month-label';name.textContent=label+(subset.length?' · '+subset.length:'');b.append(name);
+   if(subset.length){const bars=document.createElement('span');bars.className='month-bars';bars.setAttribute('aria-hidden','true');subset.forEach(()=>{const bar=document.createElement('span');bar.className='month-copy';bars.append(bar);});b.append(bars);}
+   b.title=label+': '+subset.length+' '+copyWord(subset.length);
    b.setAttribute('aria-label',label+': '+subset.length+' '+copyWord(subset.length));
    if(subset.length)b.addEventListener('click',()=>{const ix=items.indexOf(subset[0]);openAt(ix,pageUrl());});
    line.append(b);
