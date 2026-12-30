@@ -47,7 +47,7 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
             [sys.executable,"-m","http.server",str(port),"--bind","127.0.0.1","--directory",str(root)],
             stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
         )
-        page_errors=[];resource_failures=[];external_resource_failures=[];api_warnings=[];local_http_failures=[];rendered_text="";frame_title=None;viewer_url=None;status=""
+        page_errors=[];resource_failures=[];external_resource_failures=[];api_warnings=[];local_http_failures=[];proxy_responses=[];rendered_text="";frame_snapshots=[];frame_title=None;viewer_url=None;status=""
         try:
             time.sleep(1)
             with sync_playwright() as playwright:
@@ -73,6 +73,7 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
                         else:
                             local_http_failures.append({"url":response.url,"status":response.status})
                 page.on("response",on_response)
+                page.on("response",lambda response: proxy_responses.append({"url":response.url,"status":response.status}) if "/replay/w/" in response.url else None)
                 url=f"http://127.0.0.1:{port}/replay.html?file=proof.wacz&url={quote(target,safe='')}"
                 page.goto(url,wait_until="domcontentloaded",timeout=60000)
                 page.wait_for_selector("replay-web-page",timeout=30000)
@@ -96,6 +97,13 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
                     if rendered_text: break
                     page.wait_for_timeout(1000)
                 status=page.locator("#viewerStatusText").inner_text()
+                for frame in page.frames:
+                    if frame==page.main_frame: continue
+                    try:
+                        frame_snapshots.append({"url":frame.url,"name":frame.name,"title":frame.title(),"bodyLength":len(frame.locator("body").inner_text(timeout=1000))})
+                    except Exception as exc:
+                        frame_snapshots.append({"url":frame.url,"name":frame.name,"error":str(exc)[:300]})
+                page.screenshot(path=str(output.with_suffix(".png")),full_page=True)
                 browser.close()
         finally:
             server.terminate()
@@ -112,6 +120,8 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
             "frameTextLength":len(rendered_text),
             "expectedText":expected_text,
             "viewerStatus":status,
+            "frameSnapshots":frame_snapshots[:20],
+            "replayProxyResponses":proxy_responses[-50:],
             "pageErrors":page_errors[:30],
             "localHttpFailures":local_http_failures[:30],
             "replayApiWarnings":api_warnings[:30],
@@ -121,16 +131,13 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
         }
         output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         print(json.dumps(result,ensure_ascii=False))
-        if not result["loaded"]:
-            raise SystemExit("ReplayWeb.page did not render the requested archived document")
-        if viewer_url!=target:
-            raise SystemExit("Replay UI rejected or rewrote the exact historical URL")
-        if "nie występuje" in status.casefold():
-            raise SystemExit("Replay UI incorrectly reports an indexed page as missing")
-        if local_http_failures:
-            raise SystemExit("ReplayWeb.page runtime or archive API returned local HTTP errors")
-        if unexpected_resource_failures and not allow_missing_resources:
-            raise SystemExit("Replay contains unexpected missing/error responses for same-origin archived resources")
+        result["passed"]=(
+            result["loaded"]
+            and viewer_url==target
+            and "nie występuje" not in status.casefold()
+            and not local_http_failures
+            and (allow_missing_resources or not unexpected_resource_failures)
+        )
         return result
 
 def run_all(wacz:Path,replay_html:Path,replay_assets:Path,output:Path,preferred_target:str|None=None,expected_text:str|None=None,allow_missing_resources:bool=False,expected_error_urls:set[str]|None=None):
@@ -140,13 +147,13 @@ def run_all(wacz:Path,replay_html:Path,replay_assets:Path,output:Path,preferred_
     for index,target in enumerate(targets):
         suffix=urlsplit(target).path.strip("/").replace("/","-") or "root"
         page_output=output.with_name(f"{output.stem}-{suffix}.json")
-        expected=expected_text if target==preferred_target else None
+        expected=expected_text if target==preferred_target else ("WCHODZĘ" if urlsplit(target).path in {"","/"} else None)
         results.append(run(wacz,replay_html,replay_assets,page_output,target,expected,allow_missing_resources,expected_error_urls))
-    aggregate={"pageCount":len(results),"allLoaded":all(x["loaded"] for x in results),"results":results}
+    aggregate={"pageCount":len(results),"allLoaded":all(x["loaded"] for x in results),"allPassed":all(x.get("passed") for x in results),"results":results}
     output.write_text(json.dumps(aggregate,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(aggregate,ensure_ascii=False))
-    if len(results)!=len(pages) or not aggregate["allLoaded"]:
-        raise SystemExit("Not every indexed HTML page passed ReplayWeb.page smoke testing")
+    if len(results)!=len(pages) or not aggregate["allPassed"]:
+        raise SystemExit("Not every indexed HTML page passed ReplayWeb.page smoke testing; inspect per-page diagnostics and screenshots")
     return aggregate
 
 def main():
@@ -171,7 +178,8 @@ def main():
                 except (TypeError,ValueError,KeyError):
                     raise SystemExit("Invalid report row while loading expected origin HTTP errors")
     if args.single_page:
-        run(args.wacz,args.replay_html,args.replay_assets,args.output,args.target_url,args.expected_text,args.allow_missing_resources,expected_errors)
+        result=run(args.wacz,args.replay_html,args.replay_assets,args.output,args.target_url,args.expected_text,args.allow_missing_resources,expected_errors)
+        if not result["passed"]: raise SystemExit("Single-page replay smoke failed; inspect diagnostics")
     else:
         run_all(args.wacz,args.replay_html,args.replay_assets,args.output,args.target_url,args.expected_text,args.allow_missing_resources,expected_errors)
 
