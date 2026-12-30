@@ -299,10 +299,6 @@ jobs:
               row["mimetype"]="text/html"
               writer.writerow(row)
           PY
-          gh run download 52780262301 \
-            --repo "$GITHUB_REPOSITORY" \
-            --name wayback-cdx-full-discovery \
-            --dir "$SOURCE"
           python - "$SOURCE/wayback-cdx-full-result.json" "$OUT/asset-targets.tsv" <<'PY'
           import json,sys
           rows=json.load(open(sys.argv[1],encoding="utf-8"))["records"]
