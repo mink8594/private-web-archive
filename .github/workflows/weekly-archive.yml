@@ -268,7 +268,23 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add archives/retry-state.json
           git commit -m "Schedule archive retry" || true
-          git push
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then
+              break
+            fi
+            if [ "$attempt" -eq 5 ]; then
+              echo "ERROR: push failed after five attempts."
+              exit 1
+            fi
+            echo "Push race detected; rebasing onto latest origin/main (attempt $attempt/5)."
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              echo "ERROR: automatic rebase conflict; preserving remote main and failing safely."
+              exit 1
+            fi
+            sleep "$((attempt * 2))"
+          done
 
       - name: Compare coverage and monitor archive growth
         if: steps.gate.outputs.run == 'true' && steps.capture.outcome == 'success'
@@ -370,7 +386,23 @@ jobs:
           cp archive-health.json "archives/audits/archive-health-${{ steps.capture.outputs.date }}.json"
           git add -f archives/*.wacz "archives/audits/page-audit-${{ steps.capture.outputs.date }}.json" "archives/audits/archive-health-${{ steps.capture.outputs.date }}.json" archives/index.json archives/multiwacz.json archives/retry-state.json
           git commit -m "Publish archive ${{ steps.capture.outputs.date }}"
-          git push
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then
+              break
+            fi
+            if [ "$attempt" -eq 5 ]; then
+              echo "ERROR: push failed after five attempts."
+              exit 1
+            fi
+            echo "Push race detected; rebasing onto latest origin/main (attempt $attempt/5)."
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              echo "ERROR: automatic rebase conflict; preserving remote main and failing safely."
+              exit 1
+            fi
+            sleep "$((attempt * 2))"
+          done
 
       - name: Publish public archive release
         if: steps.gate.outputs.run == 'true' && steps.capture.outcome == 'success'
