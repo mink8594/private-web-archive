@@ -1,4 +1,5 @@
 name: Wayback staging validation
+# Research-only pipeline: reads immutable evidence and uploads artifacts; never publishes to main.
 
 on:
   push:
