@@ -48,7 +48,7 @@ replay-web-page{display:block;width:100%;height:100%;min-height:0}
   const a=catalog.find(x=>x.name===left.value),b=catalog.find(x=>x.name===right.value),common=[...new Set((a?.pages||[]).filter(u=>(b?.pages||[]).includes(u)))].sort();
   const sel=document.getElementById('pageSelect'),previous=url.value;sel.replaceChildren();
   const p=document.createElement('option');p.value='';p.textContent='Wybierz wspólną podstronę…';sel.append(p);
-  common.forEach(u=>{const o=document.createElement('option');o.value=u;try{o.textContent=new URL(u).pathname.replace(/^\\//,'')||'/';}catch(e){o.textContent=u;}o.title=u;sel.append(o);});
+  common.forEach(u=>{const o=document.createElement('option');o.value=u;try{o.textContent=new URL(u).pathname.replace(/^\//,'')||'/';}catch(e){o.textContent=u;}o.title=u;sel.append(o);});
   sel.value=common.includes(previous)?previous:'';
   sel.disabled=!common.length;
   status.textContent='A: '+(a?.date||'—')+' '+time(a?.capturedAt)+' · B: '+(b?.date||'—')+' '+time(b?.capturedAt)+' · '+common.length+' wspólnych podstron.';
