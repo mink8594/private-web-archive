@@ -42,7 +42,7 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn('id="prev"', REPLAY)
         self.assertIn('id="next"', REPLAY)
         self.assertIn('id="viewerHost"', REPLAY)
-        self.assertIn("height:calc(100vh - var(--height))", REPLAY)
+        self.assertIn("flex:1 1 auto;width:100%;height:auto;min-height:0", REPLAY)
         self.assertIn("grid-template-columns:repeat(12,minmax(0,1fr))", REPLAY)
         self.assertIn("id=\"snapshotSelect\"", REPLAY)
         self.assertIn("id=\"historyToggle\"", REPLAY)
@@ -56,7 +56,7 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("e.key==='ArrowRight'", REPLAY)
         self.assertIn("flex-wrap:wrap", REPLAY)
         self.assertIn("@media(max-width:520px)", REPLAY)
-        self.assertIn("#viewerHost{height:calc(100vh - 128px)}", REPLAY)
+        self.assertIn("body{display:flex;flex-direction:column;overflow:hidden}", REPLAY)
 
     def test_timeline_has_accessible_month_controls_and_copy_counts(self):
         self.assertIn("className='month'", REPLAY)
