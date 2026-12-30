@@ -247,7 +247,7 @@ jobs:
           if validation["verifiedCount"]!=19 or not coverage["complete"]:
               raise SystemExit("Payload or resource coverage gate failed")
           expected_404="http://www.taniecerotycznygdansk.pl/button3.jpg"
-          if expected_404 not in {r["url"] for r in quality["failedResourceUrls"]}:
+          if expected_404 not in set(quality["failedResourceUrls"]):
               raise SystemExit("Expected origin 404 is not represented in WACZ quality audit")
           print("Standalone WACZ verified: 3 HTML pages, 15 successful resources, one exact origin 404, 19 response records, zero unresolved revisit dependencies.")
           PY
