@@ -78,6 +78,26 @@ async function verifyReplay(browser, snapshot, archivedUrl, label, expectedNames
   const expectedSource = new URL(snapshot.replaySource || ("./archives/" + encodeURIComponent(snapshot.name)), base).href;
   assert.equal(component.source, expectedSource, label + ": odtwarzacz wybrał niewłaściwe źródło");
   const frames = await waitForReplayContent(page, label);
+  if (label === "snapshot-01") {
+    const unsafePage = await browser.newPage();
+    const unsafeTarget = new URL(target);
+    unsafeTarget.searchParams.set("url", "https://example.com/outside-archive");
+    await unsafePage.goto(unsafeTarget.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
+    await unsafePage.waitForFunction(() => document.querySelector("replay-web-page")?.getAttribute("url") === "https://taniecerotycznygdansk.pl/grafik.htm", { timeout: 60000 });
+    const safeUrl = await unsafePage.locator("replay-web-page").getAttribute("url");
+    assert.equal(safeUrl, "https://taniecerotycznygdansk.pl/grafik.htm", "Odtwarzacz przepuścił adres spoza archiwizowanej domeny");
+    await unsafePage.close();
+
+    const missingPage = await browser.newPage();
+    const missingTarget = new URL(target);
+    missingTarget.searchParams.set("url", "https://taniecerotycznygdansk.pl/not-captured-by-archive-test.htm");
+    await missingPage.goto(missingTarget.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
+    await missingPage.waitForFunction(() => document.getElementById("viewerStatusText")?.innerText.includes("nie występuje"), { timeout: 60000 });
+    assert.equal(await missingPage.locator("#viewerFallback").isVisible(), true, "Brak podstrony nie udostępnia powrotu do /grafik.htm");
+    await missingPage.locator("#viewerFallback").click();
+    await missingPage.waitForFunction(() => document.querySelector("replay-web-page")?.getAttribute("url") === "https://taniecerotycznygdansk.pl/grafik.htm", { timeout: 60000 });
+    await missingPage.close();
+  }
   assert.deepEqual(errors, [], label + ": błędy JavaScript");
   const seen = requests.slice(before);
   // ReplayWeb.page may legitimately reuse its own browser cache between WACZ

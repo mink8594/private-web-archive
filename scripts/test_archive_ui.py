@@ -159,6 +159,8 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("u.hostname!==new URL(site).hostname", REPLAY)
         self.assertIn("Ta podstrona nie występuje w wybranej migawce.", REPLAY)
         self.assertIn("viewerFallback", REPLAY)
+        self.assertIn("Migawka została przekazana do ReplayWeb.page", REPLAY)
+        self.assertNotIn("host.addEventListener('load'", REPLAY)
         self.assertIn('role="status" aria-live="polite"', REPLAY)
 
     def test_compare_validates_domain_and_distinguishes_unknown_hashes(self):

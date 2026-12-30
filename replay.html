@@ -74,7 +74,7 @@ button{cursor:pointer}
  const params=new URLSearchParams(location.search),initial=params.get('file'),api='./archives/index.json',catalogUrl='./archives/catalog.json',site='https://taniecerotycznygdansk.pl/';
  const host=document.getElementById('viewerHost'),panel=document.getElementById('detailPanel'),viewerStatus=document.getElementById('viewerStatusText'),viewerFallback=document.getElementById('viewerFallback');
  const safeArchivedUrl=value=>{try{const u=new URL(value||site+'grafik.htm');if(u.protocol!=='https:'||u.hostname!==new URL(site).hostname||u.username||u.password)return site+'grafik.htm';return u.href;}catch(e){return site+'grafik.htm';}};
- let items=[],catalog=[],current=0,currentUrl=safeArchivedUrl(params.get('url')),viewer=null;
+ let items=[],catalog=[],current=0,currentUrl=safeArchivedUrl(params.get('url')),viewer=null,catalogAvailable=true;
  function setViewerStatus(message,warning=false,showFallback=false){viewerStatus.textContent=message;document.getElementById('viewerStatus').classList.toggle('warning',warning);viewerFallback.hidden=!showFallback;}
  const fmtDate=d=>new Intl.DateTimeFormat('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));
  const fmtTime=s=>{if(!s)return 'godzina nieustalona';const d=new Date(s);return Number.isNaN(d.getTime())?'godzina nieustalona':new Intl.DateTimeFormat('pl-PL',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/Warsaw'}).format(d);};
@@ -164,18 +164,18 @@ button{cursor:pointer}
   current=index;currentUrl=safeArchivedUrl(url||site+'grafik.htm');
   try{localStorage.setItem('archive-last-url',currentUrl);localStorage.setItem('archive-last-file',items[index].name);}catch(e){}
   host.replaceChildren();
-  const pages=currentPages(),hasPage=pages.includes(currentUrl),knownPages=Array.isArray(meta(items[index].name).pages);
-  if(knownPages&&!hasPage)setViewerStatus('Ta podstrona nie występuje w wybranej migawce. Możesz otworzyć stronę główną archiwum.',true,true);
-  else setViewerStatus('Otwieranie migawki i przygotowywanie zapisanej podstrony…',false,false);
+  const pages=currentPages(),hasPage=pages.includes(currentUrl),knownPages=Array.isArray(meta(items[index].name).pages),missingPage=knownPages&&!hasPage;
   viewer=document.createElement('replay-web-page');viewer.setAttribute('replayBase','./replay/');viewer.setAttribute('embed','replayonly');
   const source=meta(items[index].name).replaySource||('./archives/'+encodeURIComponent(items[index].name));viewer.setAttribute('source',new URL(source,location.href).href);viewer.setAttribute('url',currentUrl);viewer.setAttribute('deepLink','');
-  host.append(viewer);renderTimeline();renderCoverage();renderPageSelect();
+  host.append(viewer);
+  if(missingPage)setViewerStatus('Ta podstrona nie występuje w wybranej migawce. Możesz otworzyć stronę główną archiwum.',true,pages.includes(site+'grafik.htm'));
+  else if(!catalogAvailable)setViewerStatus('Migawka została przekazana do odtwarzacza, ale katalog szczegółowych metadanych jest niedostępny.',true,false);
+  else setViewerStatus('Migawka została przekazana do ReplayWeb.page. Jeśli treść się nie pojawi, sprawdź połączenie lub wybierz inną kopię.',false,false);
+  renderTimeline();renderCoverage();renderPageSelect();
   const q=new URLSearchParams();q.set('file',items[index].name);const hash=new URLSearchParams();hash.set('url',currentUrl);history.replaceState(null,'','?'+q.toString()+'#'+hash.toString());
  }
  function openAt(index,url){if(index<0||index>=items.length)return;mount(index,url||pageUrl());}
  viewerFallback.addEventListener('click',()=>openAt(current,site+'grafik.htm'));
- host.addEventListener('load',e=>{if(e.target?.tagName==='IFRAME'&&viewerFallback.hidden)setViewerStatus('Ramka odtwarzacza została załadowana. Odtworzenie treści zależy od dostępności zapisanej strony.',false,false);},true);
- host.addEventListener('error',e=>{if(e.target?.tagName==='IFRAME')setViewerStatus('Nie udało się załadować ramki odtwarzacza. Sprawdź połączenie i spróbuj ponownie.',true,true);},true);
  document.getElementById('prev').addEventListener('click',()=>openAt(current+1,pageUrl()));
  document.getElementById('next').addEventListener('click',()=>openAt(current-1,pageUrl()));
  document.getElementById('snapshotSelect').addEventListener('change',e=>{const ix=items.findIndex(x=>x.name===e.target.value);if(ix>=0)openAt(ix,pageUrl());});
@@ -202,7 +202,7 @@ button{cursor:pointer}
   const [ir,cr]=await Promise.all([fetch(api,{cache:'no-store'}),fetch(catalogUrl,{cache:'no-store'} )]);
   if(!ir.ok)throw new Error('HTTP '+ir.status);
   items=(await ir.json()).filter(x=>/\.wacz$/i.test(x.name)).sort((a,b)=>b.date.localeCompare(a.date)||Number((b.name.match(/-(\d+)\.wacz$/)||[])[1]||0)-Number((a.name.match(/-(\d+)\.wacz$/)||[])[1]||0));
-  if(cr.ok){const data=await cr.json();catalog=Array.isArray(data.snapshots)?data.snapshots:[];}else{setViewerStatus('Katalog szczegółowych metadanych jest chwilowo niedostępny. Odtwarzanie kopii może nadal działać.',true,false);}
+  if(cr.ok){const data=await cr.json();catalog=Array.isArray(data.snapshots)?data.snapshots:[];}else{catalogAvailable=false;}
   items.sort((a,b)=>{
    const ta=meta(a.name).capturedAt||'',tb=meta(b.name).capturedAt||'';
    return tb.localeCompare(ta)||b.date.localeCompare(a.date)||Number((b.name.match(/-(\d+)\.wacz$/)||[])[1]||0)-Number((a.name.match(/-(\d+)\.wacz$/)||[])[1]||0);
