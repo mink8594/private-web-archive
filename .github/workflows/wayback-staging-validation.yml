@@ -36,6 +36,8 @@ jobs:
           set -euo pipefail
           python -m py_compile scripts/wayback_staging.py scripts/test_wayback_staging.py
           python -m unittest scripts.test_wayback_staging -v
+          python -m py_compile scripts/validate_wayback_payloads.py scripts/test_validate_wayback_payloads.py
+          python -m unittest scripts.test_validate_wayback_payloads -v
           python scripts/test_wacz_quality.py
           python scripts/test_archive_catalog.py
           python scripts/test_archive_audit.py
@@ -113,7 +115,7 @@ jobs:
           cat > "$OUT/targets.tsv" <<'EOF'
           root	20240304114339	https://taniecerotycznygdansk.pl/	VRP5C5UE7BXMWPDWQQJPCYHIMAH3KUJZ
           grafik	20240304125327	https://taniecerotycznygdansk.pl/grafik.htm	TLTLVRUTDPSLSMPCICF726I7Q4WO3S55
-          galeria	20240304104315	https://taniecerotycznygdansk.pl/galeria.htm	IQARN5AVQVGZ7AHBVZIYKZTY36JOZJ66
+          masaze	20240304103257	https://taniecerotycznygdansk.pl/masaze.htm	ULW6IC7KIPV3HTAMOTGZ3GXKU7MJ3ZTN
           EOF
           printf 'label\ttimestamp\toriginal\texpected_digest\thttp_status\tcontent_type\tbytes\tsha256\tmemento_datetime\tresult\n' > "$OUT/report.tsv"
           first=true
@@ -141,12 +143,10 @@ jobs:
             fi
           done < "$OUT/targets.tsv"
           cat "$OUT/report.tsv"
-          python - "$OUT/report.tsv" <<'PY'
-          import csv,sys
-          rows=list(csv.DictReader(open(sys.argv[1],encoding="utf-8"),delimiter="\t"))
-          if len(rows)!=3 or any(r["result"]!="ok" for r in rows):
-              raise SystemExit("Not all representative raw page payloads passed validation")
-          PY
+          python scripts/validate_wayback_payloads.py \
+            --report "$OUT/report.tsv" \
+            --payload-dir "$OUT" \
+            --output "$OUT/strict-validation.json"
 
       - name: Upload staging manifest and endpoint evidence
         if: always()
