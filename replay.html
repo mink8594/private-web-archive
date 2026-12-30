@@ -23,6 +23,9 @@ button{cursor:pointer;font:inherit}
 .month-copy{display:block;flex:1 1 2px;max-width:4px;min-width:1px;height:100%;background:#222}
 .month.current{outline:2px solid #ffe95c;z-index:1}
 #dateLabel{min-width:90px;text-align:center;font-size:21px;font-weight:bold;color:#222}
+#copyLabel{font-size:12px;color:#444;white-space:nowrap}
+.month{appearance:none;-webkit-appearance:none;font:inherit;color:#222}
+.month:disabled{opacity:.55}.month:focus-visible{outline:2px solid #1a73e8;outline-offset:-2px}
 #viewerHost{display:block;width:100%;height:calc(100vh - 71px);min-height:320px}
 #viewerHost replay-web-page{display:block;width:100%;height:100%;min-height:320px}
 @media(max-width:600px){#dateLabel{min-width:66px;font-size:17px}.year{padding:2px 5px;font-size:14px}#viewerHost{height:calc(100vh - 71px);min-height:280px}}
@@ -34,7 +37,8 @@ button{cursor:pointer;font:inherit}
  <div class="top">
   <a id="archiveHome" href="https://mink8594.github.io/private-web-archive/" title="Powrót do głównego kalendarza archiwum">← Kalendarz archiwum</a>
   <button id="prev" title="Poprzednia migawka">‹</button>
-  <div id="dateLabel">—</div>
+  <div id="dateLabel">Ładowanie…</div>
+  <span id="copyLabel" aria-live="polite"></span>
   <button id="next" title="Następna migawka">›</button>
  </div>
  <div class="years" id="years"></div>
@@ -59,20 +63,25 @@ button{cursor:pointer;font:inherit}
   const line=document.getElementById('monthline');line.replaceChildren();
   const date=items[current]?.date||'', selectedYear=date.slice(0,4);
   for(let m=1;m<=12;m++){
-   const el=document.createElement('div');el.className='month';
+   const el=document.createElement('button');el.type='button';el.className='month';
    const monthItems=items.filter(x=>x.date.slice(0,4)===selectedYear&&Number(x.date.slice(5,7))===m);
+   el.disabled=!monthItems.length;
    if(monthItems.length){
     el.classList.add('has');
     // One vertical marker represents exactly one archived copy in this month.
-    monthItems.forEach(()=>{const bar=document.createElement('span');bar.className='month-copy';el.append(bar);});
+    monthItems.forEach(()=>{const bar=document.createElement('span');bar.className='month-copy';bar.setAttribute('aria-hidden','true');el.append(bar);});
     el.addEventListener('click',()=>{const ix=items.indexOf(monthItems[0]);if(ix>=0)openAt(ix,pageUrl());});
    }
    if(Number(date.slice(5,7))===m)el.classList.add('current');
    const monthName=new Intl.DateTimeFormat('pl-PL',{month:'long'}).format(new Date(Date.UTC(2024,m-1,1)));
    el.title=monthName+': '+monthItems.length+' '+(monthItems.length===1?'kopia':'kopii')+' archiwalnych';
+   el.setAttribute('aria-label',monthName+': '+monthItems.length+' kopii. '+(monthItems.length?'Otwórz najnowszą.':'Brak archiwum.'));
    line.append(el);
   }
   document.getElementById('dateLabel').textContent=items[current]?fmt(items[current].date):'—';
+  const active=items[current],sameDay=active?items.filter(x=>x.date===active.date):[];
+  const ordinal=active?sameDay.indexOf(active)+1:0;
+  document.getElementById('copyLabel').textContent=active?'Kopia '+ordinal+' z '+sameDay.length:'';
   document.getElementById('prev').disabled=current>=items.length-1;
   document.getElementById('next').disabled=current<=0;
  }
@@ -92,6 +101,13 @@ button{cursor:pointer;font:inherit}
  function openAt(index,url){if(index<0||index>=items.length)return;mount(index,url||pageUrl());}
  document.getElementById('prev').addEventListener('click',()=>openAt(current+1,pageUrl()));
  document.getElementById('next').addEventListener('click',()=>openAt(current-1,pageUrl()));
+ document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;
+  const tag=e.target?.tagName?.toLowerCase();
+  if(tag==='input'||tag==='textarea'||tag==='select'||e.target?.isContentEditable)return;
+  if(e.key==='ArrowLeft'&&current<items.length-1){e.preventDefault();openAt(current+1,pageUrl());}
+  else if(e.key==='ArrowRight'&&current>0){e.preventDefault();openAt(current-1,pageUrl());}
+ });
  try{
   const res=await fetch(api,{cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);
   items=(await res.json()).filter(x=>valid.test(x.name)).sort((a,b)=>b.date.localeCompare(a.date)||snapshotOrder(a,b));
@@ -101,7 +117,7 @@ button{cursor:pointer;font:inherit}
   if(!items.length)throw new Error('Brak opublikowanych migawek');
   let ix=items.findIndex(x=>x.name===initial);if(ix<0)ix=0;
   mount(ix,currentUrl);
- }catch(e){document.getElementById('dateLabel').textContent='Błąd';host.textContent='Nie udało się załadować listy migawek: '+e.message;}
+ }catch(e){document.getElementById('dateLabel').textContent='Błąd';document.getElementById('copyLabel').textContent='';host.textContent='Nie udało się załadować listy migawek: '+e.message+'. Odśwież stronę za chwilę.';}
 })();
 </script>
 </body></html>
