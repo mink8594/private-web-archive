@@ -6,6 +6,9 @@ on:
     paths:
       - "index.html"
       - "replay.html"
+      - "compare.html"
+      - "scripts/build_archive_catalog.py"
+      - "scripts/test_archive_catalog.py"
       - "README.md"
       - "scripts/test_archive_ui.py"
       - ".github/workflows/archive-ui-tests.yml"
@@ -29,4 +32,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run archive UI regression tests
-        run: python3 scripts/test_archive_ui.py
+        run: |
+          python3 scripts/test_archive_ui.py
+          python3 scripts/test_archive_catalog.py
