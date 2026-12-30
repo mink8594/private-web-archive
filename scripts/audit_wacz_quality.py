@@ -75,7 +75,8 @@ def main():
     rows=json.loads(index.read_text(encoding="utf-8"))
     results=[inspect(args.archives/x["name"]) for x in rows if isinstance(x,dict) and re.fullmatch(r"taniecerotycznygdansk-[0-9]{4}-[0-9]{2}-[0-9]{2}(?:-[A-Za-z0-9-]+)?\.wacz",x.get("name",""))]
     report={"schemaVersion":1,"generatedAt":datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z"),
-            "snapshotCount":len(results),"healthyCount":sum(x.get("status","").startswith("healthy") for x in results),\n            "warningCount":sum(x.get("status")=="healthy-with-warnings" for x in results),
+            "snapshotCount":len(results),"healthyCount":sum(x.get("status","").startswith("healthy") for x in results),,
+            "warningCount":sum(x.get("status")=="healthy-with-warnings" for x in results),"failedCount":sum(x.get("status")=="failed" for x in results),"snapshots":results}
             "failedCount":sum(x.get("status")!="healthy" for x in results),"snapshots":results}
     output.parent.mkdir(parents=True,exist_ok=True);output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"WACZ quality: {report['healthyCount']}/{report['snapshotCount']} healthy; failures={report['failedCount']}")
