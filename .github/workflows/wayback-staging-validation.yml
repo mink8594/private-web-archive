@@ -8,6 +8,10 @@ on:
       - .github/workflows/wayback-staging-validation.yml
       - scripts/wayback_staging.py
       - scripts/test_wayback_staging.py
+      - scripts/validate_wayback_payloads.py
+      - scripts/test_validate_wayback_payloads.py
+      - scripts/build_wayback_warc.py
+      - scripts/test_build_wayback_warc.py
 
 permissions:
   contents: read
