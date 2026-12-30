@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: wayback-staging-validation
@@ -38,6 +39,8 @@ jobs:
           python -m unittest scripts.test_wayback_staging -v
           python -m py_compile scripts/validate_wayback_payloads.py scripts/test_validate_wayback_payloads.py
           python -m unittest scripts.test_validate_wayback_payloads -v
+          python -m py_compile scripts/build_wayback_warc.py scripts/test_build_wayback_warc.py
+          python -m unittest scripts.test_build_wayback_warc -v
           python scripts/test_wacz_quality.py
           python scripts/test_archive_catalog.py
           python scripts/test_archive_audit.py
@@ -147,6 +150,63 @@ jobs:
             --report "$OUT/report.tsv" \
             --payload-dir "$OUT" \
             --output "$OUT/strict-validation.json"
+
+      - name: Build and validate an isolated WACZ proof package from verified captures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SOURCE="$RUNNER_TEMP/previous-raw-probe"
+          STAGE="$RUNNER_TEMP/wayback-staging/wacz-proof"
+          mkdir -p "$SOURCE" "$STAGE/payloads"
+          gh run download 52785105304 \
+            --repo "$GITHUB_REPOSITORY" \
+            --name wayback-staging-validation \
+            --dir "$SOURCE"
+          cp "$SOURCE/raw-pages/root.body" "$STAGE/payloads/root.body"
+          cp "$SOURCE/raw-pages/root.headers" "$STAGE/payloads/root.headers"
+          cp "$SOURCE/raw-pages/grafik.body" "$STAGE/payloads/grafik.body"
+          cp "$SOURCE/raw-pages/grafik.headers" "$STAGE/payloads/grafik.headers"
+          python - "$SOURCE/raw-pages/report.tsv" "$STAGE/payloads/report.tsv" <<'PY'
+          import csv,sys
+          with open(sys.argv[1],encoding="utf-8",newline="") as src:
+              rows=list(csv.DictReader(src,delimiter="\t"))
+          chosen=[r for r in rows if r.get("label") in {"root","grafik"}]
+          if len(chosen)!=2:
+              raise SystemExit("Expected two prior payload evidence rows")
+          with open(sys.argv[2],"w",encoding="utf-8",newline="") as out:
+              writer=csv.DictWriter(out,fieldnames=rows[0].keys(),delimiter="\t")
+              writer.writeheader();writer.writerows(chosen)
+          PY
+          python scripts/validate_wayback_payloads.py \
+            --report "$STAGE/payloads/report.tsv" \
+            --payload-dir "$STAGE/payloads" \
+            --output "$STAGE/strict-validation.json"
+          python scripts/build_wayback_warc.py \
+            --report "$STAGE/payloads/report.tsv" \
+            --payload-dir "$STAGE/payloads" \
+            --output "$STAGE/proof.warc.gz" \
+            --summary "$STAGE/warc-summary.json"
+          python -m pip install --disable-pip-version-check "wacz>=0.4,<0.5"
+          wacz create --detect-pages \
+            --title "Wayback verified-payload proof (not a complete snapshot)" \
+            --desc "Two exact CDX-verified pages only; isolated packaging test, not for publication." \
+            -o "$STAGE/proof.wacz" "$STAGE/proof.warc.gz"
+          wacz validate -f "$STAGE/proof.wacz"
+          python - "$STAGE/proof.wacz" <<'PY'
+          import json,sys,zipfile
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              bad=z.testzip()
+              if bad: raise SystemExit("ZIP CRC failure: "+bad)
+              required={"datapackage.json","archive/proof.warc.gz","pages/pages.jsonl","indexes/index.cdx.gz"}
+              missing=required-set(z.namelist())
+              if missing: raise SystemExit("Missing WACZ members: "+", ".join(sorted(missing)))
+              pages=[json.loads(x) for x in z.read("pages/pages.jsonl").decode("utf-8").splitlines() if x.strip()]
+              urls={p.get("url") for p in pages}
+              expected={"https://taniecerotycznygdansk.pl/","https://taniecerotycznygdansk.pl/grafik.htm"}
+              if not expected.issubset(urls): raise SystemExit("WACZ page index does not contain both verified pages")
+              print(f"Proof WACZ OK: {len(pages)} page index rows; {len(z.namelist())} members")
+          PY
 
       - name: Upload staging manifest and endpoint evidence
         if: always()
