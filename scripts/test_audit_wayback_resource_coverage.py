@@ -144,4 +144,18 @@ class ResourceCoverageTests(unittest.TestCase):
             self.assertEqual(relaxed["missingReferenceCount"],0)
             self.assertTrue(relaxed["complete"])
 
+
+    def test_accepts_verified_resource_capture_within_ten_year_window(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);report=self.make_fixture(root,True)
+            with report.open(encoding="utf-8",newline="") as stream:
+                rows=list(csv.DictReader(stream,delimiter="\t"))
+            rows[1]["timestamp"]="20180830201304"
+            with report.open("w",encoding="utf-8",newline="") as stream:
+                writer=csv.DictWriter(stream,fieldnames=rows[0].keys(),delimiter="\t")
+                writer.writeheader();writer.writerows(rows)
+            result=MOD.audit(report,root,max_delta_days=3650)
+            self.assertEqual(result["missingReferenceCount"],0)
+            self.assertTrue(result["complete"])
+
 if __name__=="__main__":unittest.main(verbosity=2)
