@@ -52,6 +52,15 @@ def test_standalone_manifest_can_coexist_with_older_indexed_archives():
             os.chdir(previous)
 
 
+def test_publication_verification_retry_schedule_is_bounded_and_exponential():
+    state={}
+    delays=[agent.schedule_verification_retry(state) for _ in range(5)]
+    assert delays==[1,2,4,8,None],delays
+    assert state["verification_retry_count"]==4
+    assert state["next_retry_at"] is None
+    assert state["status"]=="publication-verification-retry-exhausted"
+
+
 def test_missing_indexed_archive_fails():
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -91,3 +100,5 @@ if __name__ == "__main__":
     print("PASS: standalone manifest may contain only the current archive")
     test_missing_indexed_archive_fails()
     print("PASS: missing indexed WACZ fails verification")
+    test_publication_verification_retry_schedule_is_bounded_and_exponential()
+    print("PASS: publication verification retries are limited to 1h/2h/4h/8h")
