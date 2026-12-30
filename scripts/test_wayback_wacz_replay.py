@@ -44,7 +44,7 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
             [sys.executable,"-m","http.server",str(port),"--bind","127.0.0.1","--directory",str(root)],
             stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
         )
-        page_errors=[];resource_failures=[];rendered_text="";frame_title=None;viewer_url=None;status=""
+        page_errors=[];resource_failures=[];local_http_failures=[];rendered_text="";frame_title=None;viewer_url=None;status=""
         try:
             time.sleep(1)
             with sync_playwright() as playwright:
@@ -56,6 +56,8 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
                     parsed=urlsplit(response.url)
                     if parsed.hostname in {"taniecerotycznygdansk.pl","www.taniecerotycznygdansk.pl"} and response.status>=400:
                         resource_failures.append({"url":response.url,"status":response.status})
+                    if parsed.hostname=="127.0.0.1" and response.status>=400:
+                        local_http_failures.append({"url":response.url,"status":response.status})
                 page.on("response",on_response)
                 url=f"http://127.0.0.1:{port}/replay.html?file=proof.wacz&url={quote(target,safe='')}"
                 page.goto(url,wait_until="domcontentloaded",timeout=60000)
@@ -95,6 +97,7 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
             "expectedText":expected_text,
             "viewerStatus":status,
             "pageErrors":page_errors[:30],
+            "localHttpFailures":local_http_failures[:30],
             "archivedResourceFailures":resource_failures[:30],
         }
         output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
@@ -103,6 +106,8 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
             raise SystemExit("ReplayWeb.page did not render the requested archived document")
         if viewer_url!=target:
             raise SystemExit("Replay UI rejected or rewrote the exact historical URL")
+        if "nie występuje" in status.casefold():
+            raise SystemExit("Replay UI incorrectly reports an indexed page as missing")
         if resource_failures and not allow_missing_resources:
             raise SystemExit("Replay contains missing/error responses for same-origin archived resources")
 
