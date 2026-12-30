@@ -133,7 +133,12 @@ button{cursor:pointer}
   rows.push('Zakres informacji: liczba stron dotyczy tej konkretnej kopii; wynik audytu dotyczy całego dnia.');
   if(m.metadataAvailable)rows.push('Podstrony w WACZ: '+count);
   if(m.auditCapturedCount!=null||m.auditDiscoveredCount!=null)rows.push('Audyt dzienny: '+(m.auditCapturedCount??'—')+' zapisanych / '+(m.auditDiscoveredCount??'—')+' wykrytych');
-  if(m.auditMissingCount!=null)rows.push('Brakujące podstrony: '+m.auditMissingCount);
+  if(m.auditMissingCount!=null)rows.push('Brakujące podstrony w audycie dziennym: '+m.auditMissingCount);
+  const quality=m.qualityStatus;
+  rows.push('Integralność pliku WACZ: '+(quality==='healthy'?'kontrole techniczne zaliczone':quality==='failed'?'wykryto problem techniczny': 'niezweryfikowana'));
+  if(m.qualityChecks)rows.push('Kontrole WACZ: ZIP/CRC '+(m.qualityChecks.crcValid?'OK':'—')+' · datapackage '+(m.qualityChecks.packageValid?'OK':'—')+' · WARC gzip '+(m.qualityChecks.warcGzipValid?'OK':'—')+' · indeks CDXJ '+(m.qualityChecks.cdxjFiles?'obecny':'brak'));
+  (m.qualityErrors||[]).forEach(x=>rows.push('Błąd WACZ: '+x));
+  (m.qualityWarnings||[]).forEach(x=>rows.push('Ostrzeżenie WACZ: '+x));
   if(m.auditSkippedCount!=null)rows.push('Pominięte przez reguły crawlowania: '+m.auditSkippedCount);
   if(m.auditScope)rows.push('Zakres audytu: '+m.auditScope);
   if(!m.metadataAvailable)rows.push('Nie można potwierdzić kompletności tej konkretnej kopii na podstawie dostępnych metadanych.');
@@ -143,10 +148,8 @@ button{cursor:pointer}
  function renderHistory(query){
   const out=document.getElementById('historyResults');out.replaceChildren();
   const q=query.trim().toLowerCase();if(!q)return;
-  const matches=catalog.filter(m=>(m.pages||[]).some(u=>u.toLowerCase().includes(q)));
-  const daily=new Map();
-  matches.forEach(m=>{const key=m.pageHistoryScope==='day'?m.date:m.name;if(!daily.has(key))daily.set(key,[]);daily.get(key).push(m);});
-  [...daily.values()].slice(0,30).forEach(group=>{const m=group[0],u=(m.pages||[]).find(x=>x.toLowerCase().includes(q));const b=document.createElement('button');b.className='history-item';b.textContent=m.date+' · '+(m.pageHistoryScope==='day'?'audyt dzienny':fmtTime(m.capturedAt))+(group.length>1?' · '+group.length+' kopii':'');b.title=u;b.addEventListener('click',()=>{const target=group.slice().sort((a,b)=>(b.capturedAt||'').localeCompare(a.capturedAt||''))[0];const ix=items.findIndex(x=>x.name===target.name);if(ix>=0)openAt(ix,u);});out.append(b);});
+  const matches=catalog.filter(m=>(m.pages||[]).some(u=>u.toLowerCase().includes(q))).sort((a,b)=>(b.capturedAt||'').localeCompare(a.capturedAt||'')||b.date.localeCompare(a.date));
+  matches.slice(0,60).forEach(m=>{const u=(m.pages||[]).find(x=>x.toLowerCase().includes(q));const b=document.createElement('button');b.className='history-item';b.textContent=m.date+' · '+(m.capturedAt?fmtTime(m.capturedAt):'godzina nieustalona')+' · '+(m.pageCount??'—')+' stron';b.title=u+' · '+m.name;b.addEventListener('click',()=>{const ix=items.findIndex(x=>x.name===m.name);if(ix>=0)openAt(ix,u);});out.append(b);});
   if(!matches.length){const p=document.createElement('span');p.textContent='Nie znaleziono tej podstrony w katalogu migawek.';out.append(p);}
  }
  function mount(index,url){
