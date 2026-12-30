@@ -1,0 +1,33 @@
+{
+  "host": "taniecerotycznygdansk.pl",
+  "discovered_count": 0,
+  "captured_count": 0,
+  "captured_urls": [],
+  "discovered_urls": [],
+  "skipped_count": 0,
+  "permanent_skips": [],
+  "permanent_skip_count": 0,
+  "duplicate_count": 0,
+  "retryable_missing_count": 2,
+  "unresolved": [
+    {
+      "url": "https://taniecerotycznygdansk.pl/grafik.htm",
+      "reason": "audit-files-missing",
+      "seedUrl": null,
+      "depth": 0
+    },
+    {
+      "url": "https://taniecerotycznygdansk.pl/stronaglowna.htm",
+      "reason": "audit-files-missing",
+      "seedUrl": null,
+      "depth": 0
+    }
+  ],
+  "missing_required_seeds": [
+    "https://taniecerotycznygdansk.pl/grafik.htm",
+    "https://taniecerotycznygdansk.pl/stronaglowna.htm"
+  ],
+  "complete": false,
+  "audit_available": false,
+  "audit_method": "Browsertrix pages.jsonl + extraPages.jsonl + reports/skippedPages.jsonl; filename field is not required"
+}
