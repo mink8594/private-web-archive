@@ -106,7 +106,7 @@ def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=
     report=output_dir/"report.tsv"
     write_report(report,page_rows)
     page_validation=validate(report,output_dir)
-    page_coverage=audit(report,output_dir)
+    page_coverage=audit(report,output_dir,max_delta_days)
     (output_dir/"page-resource-coverage.json").write_text(json.dumps(page_coverage,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     (output_dir/"page-validation.json").write_text(json.dumps(page_validation,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
@@ -150,7 +150,7 @@ def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=
         all_resource_rows.extend(acquired_batch)
         write_report(report,page_rows+all_resource_rows)
         final_validation=validate(report,output_dir)
-        final_coverage=audit(report,output_dir)
+        final_coverage=audit(report,output_dir,max_delta_days)
         current_coverage_path=output_dir/"resource-coverage-current.json"
         current_coverage_path.write_text(json.dumps(final_coverage,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         if final_validation["rejectedCount"] or final_coverage["complete"]:
@@ -159,7 +159,7 @@ def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=
     all_rows=page_rows+all_resource_rows
     write_report(report,all_rows)
     final_validation=validate(report,output_dir)
-    final_coverage=audit(report,output_dir)
+    final_coverage=audit(report,output_dir,max_delta_days)
     (output_dir/"strict-validation.json").write_text(json.dumps(final_validation,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     (output_dir/"resource-coverage.json").write_text(json.dumps(final_coverage,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
