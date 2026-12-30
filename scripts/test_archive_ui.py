@@ -108,6 +108,29 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("common.length", COMPARE)
         self.assertIn("setAttribute('embed','replayonly')", COMPARE)
 
+    def test_replay_search_audit_details_and_contextual_help(self):
+        self.assertIn('id="pageQuickSearch"', REPLAY)
+        self.assertIn('id="pageSuggestions"', REPLAY)
+        self.assertIn("currentPages()", REPLAY)
+        self.assertIn("Ta podstrona nie występuje w wybranej migawce.", REPLAY)
+        self.assertIn("id=\"coverageDetailsToggle\"", REPLAY)
+        self.assertIn("wynik audytu dotyczy całego dnia", REPLAY)
+        self.assertIn("Nie można potwierdzić kompletności tej konkretnej kopii", REPLAY)
+        self.assertIn('id="helpDialog"', REPLAY)
+        self.assertIn("archive-last-file", REPLAY)
+
+    def test_compare_slider_audit_help_and_preferences(self):
+        self.assertIn("slider-mode", COMPARE)
+        self.assertIn('id="revealControl"', COMPARE)
+        self.assertIn("clip-path:inset", COMPARE)
+        self.assertIn("archive-compare-left", COMPARE)
+        self.assertIn("archive-compare-right", COMPARE)
+        self.assertIn("archive-compare-view", COMPARE)
+        self.assertIn("archive-compare-reveal", COMPARE)
+        self.assertIn('id="helpDialog"', COMPARE)
+        self.assertIn("audyt dnia kompletny", COMPARE)
+        self.assertIn("embed=\"replayonly\"", COMPARE)
+
     def test_readme_matches_removed_home_address_bar(self):
         self.assertNotIn("Strona główna ma pasek adresu i przycisk Go", README)
         self.assertNotIn("Po kliknięciu Go na stronie głównej", README)
