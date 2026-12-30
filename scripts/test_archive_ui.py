@@ -156,7 +156,7 @@ class ArchiveUITests(unittest.TestCase):
     def test_replay_exposes_safe_load_status_and_missing_page_fallback(self):
         self.assertIn('id="viewerStatus"', REPLAY)
         self.assertIn("safeArchivedUrl", REPLAY)
-        self.assertIn("u.hostname!==new URL(site).hostname", REPLAY)
+        self.assertIn("u.origin!==new URL(site).origin", REPLAY)
         self.assertIn("Ta podstrona nie występuje w wybranej migawce.", REPLAY)
         self.assertIn("viewerFallback", REPLAY)
         self.assertIn("Migawka została przekazana do ReplayWeb.page", REPLAY)

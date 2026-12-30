@@ -36,7 +36,7 @@ replay-web-page{display:block;flex:1 1 auto;width:100%;height:auto;min-height:0}
 (async()=>{
  const params=new URLSearchParams(location.search),site='https://taniecerotycznygdansk.pl/',fallback=params.get('url')||site+'grafik.htm';
  const left=document.getElementById('left'),right=document.getElementById('right'),url=document.getElementById('url'),status=document.getElementById('status'),main=document.getElementById('compareMain'),reveal=document.getElementById('revealControl'),revealLabel=document.getElementById('revealLabel');
- const safeArchivedUrl=value=>{try{const u=new URL(value||fallback);if(u.protocol!=='https:'||u.hostname!==new URL(site).hostname||u.username||u.password)throw new Error('Adres musi należeć do archiwizowanej witryny.');return u.href;}catch(e){throw new Error('Nieprawidłowy adres podstrony. Wpisz adres z domeny taniecerotycznygdansk.pl.');}};
+ const safeArchivedUrl=value=>{try{const u=new URL(value||fallback);if(u.protocol!=='https:'||u.origin!==new URL(site).origin||u.username||u.password)throw new Error('Adres musi należeć do archiwizowanej witryny.');return u.href;}catch(e){throw new Error('Nieprawidłowy adres podstrony. Wpisz adres z domeny taniecerotycznygdansk.pl.');}};
  url.value=fallback;let items=[],catalog=[];
  const time=s=>{if(!s)return 'godzina nieustalona';const d=new Date(s);return new Intl.DateTimeFormat('pl-PL',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Warsaw'}).format(d);};
  function fill(select,selected){select.replaceChildren();items.forEach(x=>{const o=document.createElement('option');o.value=x.name;o.textContent=x.date+' '+time(x.capturedAt)+' · '+(x.pageCount??x.auditCapturedCount??'—')+' stron';select.append(o);});if(selected&&items.some(x=>x.name===selected))select.value=selected;}
