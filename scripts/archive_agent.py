@@ -74,8 +74,9 @@ def verify_published():
         digest=hashlib.sha256(path.read_bytes()).hexdigest()
         if digest != r.get("hash") or path.stat().st_size != int(r.get("size",-1)):
             raise RuntimeError(f"hash/size mismatch in MultiWACZ: {name}")
-        if not isinstance(r.get("crawlId"),str) or not r["crawlId"]:
-            raise RuntimeError(f"crawlId missing in MultiWACZ: {name}")
+        if (not isinstance(r.get("crawlId"),str) or not r["crawlId"] or
+            r["crawlId"].startswith("/") or re.match(r"^[A-Za-z]:[\\\\/]",r["crawlId"])):
+            raise RuntimeError(f"crawlId is missing or is a local filesystem path in MultiWACZ: {name}")
         with zipfile.ZipFile(path) as zf:
             bad=zf.testzip()
             if bad:
