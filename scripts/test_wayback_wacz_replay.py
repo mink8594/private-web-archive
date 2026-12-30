@@ -57,7 +57,7 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
                     if parsed.hostname in {"taniecerotycznygdansk.pl","www.taniecerotycznygdansk.pl"} and response.status>=400:
                         resource_failures.append({"url":response.url,"status":response.status})
                 page.on("response",on_response)
-                url=f"http://127.0.0.1:{port}/replay.html?file=proof.wacz#url={quote(target,safe='')}"
+                url=f"http://127.0.0.1:{port}/replay.html?file=proof.wacz&url={quote(target,safe='')}"
                 page.goto(url,wait_until="domcontentloaded",timeout=60000)
                 page.wait_for_selector("replay-web-page",timeout=30000)
                 viewer_url=page.locator("replay-web-page").get_attribute("url")
