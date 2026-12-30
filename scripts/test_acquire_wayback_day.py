@@ -233,4 +233,28 @@ class AcquireWaybackDayTests(unittest.TestCase):
             self.assertEqual(result["unresolvedResourceCount"],1)
             self.assertEqual(result["resourceSelection"]["unresolved"][0]["reason"],"acquisition-failed")
 
+
+    def test_retries_transient_connection_failure_and_returns_verified_capture(self):
+        failed={"label":"page-01","result":"rejected","retrievalError":"connection refused","transportStatus":0}
+        recovered={"label":"page-01","result":"ok","retrievalError":None,"transportStatus":200}
+        with patch.object(MOD,"acquire_one",side_effect=[failed,recovered]) as acquire, \
+             patch.object(MOD.time,"sleep") as sleep:
+            result=MOD.acquire_with_recovery(
+                {"label":"page-01"},Path("unused"),delay=0,timeout=10,retries=2
+            )
+        self.assertEqual(result["result"],"ok")
+        self.assertEqual(result["recoveryAttempts"],1)
+        self.assertEqual(acquire.call_count,2)
+        sleep.assert_called_once_with(10)
+
+    def test_does_not_retry_deterministic_digest_rejection(self):
+        rejected={"label":"asset-01","result":"rejected","retrievalError":None,"transportStatus":200}
+        with patch.object(MOD,"acquire_one",return_value=rejected) as acquire:
+            result=MOD.acquire_with_recovery(
+                {"label":"asset-01"},Path("unused"),delay=0,timeout=10,retries=2
+            )
+        self.assertEqual(result["result"],"rejected")
+        self.assertEqual(result["recoveryAttempts"],0)
+        acquire.assert_called_once()
+
 if __name__=="__main__":unittest.main(verbosity=2)
