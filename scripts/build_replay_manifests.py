@@ -91,6 +91,8 @@ def build(archives, index_path, quality_path, output_dir):
                         errors.append("ambiguous-crawl-ids:"+resource_name)
             if not crawl_id:
                 crawl_id=index_crawl_id
+            if crawl_ids and crawl_id and crawl_id not in crawl_ids:
+                errors.append("crawl-id-not-present-in-wacz-crawlIds:"+resource_name)
             if (not isinstance(crawl_id,str) or not crawl_id.strip() or crawl_id.startswith("/") or
                 chr(92) in crawl_id or " " in crawl_id or ":" in crawl_id or ".." in crawl_id):
                 errors.append("missing-or-invalid-crawl-id:"+resource_name)
