@@ -84,6 +84,25 @@ class AcquireWaybackDayTests(unittest.TestCase):
             self.assertEqual((root/"origin-404.body").read_bytes(),body)
             self.assertIn("X-Archive-Orig-Status: 404 Not Found",(root/"origin-404.headers").read_text(encoding="latin-1"))
 
+    def test_accepts_exact_cdx_404_transport_when_wayback_omits_origin_status_header(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);body=b"exact archived 404 response"
+            digest=base64.b32encode(hashlib.sha1(body).digest()).decode("ascii").rstrip("=")
+            headers={
+                "Memento-Datetime":"Wed, 30 Aug 2023 20:13:16 GMT",
+                "Content-Type":"text/html",
+            }
+            url=MOD.capture_url("20230830201316","http://www.taniecerotycznygdansk.pl/button3.jpg")
+            error=urllib.error.HTTPError(url,404,"Not Found",headers,io.BytesIO(body))
+            row={"label":"origin-404-no-header","timestamp":"20230830201316",
+                 "original":"http://www.taniecerotycznygdansk.pl/button3.jpg",
+                 "expected_digest":digest,"http_status":"404","mimetype":"text/html"}
+            with patch("urllib.request.urlopen",side_effect=error):
+                result=MOD.acquire_one(row,root,delay=0,timeout=5,retries=0)
+            self.assertEqual(result["result"],"ok")
+            self.assertIsNone(result["retrievalError"])
+            self.assertEqual(result["originStatus"],"404")
+
     def test_rejects_transport_404_when_archived_origin_status_is_200(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);body=b"not the requested capture"
