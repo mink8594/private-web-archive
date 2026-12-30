@@ -129,7 +129,7 @@ button{cursor:pointer}
  }
  function mount(index,url){
   current=index;currentUrl=url||site+'grafik.htm';host.replaceChildren();
-  viewer=document.createElement('replay-web-page');viewer.setAttribute('replayBase','./replay/');viewer.setAttribute('embed','default');
+  viewer=document.createElement('replay-web-page');viewer.setAttribute('replayBase','./replay/');viewer.setAttribute('embed','replayonly');
   viewer.setAttribute('source',new URL('./archives/'+encodeURIComponent(items[index].name),location.href).href);viewer.setAttribute('url',currentUrl);viewer.setAttribute('deepLink','');
   host.append(viewer);renderTimeline();renderCoverage();
   const q=new URLSearchParams();q.set('file',items[index].name);const hash=new URLSearchParams();hash.set('url',currentUrl);history.replaceState(null,'','?'+q.toString()+'#'+hash.toString());
