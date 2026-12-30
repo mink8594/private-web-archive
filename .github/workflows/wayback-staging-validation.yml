@@ -123,6 +123,7 @@ jobs:
           python -m pip install --disable-pip-version-check requests
           python - "$OUT" <<'PY'
           import base64,hashlib,io,json,sys,time
+          from datetime import datetime
           from pathlib import Path
           import requests
           from warcio.archiveiterator import ArchiveIterator
@@ -137,10 +138,16 @@ jobs:
           for label,url,stamp in targets:
             entry={"label":label,"url":url,"expectedTimestamp":stamp,"indexStatus":None,"rangeStatus":None,"verified":False,"errors":[]}
             try:
-              response=session.get("https://index.commoncrawl.org/CC-MAIN-2024-10-index",
-                params={"url":url,"output":"json","filter":"status:200",
-                        "fl":"url,timestamp,mime,status,filename,offset,length,digest"},
-                timeout=60)
+              response=None
+              for attempt in range(2):
+                response=session.get("https://index.commoncrawl.org/CC-MAIN-2024-10-index",
+                  params={"url":url,"output":"json","filter":"status:200",
+                          "fl":"url,timestamp,mime,status,filename,offset,length,digest"},
+                  timeout=60)
+                if response.status_code==200:
+                  break
+                if attempt==0:
+                  time.sleep(8)
               entry["indexStatus"]=response.status_code
               if response.status_code!=200:
                 entry["errors"].append("commoncrawl-index-http-"+str(response.status_code))
