@@ -150,3 +150,12 @@ Agent nie usuwa archiwów ani zależności revisit. Nie wykonuje automatycznych,
 - `scripts/build_replay_manifests.py` generuje osobny MultiWACZ manifest tylko wtedy, gdy wszystkie zależności wskazane dla danej migawki istnieją, a jej revisity nie mają nierozwiązanych źródeł. Manifest nie kopiuje ani nie modyfikuje plików WACZ; wskazuje je przez względne ścieżki, SHA-256, rozmiar i crawl ID.
 - Odtwarzacz i porównywarka używają manifestu tylko dla migawek, które go mają. Pozostałe migawki nadal są odtwarzane bezpośrednio jako pojedyncze WACZ.
 - WACZ-y źródłowe pozostają w archiwum. Nie usuwamy ich, nawet jeśli inna migawka korzysta z ich odpowiedzi.
+
+
+### Semantyka porównania zasobów (30.12.2026)
+
+- `resourceHashes` w katalogu oznacza efektywny zestaw zasobów dostępnych dla odtwarzania danej migawki: sumę hashy jej WACZ oraz wszystkich zależności revisit wskazanych przez zweryfikowany manifest MultiWACZ. W przypadku konfliktu adresu pierwszeństwo ma odpowiedź z głównego WACZ, zgodnie z kolejnością zasobów manifestu.
+- `ownResourceHashes` zachowuje osobno wyłącznie odpowiedzi z głównego pliku WACZ. Dzięki temu można odróżnić zawartość samego pliku od zasobów odziedziczonych z archiwów źródłowych.
+- SHA-256 zasobów jest liczony wyłącznie dla odpowiedzi HTTP 2xx. Przekierowania 3xx i błędy 4xx/5xx są raportowane osobno jako statusy HTTP, a ich puste/diagnostyczne treści nie są traktowane jako zawartość zasobu w porównaniu.
+- Porównanie migawki revisit-only z jej archiwum źródłowym nie zgłasza już wszystkich odziedziczonych zasobów jako „nowych”. Dla migawek z 29.12.2026 oba zestawy efektywnych hashy zawierają 111 zasobów, 16 wspólnych podstron, bez różnic tekstu ani bajtowej zawartości.
+- Workflow po publikacji strony uruchamia test Chromium: otwiera każdą migawkę z indeksu, sprawdza każdą podstronę w najnowszym archiwum standalone i w migawce z zależnością revisit, weryfikuje obsługę HTTP Range dla wszystkich plików WACZ oraz renderowanie obu paneli porównywarki.
