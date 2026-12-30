@@ -39,11 +39,18 @@ class ResourceCoverageTests(unittest.TestCase):
             self.assertEqual(result["missingReferenceCount"],1)
             self.assertTrue(result["missingReferences"][0]["resource"].endswith("/button3.jpg"))
 
+    def test_scans_inline_css_and_script_resource_literals(self):
+        parser=MOD.ResourceParser()
+        parser.feed('<style>.hero{background:url("css-bg.jpg")}</style><script>var icon="js-icon.gif";</script>')
+        self.assertIn("css-bg.jpg",parser.refs)
+        self.assertIn("js-icon.gif",parser.refs)
+
     def test_passes_when_same_origin_resource_is_present(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);report=self.make_fixture(root,True)
             result=MOD.audit(report,root)
             self.assertTrue(result["complete"])
             self.assertEqual(result["sameOriginResourceReferenceCount"],1)
+            self.assertEqual(result["externalReferenceCount"],1)
 
 if __name__=="__main__":unittest.main(verbosity=2)
