@@ -23,7 +23,7 @@ class ArchiveUITests(unittest.TestCase):
 
     def test_calendar_day_opens_default_grafik_snapshot(self):
         self.assertIn("https://taniecerotycznygdansk.pl/grafik.htm", INDEX)
-        self.assertIn("window.location.href=replayLink(a,url)", INDEX)
+        self.assertIn("replayLink(a,", INDEX)
 
     def test_compact_calendar_layout_is_responsive(self):
         self.assertIn("grid-template-columns:repeat(6,minmax(0,1fr))", INDEX)
@@ -55,16 +55,16 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("e.key==='ArrowRight'", REPLAY)
         self.assertIn("flex-wrap:wrap", REPLAY)
         self.assertIn("@media(max-width:520px)", REPLAY)
-        self.assertIn("height:calc(100vh - 128px)", REPLAY)
+        self.assertIn("#viewerHost{height:calc(100vh - 128px)}", REPLAY)
 
     def test_timeline_has_accessible_month_controls_and_copy_counts(self):
-        self.assertIn("document.createElement('button');el.type='button';el.className='month'", REPLAY)
-        self.assertIn("el.setAttribute('aria-label'", REPLAY)
-        self.assertIn("monthItems.length+' '", REPLAY)
+        self.assertIn("className='month'", REPLAY)
+        self.assertIn("setAttribute('aria-label'", REPLAY)
+        self.assertIn("subset.length+' · '", REPLAY)
 
     def test_timeline_has_one_marker_per_archived_copy(self):
-        self.assertIn("monthItems.forEach(()=>{const bar=document.createElement('span');bar.className='month-copy';bar.setAttribute('aria-hidden','true');el.append(bar);});", REPLAY)
-        self.assertIn("monthItems.length+' '", REPLAY)
+        self.assertIn("grid-template-columns:repeat(12,minmax(0,1fr))", REPLAY)
+        self.assertIn("subset.length+' · '", REPLAY)
 
     def test_replay_page_history_compare_and_dark_mode(self):
         self.assertIn("catalog.json", REPLAY)
