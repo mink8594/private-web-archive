@@ -6,10 +6,11 @@ ROOT=Path(__file__).resolve().parents[1]
 SPEC=importlib.util.spec_from_file_location("audit_wacz_quality",ROOT/"scripts/audit_wacz_quality.py")
 MOD=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(MOD)
 class WaczQualityTests(unittest.TestCase):
-    def make_wacz(self,path,broken=False):
+    def make_wacz(self,path,broken=False,include_crawl_ids=True):
         with zipfile.ZipFile(path,"w") as z:
             z.writestr("datapackage.json",json.dumps({"profile":"data-package"}))
-            z.writestr("crawlIds/crawlIds.txt","fixture-crawl-id\n")
+            if include_crawl_ids:
+                z.writestr("crawlIds/crawlIds.txt","fixture-crawl-id\n")
             z.writestr("pages/pages.jsonl",json.dumps({"url":"https://taniecerotycznygdansk.pl/grafik.htm"}))
             z.writestr("pages/extraPages.jsonl",json.dumps({"url":"https://taniecerotycznygdansk.pl/galeria.htm"}))
             if broken: payload=b"not-gzip"
@@ -33,6 +34,23 @@ class WaczQualityTests(unittest.TestCase):
             self.assertTrue(r["indexValid"])
             self.assertEqual(r["crawlId"],"fixture-crawl-id")
             self.assertEqual(len(r["resourceHashes"]),2)
+    def test_applies_explicit_index_crawl_id_when_wacz_has_no_crawl_id_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"without-crawl-id.wacz";self.make_wacz(p,include_crawl_ids=False)
+            result=MOD.inspect(p)
+            self.assertIsNone(result["crawlId"])
+            MOD.apply_index_crawl_id(result,{"crawlId":"taniecerotycznygdansk-2026-12-30-91"})
+            self.assertEqual(result["crawlId"],"taniecerotycznygdansk-2026-12-30-91")
+            self.assertEqual(result["crawlIds"],["taniecerotycznygdansk-2026-12-30-91"])
+
+    def test_rejects_index_crawl_id_that_conflicts_with_wacz_crawl_ids(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"conflict.wacz";self.make_wacz(p)
+            result=MOD.inspect(p)
+            MOD.apply_index_crawl_id(result,{"crawlId":"different-crawl-id"})
+            self.assertIn("index-crawl-id-not-present-in-wacz-crawlIds",result["errors"])
+            self.assertEqual(result["status"],"failed")
+
     def test_corrupt_warc_is_detected_even_when_zip_crc_is_valid(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"broken.wacz";self.make_wacz(p,True)
