@@ -214,7 +214,7 @@ def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=
     summary={
         "schemaVersion":2,"day":day,"complete":complete,"buildable":buildable,
         "pageCount":len(pages),"selectedResourceCount":len(all_resource_rows),
-        "resourceAcquisitionRounds":len(selection_rounds),
+        "resourceAcquisitionRounds":sum(1 for item in selection_rounds if item["newResourceCount"]>0),
         "unresolvedResourceCount":len(unresolved),
         "verifiedPayloadCount":final_validation["verifiedCount"],
         "rejectedPayloadCount":final_validation["rejectedCount"],
