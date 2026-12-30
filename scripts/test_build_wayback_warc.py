@@ -68,6 +68,27 @@ class BuildWaybackWarcTests(unittest.TestCase):
             self.assertIn(b"Content-Type: image/gif",raw)
             self.assertIn(body,raw)
 
+    def test_preserves_origin_404_without_indexing_error_page(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            body=b"<html><title>Not Found</title></html>"
+            (root/"root.body").write_bytes(body)
+            (root/"root.headers").write_text(
+                "HTTP/2 200 OK\r\ncontent-type: text/html\r\nx-archive-orig-status: 404 Not Found\r\nx-archive-orig-content-type: text/html; charset=utf-8\r\n\r\n",
+                encoding="latin-1",
+            )
+            digest=base64.b32encode(hashlib.sha1(body).digest()).decode().rstrip("=")
+            with (root/"report.tsv").open("w",encoding="utf-8",newline="") as f:
+                w=csv.DictWriter(f,fieldnames=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result","mimetype"],delimiter="\t")
+                w.writeheader();w.writerow({"label":"root","timestamp":"20240304114339","original":"https://taniecerotycznygdansk.pl/button3.jpg","expected_digest":digest,"http_status":"404","content_type":"text/html","memento_datetime":"Mon, 04 Mar 2024 11:43:39 GMT","mimetype":"text/html"})
+            output=root/"not-found.warc.gz"
+            result=MOD.build(root/"report.tsv",root,output)
+            self.assertEqual(result["recordCount"],1)
+            self.assertEqual(result["pages"],[])
+            raw=gzip.decompress(output.read_bytes())
+            self.assertIn(b"404 Not Found",raw)
+            self.assertIn(b"WARC-Target-URI: https://taniecerotycznygdansk.pl/button3.jpg",raw)
+
     def test_refuses_fallback_redirect(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);self.make_payload(root,redirect=True)
