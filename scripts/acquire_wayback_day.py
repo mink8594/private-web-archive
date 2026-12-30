@@ -89,6 +89,23 @@ def acquire_one(row,root:Path,delay:float,timeout:int,retries:int):
         "transportStatus":transport,"originStatus":origin_code,"retrievalError":last_error,
     }
 
+def acquire_with_recovery(row,root:Path,delay:float,timeout:int,retries:int,recovery_attempts:int=2):
+    """Retry transient transport failures without retrying deterministic CDX mismatches."""
+    result=acquire_one(row,root,delay,timeout,retries)
+    recovered=0
+    while recovered<recovery_attempts and result.get("result")=="rejected":
+        transient=(
+            bool(result.get("retrievalError"))
+            or result.get("transportStatus") in {0,429,503}
+        )
+        if not transient:
+            break
+        time.sleep(min(60,10*(2**recovered)))
+        result=acquire_one(row,root,0,timeout,max(0,retries-1))
+        recovered+=1
+    result["recoveryAttempts"]=recovered
+    return result
+
 def write_report(path:Path,rows):
     with path.open("w",encoding="utf-8",newline="") as stream:
         writer=csv.DictWriter(stream,fieldnames=FIELDS,delimiter="\t")
@@ -102,7 +119,7 @@ def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=
     pages=select_pages(cdx_path,day)
     page_rows=[]
     for row in pages:
-        page_rows.append(acquire_one(row,output_dir,delay,timeout,retries))
+        page_rows.append(acquire_with_recovery(row,output_dir,delay,timeout,retries))
     report=output_dir/"report.tsv"
     write_report(report,page_rows)
     page_validation=validate(report,output_dir)
@@ -143,7 +160,7 @@ def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=
         if not batch:
             break
 
-        acquired_batch=[acquire_one(row,output_dir,delay,timeout,retries) for row in batch]
+        acquired_batch=[acquire_with_recovery(row,output_dir,delay,timeout,retries) for row in batch]
         all_resource_rows.extend(acquired_batch)
         write_report(report,page_rows+all_resource_rows)
         final_validation=validate(report,output_dir)
@@ -224,6 +241,7 @@ def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=
         "externalReferenceCount":final_coverage["externalReferenceCount"],
         "pageTimeRange":{"first":pages[0]["timestamp"],"last":pages[-1]["timestamp"]} if pages else {"first":None,"last":None},
         "resourceSelection":selection_summary,
+        "recoveryAttemptCount":sum(int(x.get("recoveryAttempts",0)) for x in all_rows),
         "retrievalErrors":[{"label":x["label"],"error":x["retrievalError"]} for x in all_rows if x.get("retrievalError")],
     }
     (output_dir/"acquisition-summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
