@@ -75,7 +75,7 @@ def main():
     report={"schemaVersion":1,"generatedAt":datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z"),
             "snapshotCount":len(results),"healthyCount":sum(x.get("status")=="healthy" for x in results),
             "failedCount":sum(x.get("status")!="healthy" for x in results),"snapshots":results}
-    output.parent.mkdir(parents=True,exist_ok=True);output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    output.parent.mkdir(parents=True,exist_ok=True);output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"WACZ quality: {report['healthyCount']}/{report['snapshotCount']} healthy; failures={report['failedCount']}")
     if report["failedCount"]: raise SystemExit(2)
 if __name__=="__main__": main()
