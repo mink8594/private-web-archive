@@ -1,11 +1,65 @@
 #!/usr/bin/env python3
-import importlib.util,tempfile,unittest
+import base64,csv,hashlib,importlib.util,json,tempfile,unittest
 from pathlib import Path
+from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 SPEC=importlib.util.spec_from_file_location("acquire_wayback_day",ROOT/"scripts/acquire_wayback_day.py")
 MOD=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(MOD)
 
 class AcquireWaybackDayTests(unittest.TestCase):
+    def test_recursively_acquires_css_then_its_nested_image_dependency(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            page_url="https://taniecerotycznygdansk.pl/index.htm"
+            css_url="https://taniecerotycznygdansk.pl/css/site.css"
+            image_url="https://taniecerotycznygdansk.pl/css/bg.gif"
+            timestamp="20240304120000"
+            bodies={
+                page_url:b'<html><head><link rel="stylesheet" href="/css/site.css"></head></html>',
+                css_url:b'body{background:url("bg.gif")}',
+                image_url:b"GIF89a",
+            }
+            def digest(body):
+                return base64.b32encode(hashlib.sha1(body).digest()).decode("ascii").rstrip("=")
+            records=[
+                {"timestamp":timestamp,"original":css_url,"statuscode":"200","mimetype":"text/css","digest":digest(bodies[css_url])},
+                {"timestamp":timestamp,"original":image_url,"statuscode":"200","mimetype":"image/gif","digest":digest(bodies[image_url])},
+            ]
+            cdx=root/"cdx.json"
+            cdx.write_text(json.dumps({"ok":True,"records":records}),encoding="utf-8")
+            page={"label":"page-0","timestamp":timestamp,"original":page_url,
+                  "expected_digest":digest(bodies[page_url]),"http_status":"200",
+                  "mimetype":"text/html","content_type":"text/html"}
+            def fake_acquire(row,out_dir,delay,timeout,retries):
+                body=bodies[row["original"]]
+                ctype=row.get("content_type") or {
+                    "text/html":"text/html","text/css":"text/css","image/gif":"image/gif"
+                }.get(row["mimetype"],row["mimetype"])
+                (out_dir/(row["label"]+".body")).write_bytes(body)
+                (out_dir/(row["label"]+".headers")).write_text(
+                    "HTTP/2 200 OK\\r\\n"
+                    "X-Archive-Orig-Status: 200 OK\\r\\n"
+                    f"X-Archive-Orig-Content-Type: {ctype}\\r\\n"
+                    "Memento-Datetime: Mon, 04 Mar 2024 12:00:00 GMT\\r\\n\\r\\n",
+                    encoding="latin-1",
+                )
+                return {"label":row["label"],"timestamp":row["timestamp"],"original":row["original"],
+                        "expected_digest":row["expected_digest"],"http_status":"200",
+                        "content_type":ctype,"bytes":str(len(body)),"sha256":hashlib.sha256(body).hexdigest(),
+                        "memento_datetime":"Mon, 04 Mar 2024 12:00:00 GMT","result":"ok",
+                        "mimetype":row["mimetype"]}
+            with patch.object(MOD,"select_pages",return_value=[page]), patch.object(MOD,"acquire_one",side_effect=fake_acquire):
+                result=MOD.run(cdx,"20240304",root/"stage",max_delta_days=1,delay=0,max_resources=10)
+            self.assertTrue(result["buildable"])
+            self.assertTrue(result["complete"])
+            self.assertEqual(result["pageCount"],1)
+            self.assertEqual(result["selectedResourceCount"],2)
+            self.assertEqual(result["resourceAcquisitionRounds"],2)
+            with (root/"stage"/"report.tsv").open(encoding="utf-8",newline="") as stream:
+                rows=list(csv.DictReader(stream,delimiter="\\t"))
+            self.assertEqual({row["original"] for row in rows},{page_url,css_url,image_url})
+            self.assertEqual(result["missingReferenceCount"],0)
+
     def test_builds_http_header_dump_and_exact_capture_url(self):
         class Headers(dict):
             pass
