@@ -13,6 +13,8 @@ on:
       - scripts/build_wayback_warc.py
       - scripts/test_build_wayback_warc.py
       - scripts/test_wayback_wacz_replay.py
+      - scripts/audit_wayback_resource_coverage.py
+      - scripts/test_audit_wayback_resource_coverage.py
 
 permissions:
   contents: read
@@ -47,6 +49,8 @@ jobs:
           python -m pip install --disable-pip-version-check warcio
           python -m py_compile scripts/build_wayback_warc.py scripts/test_build_wayback_warc.py
           python -m unittest scripts.test_build_wayback_warc -v
+          python -m py_compile scripts/audit_wayback_resource_coverage.py scripts/test_audit_wayback_resource_coverage.py
+          python -m unittest scripts.test_audit_wayback_resource_coverage -v
           python scripts/test_wacz_quality.py
           python scripts/test_archive_catalog.py
           python scripts/test_archive_audit.py
@@ -280,6 +284,19 @@ jobs:
           cp "$PREVIOUS/2023-08-30/"*.body "$OUT/"
           cp "$PREVIOUS/2023-08-30/"*.headers "$OUT/"
           cp "$PREVIOUS/2023-08-30/report.tsv" "$OUT/report.tsv"
+          python - "$OUT/report.tsv" <<'PY'
+          import csv,sys
+          path=sys.argv[1]
+          with open(path,encoding="utf-8",newline="") as src:
+            rows=list(csv.DictReader(src,delimiter="\\t"))
+          fields=list(rows[0].keys())+["mimetype"]
+          with open(path,"w",encoding="utf-8",newline="") as dst:
+            writer=csv.DictWriter(dst,fieldnames=fields,delimiter="\\t")
+            writer.writeheader()
+            for row in rows:
+              row["mimetype"]="text/html"
+              writer.writerow(row)
+          PY
           gh run download 52780262301 \
             --repo "$GITHUB_REPOSITORY" \
             --name wayback-cdx-full-discovery \
