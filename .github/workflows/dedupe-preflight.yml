@@ -74,13 +74,13 @@ jobs:
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/index.html >/dev/null && break; sleep 1; done
           docker run --rm --network host \
-            -v "$RUNNER_TEMP:/tmp/dedupe-test" \
+            -v "$RUNNER_TEMP:/crawls" \
             webrecorder/browsertrix-crawler:latest crawl \
             --crawlId dedupe-fixture-first --url http://127.0.0.1:8765/index.html \
             --scopeType host --workers 1 --timeLimit 90 --text to-pages --generateWACZ \
             --collection dedupe-fixture-first --redisDedupeUrl redis://127.0.0.1:6379/1
           docker run --rm --network host \
-            -v "$RUNNER_TEMP:/tmp/dedupe-test" \
+            -v "$RUNNER_TEMP:/crawls" \
             webrecorder/browsertrix-crawler:latest crawl \
             --crawlId dedupe-fixture-second --url http://127.0.0.1:8765/index.html \
             --scopeType host --workers 1 --timeLimit 90 --text to-pages --generateWACZ \
@@ -90,10 +90,11 @@ jobs:
           from pathlib import Path
           root=Path(sys.argv[1])
           wacz=list(root.rglob("*.wacz"))
-          first=[p for p in wacz if "dedupe-fixture-first" in str(p)]
-          second=[p for p in wacz if "dedupe-fixture-second" in str(p)]
+          first=[p for p in wacz if "dedupe-fixture-first" in str(p) or "dedupe-fixture-first" in p.name]
+          second=[p for p in wacz if "dedupe-fixture-second" in str(p) or "dedupe-fixture-second" in p.name]
           if not first or not second:
-              raise SystemExit(f"Expected both fixture WACZ files; found: {[str(p) for p in wacz]}")
+              tree=[str(p) for p in root.rglob("*") if p.is_file()]
+              raise SystemExit(f"Expected both fixture WACZ files; found WACZ={[str(p) for p in wacz]}; output tree={tree[:100]}")
           with zipfile.ZipFile(second[-1]) as z:
               package=json.loads(z.read("datapackage.json"))
               warcs=[n for n in z.namelist() if n.endswith((".warc.gz",".warc"))]
