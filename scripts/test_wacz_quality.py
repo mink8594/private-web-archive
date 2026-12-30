@@ -19,7 +19,7 @@ class WaczQualityTests(unittest.TestCase):
                     return head+body+b"\r\n\r\n"
                 payload=gzip.compress(response("https://taniecerotycznygdansk.pl/grafik.htm")+response("https://taniecerotycznygdansk.pl/galeria.htm"))
             z.writestr("archive/data.warc.gz",payload)
-            z.writestr("indexes/index.cdx.gz",gzip.compress(b"cdxj fixture"))
+            z.writestr("indexes/index.cdx.gz",gzip.compress(("com,taniecerotycznygdansk.pl)/ 20261230000000 "+json.dumps({"url":"https://taniecerotycznygdansk.pl/grafik.htm"})+"\n").encode()))
     def test_valid_wacz_passes_all_integrity_checks(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"valid.wacz";self.make_wacz(p)
