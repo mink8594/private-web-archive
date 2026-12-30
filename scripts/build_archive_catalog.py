@@ -54,6 +54,11 @@ def main():
             audits[path.stem.removeprefix("page-audit-")]=json.loads(path.read_text(encoding="utf-8"))
         except Exception:
             pass
+    quality_path=ARCHIVES/"quality-report.json"
+    quality={}
+    if quality_path.is_file():
+        try: quality={x.get("name"):x for x in json.loads(quality_path.read_text(encoding="utf-8")).get("snapshots",[])}
+        except Exception: quality={}
     snapshots=[]
     for item in items:
         name=item.get("name","")
@@ -82,6 +87,7 @@ def main():
             except (OSError,zipfile.BadZipFile):
                 pass
         audit=audits.get(item.get("date",""),{})
+        quality_item=quality.get(name,{})
         if not metadata and isinstance(audit.get("captured_urls"),list):
             urls.update(audit["captured_urls"])
         snapshots.append({
@@ -93,6 +99,10 @@ def main():
             "pageCount":len(urls) if metadata else None,
             "pages":sorted(urls),
             "metadataAvailable":metadata,
+            "qualityStatus":quality_item.get("status"),
+            "qualityErrors":quality_item.get("errors",[]),
+            "qualityWarnings":quality_item.get("warnings",[]),
+            "qualityChecks":{k:quality_item.get(k) for k in ("zipValid","crcValid","packageValid","pagesFile","warcFiles","warcGzipValid","cdxjFiles") if k in quality_item},
             "pageHistoryScope":"snapshot" if metadata else "day",
             "auditComplete":audit.get("complete") if audit.get("audit_available") else None,
             "auditScope":"day" if audit else None,
