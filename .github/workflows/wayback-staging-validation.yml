@@ -19,6 +19,8 @@ on:
       - scripts/test_legacy_http_replay_policy.py
       - scripts/test_wayback_wacz_replay.py
       - scripts/test_archive_ui.py
+      - scripts/verify_wacz_page_coverage.py
+      - scripts/test_verify_wacz_page_coverage.py
       - scripts/select_wayback_day.py
       - scripts/test_select_wayback_day.py
       - scripts/select_wayback_resources.py
@@ -81,7 +83,8 @@ jobs:
           python scripts/test_archive_agent.py
           python scripts/test_resolve_archive_rebase.py
           python scripts/test_archive_ui.py
-          python -m py_compile scripts/resolve_archive_rebase.py
+          python scripts/test_verify_wacz_page_coverage.py
+          python -m py_compile scripts/resolve_archive_rebase.py scripts/verify_wacz_page_coverage.py
 
       - name: Load immutable, previously verified 2023 capture payloads
         env:
