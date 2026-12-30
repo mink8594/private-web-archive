@@ -7,7 +7,7 @@
 :root{color-scheme:light;--blue:#174ea6;--line:#c8c8c8;--muted:#555}
 *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;font:14px Arial,Helvetica,sans-serif;background:#fff;color:#111}
 #wayback{background:#f1f1f1;border-bottom:1px solid #aaa;padding:5px 10px 7px}
-.top{display:flex;align-items:center;gap:7px;min-height:28px}
+.top{display:flex;align-items:center;gap:7px;min-height:28px;flex-wrap:wrap}
 button{cursor:pointer;font:inherit}
 #archiveHome{height:27px;display:inline-flex;align-items:center;justify-content:center;padding:2px 10px;border:1px solid #888;background:#fff;color:var(--blue);text-decoration:none;white-space:nowrap;font-weight:bold}
 #archiveHome:hover{background:#e8eef9}
@@ -28,7 +28,8 @@ button{cursor:pointer;font:inherit}
 .month:disabled{opacity:.55}.month:focus-visible{outline:2px solid #1a73e8;outline-offset:-2px}
 #viewerHost{display:block;width:100%;height:calc(100vh - 71px);min-height:320px}
 #viewerHost replay-web-page{display:block;width:100%;height:100%;min-height:320px}
-@media(max-width:600px){#dateLabel{min-width:66px;font-size:17px}.year{padding:2px 5px;font-size:14px}#viewerHost{height:calc(100vh - 71px);min-height:280px}}
+@media(max-width:600px){#dateLabel{min-width:66px;font-size:17px}#copyLabel{font-size:11px}.year{padding:2px 5px;font-size:14px}#viewerHost{height:calc(100vh - 92px);min-height:280px}}
+@media(max-width:380px){#wayback{padding:5px 6px}#archiveHome{font-size:12px;padding:2px 6px}#dateLabel{min-width:75px;font-size:16px}.top{gap:3px;justify-content:center}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/replaywebpage@2.6.0/ui.js"></script>
 </head>
@@ -54,6 +55,7 @@ button{cursor:pointer;font:inherit}
  const valid=/^taniecerotycznygdansk-\d{4}-\d{2}-\d{2}(?:-[a-z0-9-]+)?\.wacz$/i;
  const snapshotVersion=n=>{const m=n.match(/-(\d+)\.wacz$/);return m?Number(m[1]):0;};
  const snapshotOrder=(a,b)=>snapshotVersion(b.name)-snapshotVersion(a.name)||Number(b.size||0)-Number(a.size||0)||b.name.localeCompare(a.name);
+ const copyWord=n=>n===1?'kopia':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'kopie':'kopii';
  const fmt=d=>new Intl.DateTimeFormat('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));
  function pageUrl(){const fromHash=new URLSearchParams(location.hash.replace(/^#/,'')).get('url');return fromHash||currentUrl||site+'grafik.htm';}
  function renderTimeline(){
@@ -74,8 +76,8 @@ button{cursor:pointer;font:inherit}
    }
    if(Number(date.slice(5,7))===m)el.classList.add('current');
    const monthName=new Intl.DateTimeFormat('pl-PL',{month:'long'}).format(new Date(Date.UTC(2024,m-1,1)));
-   el.title=monthName+': '+monthItems.length+' '+(monthItems.length===1?'kopia':'kopii')+' archiwalnych';
-   el.setAttribute('aria-label',monthName+': '+monthItems.length+' kopii. '+(monthItems.length?'Otwórz najnowszą.':'Brak archiwum.'));
+   el.title=monthName+': '+monthItems.length+' '+copyWord(monthItems.length)+' archiwalnych';
+   el.setAttribute('aria-label',monthName+': '+monthItems.length+' '+copyWord(monthItems.length)+'. '+(monthItems.length?'Otwórz najnowszą.':'Brak archiwum.'));
    line.append(el);
   }
   document.getElementById('dateLabel').textContent=items[current]?fmt(items[current].date):'—';
