@@ -47,6 +47,8 @@ def build(archives, index_path, quality_path, output_dir):
             visiting.remove(dep);visited.add(dep);ordered.append(dep)
         for dep in deps: visit(dep)
         if not deps: continue
+        if (meta.get("revisitResolution") or {}).get("unresolvedCount",0):
+            errors.append("unresolved-revisit-records:"+str(meta["revisitResolution"]["unresolvedCount"]))
         if errors: 
             print(f"SKIP {name}: {'; '.join(sorted(set(errors)))}")
             continue
