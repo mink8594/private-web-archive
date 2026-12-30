@@ -316,7 +316,7 @@ jobs:
           PY
 
       - name: Build and quality-audit the 2024-03-04 standalone WACZ candidate
-        if: steps.acquire2024.outputs.complete == 'true'
+        if: steps.acquire2024.outputs.buildable == 'true'
         run: |
           set -euo pipefail
           STAGE="$RUNNER_TEMP/wayback-staging/2024-03-04"
@@ -361,9 +361,9 @@ jobs:
           acquisition=json.load(open(sys.argv[5],encoding="utf-8"))
           if quality["status"] not in {"healthy","healthy-with-warnings"} or quality["uniquePages"]!=18 or quality["httpResponses"]!=validation["verifiedCount"] or quality["revisitRecords"]!=0:
               raise SystemExit("2024 WACZ quality audit mismatch")
-          if not coverage["complete"] or acquisition["unresolvedResourceCount"]!=0:
-              raise SystemExit("2024 same-origin resource coverage is incomplete")
-          print(f"2024 WACZ verified: 18 HTML pages; {validation['verifiedCount']-18} resource/error responses; zero unresolved same-origin dependencies.")
+          print(f"2024 WACZ structurally verified: 18 HTML pages; {validation['verifiedCount']-18} resource/error responses; unresolved same-origin URLs={acquisition['unresolvedResourceCount']}; missing references={coverage['missingReferenceCount']}.")
+          if acquisition["complete"] and (not coverage["complete"] or acquisition["unresolvedResourceCount"]!=0):
+              raise SystemExit("Acquisition summary incorrectly claims completeness despite unresolved resources")
           PY
 
       - name: Replay all 18 pages from the 2024 candidate in Chromium
@@ -378,7 +378,41 @@ jobs:
             --replay-assets "$RUNNER_TEMP/replaywebpage-package" \
             --target-url "https://taniecerotycznygdansk.pl/stronaglowna.htm" \
             --report "$RUNNER_TEMP/wayback-staging/2024-03-04/report.tsv" \
+            --allow-missing-resources \
             --output "$STAGE/replay-smoke.json"
+
+      - name: Enforce 2024 candidate completeness after partial replay diagnostics
+        if: always()
+        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/wayback-staging/2024-03-04"
+          SUMMARY="$STAGE/acquisition-summary.json"
+          if [ ! -s "$SUMMARY" ]; then
+            echo "No 2024 acquisition summary was produced."
+            exit 1
+          fi
+          python - "$STAGE" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          summary=json.load(open(root/"acquisition-summary.json",encoding="utf-8"))
+          if not summary.get("buildable"):
+              raise SystemExit("No fully digest-verified 18-page WACZ candidate could be built.")
+          replay_path=root/"wacz"/"replay-smoke.json"
+          if not replay_path.is_file():
+              raise SystemExit("2024 WACZ Chromium replay report is missing.")
+          replay=json.load(open(replay_path,encoding="utf-8"))
+          if replay.get("pageCount")!=18 or not replay.get("allPassed"):
+              raise SystemExit("Not all 18 archived HTML pages passed Chromium replay.")
+          if not summary.get("complete"):
+              raise SystemExit(
+                "2024 candidate is still partial: "
+                f"{summary['missingReferenceCount']} missing same-origin references, "
+                f"{summary['unresolvedResourceCount']} unresolved URLs, "
+                f"{summary['externalReferenceCount']} external references."
+              )
+          print("2024 candidate is complete and every page passed Chromium replay.")
+          PY
 
       - name: Upload isolated staging candidate and complete evidence
         if: always()
