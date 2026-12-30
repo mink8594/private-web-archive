@@ -163,7 +163,7 @@ button{cursor:pointer}
   try{localStorage.setItem('archive-last-url',currentUrl);localStorage.setItem('archive-last-file',items[index].name);}catch(e){}
   host.replaceChildren();
   viewer=document.createElement('replay-web-page');viewer.setAttribute('replayBase','./replay/');viewer.setAttribute('embed','replayonly');
-  viewer.setAttribute('source',new URL('./archives/'+encodeURIComponent(items[index].name),location.href).href);viewer.setAttribute('url',currentUrl);viewer.setAttribute('deepLink','');
+  const source=meta(items[index].name).replaySource||('./archives/'+encodeURIComponent(items[index].name));viewer.setAttribute('source',new URL(source,location.href).href);viewer.setAttribute('url',currentUrl);viewer.setAttribute('deepLink','');
   host.append(viewer);renderTimeline();renderCoverage();renderPageSelect();
   const q=new URLSearchParams();q.set('file',items[index].name);const hash=new URLSearchParams();hash.set('url',currentUrl);history.replaceState(null,'','?'+q.toString()+'#'+hash.toString());
  }
