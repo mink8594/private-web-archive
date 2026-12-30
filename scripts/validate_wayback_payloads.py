@@ -64,10 +64,19 @@ def validate(report_path: Path, payload_dir: Path):
                     errors.append("wayback-fallback-redirect")
                 origin_status=re.search(r"(?im)^x-archive-orig-status:\s*(\d{3})",headers)
                 transport_status=re.search(r"(?im)^HTTP/\d(?:\.\d)?\s+(\d{3})\b",headers)
+                transport_code=transport_status.group(1) if transport_status else ""
+                if transport_code not in {"200","404"}:
+                    errors.append("invalid-wayback-transport-status")
                 if origin_status and origin_status.group(1)!=status:
                     errors.append("origin-status-mismatch")
-                elif status!="200" and not origin_status and (not transport_status or transport_status.group(1)!=status):
+                if transport_code=="404" and status!="404":
+                    errors.append("transport-origin-status-mismatch")
+                if transport_code=="200" and status=="404" and not origin_status:
                     errors.append("missing-origin-status")
+                if status=="200" and transport_code!="200":
+                    errors.append("transport-origin-status-mismatch")
+                if status=="404" and transport_code=="404" and origin_status and origin_status.group(1)!="404":
+                    errors.append("transport-origin-status-mismatch")
                 memento_header=re.search(r"(?im)^memento-datetime:\s*(.*?)\s*$",headers)
                 if not memento_header:
                     errors.append("missing-memento-header")
