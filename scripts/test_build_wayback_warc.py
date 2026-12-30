@@ -47,6 +47,27 @@ class BuildWaybackWarcTests(unittest.TestCase):
             self.assertIn(b"Content-Encoding: gzip",raw)
             self.assertIn(body,raw)
 
+    def test_binary_resource_is_written_to_warc_but_not_pages_index(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            body=b"GIF89a fixture bytes"
+            (root/"root.body").write_bytes(body)
+            (root/"root.headers").write_text(
+                "HTTP/2 200 OK\\r\\ncontent-type: image/gif\\r\\nx-archive-orig-content-type: image/gif\\r\\n\\r\\n",
+                encoding="latin-1",
+            )
+            digest=base64.b32encode(hashlib.sha1(body).digest()).decode().rstrip("=")
+            with (root/"report.tsv").open("w",encoding="utf-8",newline="") as f:
+                w=csv.DictWriter(f,fieldnames=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result","mimetype"],delimiter="\\t")
+                w.writeheader();w.writerow({"label":"root","timestamp":"20240304114339","original":"https://taniecerotycznygdansk.pl/logo.gif","expected_digest":digest,"http_status":"200","content_type":"image/gif","memento_datetime":"Mon, 04 Mar 2024 11:43:39 GMT","mimetype":"image/gif"})
+            output=root/"asset.warc.gz"
+            result=MOD.build(root/"report.tsv",root,output)
+            self.assertEqual(result["recordCount"],1)
+            self.assertEqual(result["pages"],[])
+            raw=gzip.decompress(output.read_bytes())
+            self.assertIn(b"Content-Type: image/gif",raw)
+            self.assertIn(body,raw)
+
     def test_refuses_fallback_redirect(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);self.make_payload(root,redirect=True)
