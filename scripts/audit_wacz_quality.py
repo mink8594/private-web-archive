@@ -61,9 +61,33 @@ def valid_cdxj(raw):
         entries+=1
     return entries>0
 
+def valid_crawl_id(value):
+    return (
+        isinstance(value,str) and bool(value.strip()) and
+        not any(char.isspace() or ord(char)<32 for char in value) and
+        "/" not in value and chr(92) not in value and ".." not in value
+    )
+
+def apply_index_crawl_id(snapshot,index_item):
+    crawl_id=index_item.get("crawlId") if isinstance(index_item,dict) else None
+    if crawl_id is None:
+        return snapshot
+    if not valid_crawl_id(crawl_id):
+        snapshot["errors"].append("invalid-index-crawl-id")
+    elif snapshot.get("crawlIds") and crawl_id not in snapshot["crawlIds"]:
+        snapshot["errors"].append("index-crawl-id-not-present-in-wacz-crawlIds")
+    elif snapshot.get("crawlId") and snapshot["crawlId"]!=crawl_id:
+        snapshot["errors"].append("index-crawl-id-mismatch")
+    else:
+        snapshot["crawlId"]=crawl_id
+        if not snapshot.get("crawlIds"):
+            snapshot["crawlIds"]=[crawl_id]
+    if snapshot.get("errors"): snapshot["status"]="failed"
+    return snapshot
+
 def inspect(path):
     result={"name":path.name,"exists":path.is_file(),"zipValid":False,"crcValid":False,
-            "packageValid":False,"crawlId":None,"crawlIds":[],"declaredDependencies":[],"pagesFile":False,"pageRecords":0,"uniquePages":0,
+            "packageValid":False,"packageId":None,"crawlId":None,"crawlIds":[],"declaredDependencies":[],"pagesFile":False,"pageRecords":0,"uniquePages":0,
             "warcFiles":0,"warcGzipValid":False,"warcRecordTypes":{},"revisitRecords":0,"revisitReferences":[],"responseRecordKeys":[],"httpResponses":0,"httpErrorResponses":0,"httpStatusCounts":{},"failedResourceUrls":[],"resourceHashes":{},"indexFiles":[],"indexValid":False,"errors":[],"warnings":[]}
     if not path.is_file():
         result["errors"].append("missing-file"); result["status"]="failed"; return result
@@ -78,7 +102,10 @@ def inspect(path):
                 try:
                     package_bytes=zf.read("datapackage.json")
                     package=json.loads(package_bytes)
-                    result["crawlId"]=package.get("id") or package.get("crawlId")
+                    result["packageId"]=package.get("id")
+                    result["crawlId"]=package.get("crawlId")
+                    if result["crawlId"]:
+                        result["crawlIds"]=[result["crawlId"]]
                     relation=package.get("relation") or {}
                     requires=relation.get("requires",[]) if isinstance(relation,dict) else []
                     result["declaredDependencies"]=requires if isinstance(requires,list) else []
@@ -88,8 +115,14 @@ def inspect(path):
             crawl_id_file=next((n for n in sorted(names) if n.endswith("crawlIds/crawlIds.txt")),None)
             if crawl_id_file:
                 try:
-                    result["crawlIds"]=[x.strip() for x in zf.read(crawl_id_file).decode("utf-8-sig").splitlines() if x.strip()]
-                    if result["crawlIds"]: result["crawlId"]=result["crawlIds"][0]
+                    file_ids=[x.strip() for x in zf.read(crawl_id_file).decode("utf-8-sig").splitlines() if x.strip()]
+                    if any(not valid_crawl_id(value) for value in file_ids):
+                        result["warnings"].append("invalid-crawlIds-file")
+                    else:
+                        if result["crawlId"] and result["crawlId"] not in file_ids:
+                            result["errors"].append("datapackage-crawlId-not-present-in-crawlIds-file")
+                        result["crawlIds"]=file_ids
+                        if file_ids: result["crawlId"]=file_ids[0]
                 except Exception: result["warnings"].append("invalid-crawlIds-file")
             page_names=[n for n in ("pages/pages.jsonl","pages/extraPages.jsonl") if n in names]
             result["pagesFile"]="pages/pages.jsonl" in names
@@ -170,7 +203,14 @@ def main():
     output=args.output or args.archives/"quality-report.json"
     if not index.is_file(): raise SystemExit("archives/index.json missing")
     rows=json.loads(index.read_text(encoding="utf-8"))
-    results=[inspect(args.archives/x["name"]) for x in rows if isinstance(x,dict) and re.fullmatch(r"taniecerotycznygdansk-[0-9]{4}-[0-9]{2}-[0-9]{2}(?:-[A-Za-z0-9-]+)?\.wacz",x.get("name",""))]
+    if not isinstance(rows,list): raise SystemExit("archives/index.json must be a JSON array")
+    results=[]
+    for item in rows:
+        if not isinstance(item,dict) or not re.fullmatch(r"taniecerotycznygdansk-[0-9]{4}-[0-9]{2}-[0-9]{2}(?:-[A-Za-z0-9-]+)?\.wacz",item.get("name","")):
+            raise SystemExit(f"Invalid archive index entry: {item!r}")
+        snapshot=inspect(args.archives/item["name"])
+        apply_index_crawl_id(snapshot,item)
+        results.append(snapshot)
     response_lookup={}
     for snapshot in results:
         for record in snapshot.get("responseRecordKeys",[]):
