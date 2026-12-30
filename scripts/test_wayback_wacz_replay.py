@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Browser smoke test for an isolated WACZ using the project's ReplayWeb.page UI."""
 from __future__ import annotations
-import argparse, json, shutil, socket, subprocess, sys, tempfile, time, zipfile
+import argparse, json, re, shutil, socket, subprocess, sys, tempfile, time, zipfile
 from pathlib import Path
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 from playwright.sync_api import sync_playwright
 
 def read_pages(wacz: Path):
