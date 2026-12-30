@@ -9,10 +9,44 @@ ARCHIVES=ROOT/"archives"
 INDEX=ARCHIVES/"index.json"
 OUTPUT=ARCHIVES/"quality-report.json"
 
+def parse_warc_responses(payload):
+    """Extract HTTP response status and content type from decompressed WARC records."""
+    found=[]
+    pos=0
+    while True:
+        start=payload.find(b"WARC/",pos)
+        if start<0: break
+        head_end=payload.find(b"\\r\\n\\r\\n",start)
+        if head_end<0: break
+        header=payload[start:head_end].decode("latin-1","replace")
+        fields={}
+        for line in header.split("\\r\\n")[1:]:
+            if ":" in line:
+                k,v=line.split(":",1);fields[k.strip().lower()]=v.strip()
+        try: length=int(fields.get("content-length","0"))
+        except ValueError: break
+        body_start=head_end+4;body_end=body_start+length
+        if body_end>len(payload): break
+        if fields.get("warc-type","").lower()=="response":
+            body=payload[body_start:body_end]
+            http_end=body.find(b"\\r\\n\\r\\n")
+            http_head=body[:http_end if http_end>=0 else len(body)].decode("latin-1","replace")
+            first=http_head.split("\\r\\n",1)[0]
+            match=re.match(r"HTTP/\\d(?:\\.\\d)?\\s+(\\d{3})",first)
+            if match:
+                status=int(match.group(1))
+                ctype=""
+                for line in http_head.split("\\r\\n")[1:]:
+                    if line.lower().startswith("content-type:"):
+                        ctype=line.split(":",1)[1].strip().lower();break
+                found.append({"url":fields.get("warc-target-uri",""),"status":status,"contentType":ctype})
+        pos=body_end
+    return found
+
 def inspect(path):
     result={"name":path.name,"exists":path.is_file(),"zipValid":False,"crcValid":False,
             "packageValid":False,"pagesFile":False,"pageRecords":0,"uniquePages":0,
-            "warcFiles":0,"warcGzipValid":False,"cdxjFiles":0,"errors":[],"warnings":[]}
+            "warcFiles":0,"warcGzipValid":False,"httpResponses":0,"httpErrorResponses":0,"httpStatusCounts":{},"failedResourceUrls":[],"cdxjFiles":0,"errors":[],"warnings":[]}
     if not path.is_file():
         result["errors"].append("missing-file"); result["status"]="failed"; return result
     try:
@@ -49,13 +83,22 @@ def inspect(path):
             result["warcFiles"]=len(warcs)
             if not warcs: result["errors"].append("missing-warc-gzip")
             gzip_ok=True
+            responses=[]
             for name in warcs:
                 try:
-                    with zf.open(name) as compressed, gzip.GzipFile(fileobj=compressed) as stream:
-                        while stream.read(1024*1024): pass
+                    records=gzip.decompress(zf.read(name))
+                    responses.extend(parse_warc_responses(records))
                 except Exception:
                     gzip_ok=False; result["errors"].append("invalid-warc-gzip:"+name)
             result["warcGzipValid"]=gzip_ok and bool(warcs)
+            result["httpResponses"]=len(responses)
+            for row in responses:
+                code=str(row["status"]);result["httpStatusCounts"][code]=result["httpStatusCounts"].get(code,0)+1
+                if row["status"]>=400:
+                    result["httpErrorResponses"]+=1
+                    if row["url"]: result["failedResourceUrls"].append(row["url"])
+            if result["httpErrorResponses"]:
+                result["warnings"].append("http-error-responses:"+str(result["httpErrorResponses"]))
             result["cdxjFiles"]=sum(1 for n in names if n.endswith(".cdxj"))
             if not result["cdxjFiles"]: result["warnings"].append("missing-cdxj")
     except (OSError,zipfile.BadZipFile) as exc:
