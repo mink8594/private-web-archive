@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-30T13:28:07Z",
+  "snapshotCount": 12,
+  "healthyCount": 12,
+  "failedCount": 0,
+  "snapshots": [
+    {
+      "name": "taniecerotycznygdansk-2026-12-30-51.wacz",
+      "exists": true,
+      "zipValid": true,
+      "crcValid": true,
+      "packageValid": true,
+      "pagesFile": true,
+      "pageRecords": 3,
+      "uniquePages": 2,
+      "warcFiles": 1,
+      "warcGzipValid": true,
+      "cdxjFiles": 0,
+      "errors": [],
+      "warnings": [
+        "missing-cdxj"
+      ],
+      "status": "healthy"
+    },
+    {
+      "name": "taniecerotycznygdansk-2026-12-30-50.wacz",
+      "exists": true,
+      "zipValid": true,
+      "crcValid": true,
+      "packageValid": true,
+      "pagesFile": true,
+      "pageRecords": 3,
+      "uniquePages": 2,
+      "warcFiles": 1,
+      "warcGzipValid": true,
+      "cdxjFiles": 0,
+      "errors": [],
+      "warnings": [
+        "missing-cdxj"
+      ],
+      "status": "healthy"
+    },
+    {
+      "name": "taniecerotycznygdansk-2026-12-30-48.wacz",
+      "exists": true,
+      "zipValid": true,
+      "crcValid": true,
+      "packageValid": true,
+      "pagesFile": true,
+      "pageRecords": 3,
+      "uniquePages": 2,
+      "warcFiles": 1,
+      "warcGzipValid": true,
+      "cdxjFiles": 0,
+      "errors": [],
+      "warnings": [
+        "missing-cdxj"
+      ],
+      "status": "healthy"
+    },
+    {
+      "name": "taniecerotycznygdansk-2026-12-30-47.wacz",
+      "exists": true,
+      "zipValid": true,
+      "crcValid": true,
+      "packageValid": true,
+      "pagesFile": true,
+      "pageRecords": 3,
+      "uniquePages": 2,
+      "warcFiles": 1,
+      "warcGzipValid": true,
+      "cdxjFiles": 0,
+      "errors": [],
+      "warnings": [
+        "missing-cdxj"
+      ],
+      "status": "healthy"
+    },
+    {
+      "name": "taniecerotycznygdansk-2026-12-30-46.wacz",
+      "exists": true,
+      "zipValid": true,
+      "crcValid": true,
+      "packageValid": true,
+      "pagesFile": true,
+      "pageRecords": 3,
+      "uniquePages": 2,
+      "warcFiles": 1,
+      "warcGzipValid": true,
+      "cdxjFiles": 0,
+      "errors": [],
+      "warnings": [
+        "missing-cdxj"
+      ],
+      "status": "healthy"
+    },
+    {
+      "name": "taniecerotycznygdansk-2026-12-30-45.wacz",
+      "exists": true,
+      "zipValid": true,
+      "crcValid": true,
+      "packageValid": true,
+      "pagesFile": true,
+      "pageRecords": 3,
+      "uniquePages": 2,
+      "warcFiles": 1,
+      "warcGzipValid": true,
+      "cdxjFiles": 0,
+      "errors": [],
+      "warnings": [
+        "missing-cdxj"
+      ],
+      "status": "healthy"
+    },
+    {
+      "name": "taniecerotycznygdansk-2026-12-30-42.wacz",
+      "exists": true,
+      "zipValid": true,
+      "crcValid": true,
+      "packageValid": true,
+      "pagesFile": true,
+      "pageRecords": 3,
+      "uniquePages": 2,
+      "warcFiles": 1,
+      "warcGzipValid": true,
+      "cdxjFiles": 0,
+      "errors": [],
+      "warnings": [
+        "missing-cdxj"
+      ],
+      "status": "healthy"
+    },
+    {
+      "name": "taniecerotycznygdansk-2026-12-30-37.wacz",
+      "exists": true,
+      "zipValid": true,
+      "crcValid": true,
+      "packageValid": true,
+      "pagesFile": true,
+      "pageRecords": 3,
+      "uniquePages": 2,
+      "warcFiles": 1,
+      "warcGzipValid": true,
+      "cdxjFiles": 0,
+      "errors": [],
+      "warnings": [
+        "missing-cdxj"
+      ],
+      "status": "healthy"
+    },
+    {
+      "name": "taniecerotycznygdansk-2026-12-30-31.wacz",
+      "exists": true,
+      "zipValid": true,
+      "crcValid": true,
+      "packageValid": true,
+      "pagesFile": true,
+      "pageRecords": 7,
+      "uniquePages": 2,
+      "warcFiles": 3,
+      "warcGzipValid": true,
+      "cdxjFiles": 0,
+      "errors": [],
+      "warnings": [
+        "missing-cdxj"
+      ],
+      "status": "healthy"
+    },
+    {
+      "name": "taniecerotycznygdansk-2026-12-29.wacz",
+      "exists": true,
+      "zipValid": true,
+      "crcValid": true,
+      "packageValid": true,
+      "pagesFile": true,
+      "pageRecords": 3,
+      "uniquePages": 2,
+      "warcFiles": 1,
+      "warcGzipValid": true,
+      "cdxjFiles": 0,
+      "errors": [],
+      "warnings": [
+        "missing-cdxj"
+      ],
+      "status": "healthy"
+    },
+    {
+      "name": "taniecerotycznygdansk-2026-12-29-source-6.wacz",
+      "exists": true,
+      "zipValid": true,
+      "crcValid": true,
+      "packageValid": true,
+      "pagesFile": true,
+      "pageRecords": 3,
+      "uniquePages": 2,
+      "warcFiles": 1,
+      "warcGzipValid": true,
+      "cdxjFiles": 0,
+      "errors": [],
+      "warnings": [
+        "missing-cdxj"
+      ],
+      "status": "healthy"
+    },
+    {
+      "name": "taniecerotycznygdansk-2026-12-29-20.wacz",
+      "exists": true,
+      "zipValid": true,
+      "crcValid": true,
+      "packageValid": true,
+      "pagesFile": true,
+      "pageRecords": 3,
+      "uniquePages": 2,
+      "warcFiles": 1,
+      "warcGzipValid": true,
+      "cdxjFiles": 0,
+      "errors": [],
+      "warnings": [
+        "missing-cdxj"
+      ],
+      "status": "healthy"
+    }
+  ]
+}
