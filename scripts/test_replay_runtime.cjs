@@ -122,6 +122,8 @@ async function verifyComparison(browser, leftSnapshot, rightSnapshot, archivedUr
     rightRect: document.getElementById("rightViewer")?.getBoundingClientRect().toJSON()
   }));
   assert.ok(data.summary.includes("zmiana bajtowej zawartości zasobów"), "Porównywarka nie pokazała porównania zasobów: " + data.summary);
+  const expectedRemoved = Object.keys(leftSnapshot.resourceHashes || {}).filter(u => !Object.prototype.hasOwnProperty.call(rightSnapshot.resourceHashes || {}, u)).length;
+  assert.ok(data.summary.includes("usunięte zasoby: " + expectedRemoved), "Liczba usuniętych zasobów nie zgadza się z efektywnymi hashami: expected=" + expectedRemoved + "; " + data.summary);
   assert.ok(data.leftSource && data.rightSource, "Porównywarka nie podpięła obu źródeł WACZ");
   assert.ok(data.leftRect?.width > 300 && data.leftRect?.height > 300 && data.rightRect?.width > 300 && data.rightRect?.height > 300, "Panele porównania nie wypełniają dostępnej przestrzeni: " + JSON.stringify({left:data.leftRect,right:data.rightRect}));
   const deadline = Date.now() + 60000;
@@ -175,8 +177,11 @@ async function verifyComparison(browser, leftSnapshot, rightSnapshot, archivedUr
       }
     }
 
-    const sourcePair = [dependencySnapshot, dependencySource];
-    await verifyComparison(browser, sourcePair[0], sourcePair[1], preferredUrl(sourcePair[0]));
+    const comparisonCandidate = snapshots.find(x => x.date === dependencySource.date &&
+      x.name !== dependencySource.name && x.name !== dependencySnapshot.name &&
+      !(x.replayDependencies || []).length);
+    assert.ok(comparisonCandidate, "Brak drugiej niezależnej migawki do porównania historycznego");
+    await verifyComparison(browser, dependencySource, comparisonCandidate, preferredUrl(dependencySource));
 
     const missing = [...allSnapshots].filter(name => !results.some(x => x.archive === name));
     assert.deepEqual(missing, [], "Nie sprawdzono wszystkich WACZ: " + missing.join(", "));
