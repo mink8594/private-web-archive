@@ -211,4 +211,23 @@ class SelectWaybackResourcesTests(unittest.TestCase):
             self.assertEqual(item["capture_original"],source)
             self.assertEqual(item["captureMethod"],"host-alias")
 
+
+    def test_selects_case_variant_extension_capture_with_verified_digest(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);target="https://taniecerotycznygdansk.pl/rita1.jpg"
+            source="http://www.taniecerotycznygdansk.pl/rita1.JPG"
+            (root/"cdx.json").write_text(json.dumps({"ok":True,"records":[
+                {"timestamp":"20190330153000","original":source,"statuscode":"200","mimetype":"image/jpeg","digest":"G"*32}
+            ]}),encoding="utf-8")
+            (root/"coverage.json").write_text(json.dumps({"missingReferences":[
+                {"page":"https://taniecerotycznygdansk.pl/rita.htm","resource":target,"referringTimestamp":"20240304120000"}
+            ]}),encoding="utf-8")
+            with (root/"pages.tsv").open("w",encoding="utf-8",newline="") as stream:
+                writer=csv.DictWriter(stream,fieldnames=["label","timestamp","original"],delimiter="\t")
+                writer.writeheader();writer.writerow({"label":"page-0","timestamp":"20240304120000","original":"https://taniecerotycznygdansk.pl/rita.htm"})
+            result=MOD.select(root/"cdx.json",root/"coverage.json",root/"pages.tsv",3650)
+            item=result["resources"][0]
+            self.assertEqual(item["original"],target)
+            self.assertEqual(item["capture_original"],source)
+            self.assertEqual(item["captureMethod"],"scheme+host+extension-case-alias")
 if __name__=="__main__":unittest.main(verbosity=2)
