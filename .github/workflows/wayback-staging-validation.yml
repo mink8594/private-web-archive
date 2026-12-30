@@ -19,6 +19,10 @@ on:
       - scripts/test_legacy_http_replay_policy.py
       - scripts/test_wayback_wacz_replay.py
       - scripts/test_archive_ui.py
+      - scripts/select_wayback_day.py
+      - scripts/test_select_wayback_day.py
+      - scripts/select_wayback_resources.py
+      - scripts/test_select_wayback_resources.py
   workflow_dispatch:
 
 permissions:
@@ -56,13 +60,17 @@ jobs:
             scripts/validate_wayback_payloads.py \
             scripts/build_wayback_warc.py \
             scripts/audit_wayback_resource_coverage.py \
-            scripts/test_wayback_wacz_replay.py
+            scripts/test_wayback_wacz_replay.py \
+            scripts/select_wayback_day.py \
+            scripts/select_wayback_resources.py
           python -m unittest \
             scripts.test_wayback_staging \
             scripts.test_validate_wayback_payloads \
             scripts.test_build_wayback_warc \
             scripts.test_audit_wayback_resource_coverage \
-            scripts.test_legacy_http_replay_policy -v
+            scripts.test_legacy_http_replay_policy \
+            scripts.test_select_wayback_day \
+            scripts.test_select_wayback_resources -v
           python scripts/test_archive_audit.py
           python scripts/test_archive_catalog.py
           python scripts/test_wacz_quality.py
