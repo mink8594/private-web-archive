@@ -14,7 +14,7 @@ def inspect(path):
             "packageValid":False,"pagesFile":False,"pageRecords":0,"uniquePages":0,
             "warcFiles":0,"warcGzipValid":False,"cdxjFiles":0,"errors":[],"warnings":[]}
     if not path.is_file():
-        result["errors"].append("missing-file"); return result
+        result["errors"].append("missing-file"); result["status"]="failed"; return result
     try:
         with zipfile.ZipFile(path) as zf:
             names=set(zf.namelist()); result["zipValid"]=True
@@ -43,7 +43,7 @@ def inspect(path):
                     result["uniquePages"]=len(urls)
                     if not urls: result["errors"].append("empty-pages-jsonl")
                 except Exception as exc: result["errors"].append("invalid-pages-jsonl:"+type(exc).__name__)
-            warcs=sorted(n for n in names if re.search(r"(^|/)archive/.*\\.warc\\.gz$",n))
+            warcs=sorted(n for n in names if re.search(r"(^|/)archive/.*\.warc\.gz$",n))
             result["warcFiles"]=len(warcs)
             if not warcs: result["errors"].append("missing-warc-gzip")
             gzip_ok=True
@@ -71,7 +71,7 @@ def main():
     output=args.output or args.archives/"quality-report.json"
     if not index.is_file(): raise SystemExit("archives/index.json missing")
     rows=json.loads(index.read_text(encoding="utf-8"))
-    results=[inspect(args.archives/x["name"]) for x in rows if isinstance(x,dict) and re.fullmatch(r"taniecerotycznygdansk-[0-9]{4}-[0-9]{2}-[0-9]{2}(?:-[A-Za-z0-9-]+)?\\.wacz",x.get("name",""))]
+    results=[inspect(args.archives/x["name"]) for x in rows if isinstance(x,dict) and re.fullmatch(r"taniecerotycznygdansk-[0-9]{4}-[0-9]{2}-[0-9]{2}(?:-[A-Za-z0-9-]+)?\.wacz",x.get("name",""))]
     report={"schemaVersion":1,"generatedAt":datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z"),
             "snapshotCount":len(results),"healthyCount":sum(x.get("status")=="healthy" for x in results),
             "failedCount":sum(x.get("status")!="healthy" for x in results),"snapshots":results}
