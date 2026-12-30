@@ -226,7 +226,7 @@ class AcquireWaybackDayTests(unittest.TestCase):
                  patch.object(MOD,"validate",side_effect=validations), \
                  patch.object(MOD,"audit",return_value=coverage):
                 result=MOD.run(cdx,"20240304",root/"stage",max_delta_days=1,delay=0,max_resources=10)
-            self.assertEqual(acquired,[first["original"],second["original"]])
+            self.assertEqual(sorted(acquired),sorted([first["original"],second["original"]]))
             self.assertEqual(result["resourceAcquisitionRounds"],2)
             self.assertEqual(result["selectedResourceCount"],2)
             self.assertEqual(result["rejectedPayloadCount"],1)
@@ -309,5 +309,44 @@ class AcquireWaybackDayTests(unittest.TestCase):
         self.assertEqual(result["original"],row["original"])
         self.assertEqual(result["capture_original"],row["capture_original"])
         self.assertEqual(result["result"],"ok")
+
+
+    def test_persists_each_completed_resource_before_slow_batch_finishes(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            report=root/"report.tsv"
+            page={"label":"page-0","timestamp":"20240304120000",
+                  "original":"https://taniecerotycznygdansk.pl/index.htm",
+                  "expected_digest":"A"*32,"http_status":"200","mimetype":"text/html"}
+            resources=[
+                {"label":f"resource-{i:03d}","timestamp":"20240304120000",
+                 "original":f"https://taniecerotycznygdansk.pl/image{i}.jpg",
+                 "expected_digest":"B"*32,"http_status":"200","mimetype":"image/jpeg"}
+                for i in range(2)
+            ]
+            coverage={"complete":False,"sameOriginResourceReferenceCount":2,
+                      "missingReferenceCount":0,"knownNotFoundReferenceCount":0,
+                      "externalReferenceCount":0}
+            selection={"resources":resources,"unresolved":[]}
+            validation={"verifiedCount":3,"rejectedCount":0,"payloads":[]}
+            persisted=[]
+            def fake_acquire(row,*args,**kwargs):
+                return {**row,"result":"ok","retrievalError":None,"bytes":"1",
+                        "sha256":"0"*64,"memento_datetime":"Mon, 04 Mar 2024 12:00:00 GMT",
+                        "content_type":"image/jpeg","capture_original":row["original"],
+                        "mimetype":"image/jpeg"}
+            def fake_write(path,rows):
+                persisted.append(len(rows))
+                with path.open("w",encoding="utf-8") as stream:
+                    stream.write("persisted")
+            with patch.object(MOD,"select_pages",return_value=[page]), \
+                 patch.object(MOD,"select_resources",return_value=selection), \
+                 patch.object(MOD,"acquire_with_recovery",side_effect=fake_acquire), \
+                 patch.object(MOD,"validate",return_value=validation), \
+                 patch.object(MOD,"audit",return_value=coverage), \
+                 patch.object(MOD,"write_report",side_effect=fake_write):
+                MOD.run(root/"cdx.json","20240304",root/"stage",delay=0,max_resources=10)
+            self.assertGreaterEqual(persisted.count(2),1)
+            self.assertGreaterEqual(persisted.count(3),1)
 
 if __name__=="__main__":unittest.main(verbosity=2)
