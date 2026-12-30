@@ -4,122 +4,144 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Archiwum strony – odtwarzanie historyczne</title>
 <style>
-:root{color-scheme:light;--blue:#174ea6;--line:#c8c8c8;--muted:#555}
-*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;font:14px Arial,Helvetica,sans-serif;background:#fff;color:#111}
-#wayback{background:#f1f1f1;border-bottom:1px solid #aaa;padding:5px 10px 7px}
-.top{display:flex;align-items:center;gap:7px;min-height:28px;flex-wrap:wrap}
-button{cursor:pointer;font:inherit}
-#archiveHome{height:27px;display:inline-flex;align-items:center;justify-content:center;padding:2px 10px;border:1px solid #888;background:#fff;color:var(--blue);text-decoration:none;white-space:nowrap;font-weight:bold}
-#archiveHome:hover{background:#e8eef9}
-#prev,#next{width:28px;height:28px;border:0;background:transparent;color:var(--blue);font-size:23px;font-weight:bold}
-.years{display:flex;align-items:center;gap:0;overflow-x:auto;white-space:nowrap;margin-top:3px;border-top:1px solid #ddd}
-.year{border:0;background:transparent;padding:2px 7px;color:var(--blue);font-weight:bold;font-size:16px}
-.year.active{color:#111;background:#ffe95c;font-size:19px}
-.year:disabled{opacity:.35}
-.monthline{height:17px;display:flex;align-items:stretch;gap:1px;overflow:hidden;background:#e6e6e6;padding:1px 0}
-.month{flex:1;min-width:5px;border:1px solid #ccc;background:#fff;position:relative;display:flex;align-items:flex-end;justify-content:center;gap:1px;padding:1px 2px;cursor:default}
-.month.has{cursor:pointer}
-.month.has:hover{background:#fff8cf}
-.month-copy{display:block;flex:1 1 2px;max-width:4px;min-width:1px;height:100%;background:#222}
-.month.current{outline:2px solid #ffe95c;z-index:1}
-#dateLabel{min-width:90px;text-align:center;font-size:21px;font-weight:bold;color:#222}
-#copyLabel{font-size:12px;color:#444;white-space:nowrap}
-.month{appearance:none;-webkit-appearance:none;font:inherit;color:#222}
-.month:disabled{opacity:.55}.month:focus-visible{outline:2px solid #1a73e8;outline-offset:-2px}
-#viewerHost{display:block;width:100%;height:calc(100vh - 71px);min-height:320px}
-#viewerHost replay-web-page{display:block;width:100%;height:100%;min-height:320px}
-@media(max-width:600px){#dateLabel{min-width:66px;font-size:17px}#copyLabel{font-size:11px}.year{padding:2px 5px;font-size:14px}#viewerHost{height:calc(100vh - 92px);min-height:280px}}
-@media(max-width:380px){#wayback{padding:5px 6px}#archiveHome{font-size:12px;padding:2px 6px}#dateLabel{min-width:75px;font-size:16px}.top{gap:3px;justify-content:center}}
+:root{color-scheme:light;--bg:#f4f6f8;--panel:#fff;--ink:#202124;--muted:#667085;--line:#d5dbe2;--accent:#2457a7;--soft:#eaf0f8;--height:76px}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;font:13px Arial,Helvetica,sans-serif;background:var(--panel);color:var(--ink)}
+body.dark{color-scheme:dark;--bg:#20252d;--panel:#171b22;--ink:#edf1f7;--muted:#aab4c2;--line:#394352;--accent:#9bbcff;--soft:#293547}
+#archiveHeader{background:var(--bg);border-bottom:1px solid var(--line);padding:5px 10px 6px;display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+#toolbar{display:flex;align-items:center;gap:7px;min-height:32px;min-width:0}
+button,a,select,input{font:inherit}
+button{cursor:pointer}
+#archiveHome,.tool{height:30px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:3px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--accent);text-decoration:none;white-space:nowrap}
+#archiveHome{font-weight:700}
+.tool:hover,#archiveHome:hover{background:var(--soft)}
+.tool:disabled{opacity:.35;cursor:default}
+#dateLabel{font-size:18px;font-weight:700;white-space:nowrap}
+#copyLabel{font-size:11px;color:var(--muted);white-space:nowrap}
+#prev,#next{width:28px;padding:0;font-size:20px;font-weight:bold}
+#snapshotSelect{height:30px;max-width:210px;min-width:120px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);padding:3px 6px}
+#themeToggle{margin-left:auto}
+#timeline{display:flex;align-items:center;gap:6px;min-width:0;min-height:25px}
+#yearSelect{height:25px;min-width:76px;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:var(--ink);font-weight:bold;padding:2px 5px}
+#monthline{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;flex:1;min-width:0}
+.month{height:24px;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--muted);padding:2px;overflow:hidden}
+.month.has{color:var(--ink);cursor:pointer}
+.month.current{border-color:var(--accent);background:var(--soft);color:var(--accent);font-weight:bold}
+.month:disabled{opacity:.48;cursor:default}
+.month-count{font-size:10px;font-weight:bold}
+#viewerHost{display:block;width:100%;height:calc(100vh - var(--height));min-height:260px}
+#viewerHost replay-web-page{display:block;width:100%;height:100%;min-height:260px}
+#detailPanel{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 10px;border-top:1px solid var(--line);background:var(--panel)}
+#detailPanel.open{display:flex}
+#coverage{font-size:12px;color:var(--muted)}
+#pageSearch{height:30px;min-width:220px;max-width:340px;flex:1;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);padding:4px 8px}
+#historyResults{display:flex;gap:5px;flex-wrap:wrap;width:100%;max-height:100px;overflow:auto}
+.history-item{border:1px solid var(--line);background:var(--soft);color:var(--accent);border-radius:5px;padding:4px 7px}
+@media(max-width:850px){#toolbar{flex-wrap:wrap}#themeToggle{margin-left:0}#snapshotSelect{max-width:160px}#timeline{flex-wrap:wrap}#monthline{flex-basis:100%}#viewerHost{height:calc(100vh - 105px)}}
+@media(max-width:520px){#archiveHeader{padding:5px;gap:4px}#toolbar{gap:4px}#archiveHome{font-size:11px;padding:3px 6px}#dateLabel{font-size:15px}#copyLabel{font-size:10px}#snapshotSelect{max-width:120px;min-width:95px;font-size:11px}.tool{padding:3px 6px;font-size:11px}#monthline{gap:2px}.month{height:22px;font-size:10px}#viewerHost{height:calc(100vh - 128px)}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/replaywebpage@2.6.0/ui.js"></script>
 </head>
 <body>
-<div id="wayback">
- <div class="top">
-  <a id="archiveHome" href="https://mink8594.github.io/private-web-archive/" title="Powrót do głównego kalendarza archiwum">← Kalendarz archiwum</a>
-  <button id="prev" title="Poprzednia migawka">‹</button>
+<header id="archiveHeader">
+ <div id="toolbar">
+  <a id="archiveHome" href="https://mink8594.github.io/private-web-archive/" title="Powrót do kalendarza">← Kalendarz</a>
+  <button class="tool" id="prev" title="Starsza migawka" aria-label="Starsza migawka">‹</button>
   <div id="dateLabel">Ładowanie…</div>
   <span id="copyLabel" aria-live="polite"></span>
-  <button id="next" title="Następna migawka">›</button>
+  <button class="tool" id="next" title="Nowsza migawka" aria-label="Nowsza migawka">›</button>
+  <select id="snapshotSelect" aria-label="Wybierz kopię z tego dnia"><option>Ładowanie kopii…</option></select>
+  <button class="tool" id="historyToggle" title="Historia aktualnej podstrony">Historia podstrony</button>
+  <button class="tool" id="compareToggle" title="Porównaj wybrane migawki">Porównaj</button>
+  <button class="tool" id="themeToggle" title="Zmień motyw">☾</button>
  </div>
- <div class="years" id="years"></div>
- <div class="monthline" id="monthline"></div>
-</div>
+ <div id="timeline">
+  <select id="yearSelect" aria-label="Wybierz rok"></select>
+  <div id="monthline" aria-label="Oś miesięcy"></div>
+ </div>
+ <section id="detailPanel" aria-label="Szczegóły archiwum">
+  <div id="coverage" role="status">Status archiwum: sprawdzanie…</div>
+  <input id="pageSearch" placeholder="Wpisz adres lub nazwę podstrony…" aria-label="Szukaj historii podstrony">
+  <div id="historyResults"></div>
+ </section>
+</header>
 <div id="viewerHost"></div>
 <script>
 (async()=>{
- const params=new URLSearchParams(location.search), initial=params.get('file');
- const api='./archives/index.json', site='https://taniecerotycznygdansk.pl/';
- const host=document.getElementById('viewerHost');
- let items=[],current=0,currentUrl=params.get('url')||site+'grafik.htm',viewer=null,multiWaczAvailable=false;
- const valid=/^taniecerotycznygdansk-\d{4}-\d{2}-\d{2}(?:-[a-z0-9-]+)?\.wacz$/i;
- const snapshotVersion=n=>{const m=n.match(/-(\d+)\.wacz$/);return m?Number(m[1]):0;};
- const snapshotOrder=(a,b)=>snapshotVersion(b.name)-snapshotVersion(a.name)||Number(b.size||0)-Number(a.size||0)||b.name.localeCompare(a.name);
+ const params=new URLSearchParams(location.search),initial=params.get('file'),api='./archives/index.json',catalogUrl='./archives/catalog.json',site='https://taniecerotycznygdansk.pl/';
+ const host=document.getElementById('viewerHost'),panel=document.getElementById('detailPanel');
+ let items=[],catalog=[],current=0,currentUrl=params.get('url')||site+'grafik.htm',viewer=null;
+ const fmtDate=d=>new Intl.DateTimeFormat('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));
+ const fmtTime=s=>{if(!s)return 'godzina nieustalona';const d=new Date(s);return Number.isNaN(d.getTime())?'godzina nieustalona':new Intl.DateTimeFormat('pl-PL',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/Warsaw'}).format(d);};
  const copyWord=n=>n===1?'kopia':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'kopie':'kopii';
- const fmt=d=>new Intl.DateTimeFormat('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));
+ const meta=name=>catalog.find(x=>x.name===name)||{};
  function pageUrl(){const fromHash=new URLSearchParams(location.hash.replace(/^#/,'')).get('url');return fromHash||currentUrl||site+'grafik.htm';}
  function renderTimeline(){
   const years=[...new Set(items.map(x=>x.date.slice(0,4)))].sort();
-  const yearBox=document.getElementById('years');yearBox.replaceChildren();
-  years.forEach(y=>{const b=document.createElement('button');b.className='year'+(items[current]?.date.startsWith(y)?' active':'');b.textContent=y;b.addEventListener('click',()=>{const ix=items.findIndex(x=>x.date.startsWith(y));if(ix>=0)openAt(ix,pageUrl());});yearBox.append(b);});
+  const ys=document.getElementById('yearSelect');ys.replaceChildren();
+  years.forEach(y=>{const o=document.createElement('option');o.value=y;o.textContent=y;ys.append(o);});
+  const selectedYear=items[current]?.date.slice(0,4)||years[years.length-1];ys.value=selectedYear||'';
+  ys.onchange=()=>{const ix=items.findIndex(x=>x.date.startsWith(ys.value));if(ix>=0)openAt(ix,pageUrl());};
   const line=document.getElementById('monthline');line.replaceChildren();
-  const date=items[current]?.date||'', selectedYear=date.slice(0,4);
   for(let m=1;m<=12;m++){
-   const el=document.createElement('button');el.type='button';el.className='month';
-   const monthItems=items.filter(x=>x.date.slice(0,4)===selectedYear&&Number(x.date.slice(5,7))===m);
-   el.disabled=!monthItems.length;
-   if(monthItems.length){
-    el.classList.add('has');
-    // One vertical marker represents exactly one archived copy in this month.
-    monthItems.forEach(()=>{const bar=document.createElement('span');bar.className='month-copy';bar.setAttribute('aria-hidden','true');el.append(bar);});
-    el.addEventListener('click',()=>{const ix=items.indexOf(monthItems[0]);if(ix>=0)openAt(ix,pageUrl());});
-   }
-   if(Number(date.slice(5,7))===m)el.classList.add('current');
-   const monthName=new Intl.DateTimeFormat('pl-PL',{month:'long'}).format(new Date(Date.UTC(2024,m-1,1)));
-   el.title=monthName+': '+monthItems.length+' '+copyWord(monthItems.length)+' archiwalnych';
-   el.setAttribute('aria-label',monthName+': '+monthItems.length+' '+copyWord(monthItems.length)+'. '+(monthItems.length?'Otwórz najnowszą.':'Brak archiwum.'));
-   line.append(el);
+   const subset=items.filter(x=>x.date.slice(0,4)===selectedYear&&Number(x.date.slice(5,7))===m);
+   const b=document.createElement('button');b.type='button';b.className='month'+(subset.length?' has':'')+(Number(items[current]?.date.slice(5,7))===m?' current':'');b.disabled=!subset.length;
+   const label=new Intl.DateTimeFormat('pl-PL',{month:'short'}).format(new Date(Date.UTC(2024,m-1,1))).replace('.','');
+   b.textContent=label+(subset.length?' · '+subset.length:'');b.title=label+': '+subset.length+' '+copyWord(subset.length);
+   b.setAttribute('aria-label',label+': '+subset.length+' '+copyWord(subset.length));
+   if(subset.length)b.addEventListener('click',()=>{const ix=items.indexOf(subset[0]);openAt(ix,pageUrl());});
+   line.append(b);
   }
-  document.getElementById('dateLabel').textContent=items[current]?fmt(items[current].date):'—';
   const active=items[current],sameDay=active?items.filter(x=>x.date===active.date):[];
-  const ordinal=active?sameDay.indexOf(active)+1:0;
-  document.getElementById('copyLabel').textContent=active?'Kopia '+ordinal+' z '+sameDay.length:'';
-  document.getElementById('prev').disabled=current>=items.length-1;
-  document.getElementById('next').disabled=current<=0;
+  document.getElementById('dateLabel').textContent=active?fmtDate(active.date):'—';
+  document.getElementById('copyLabel').textContent=active?'Kopia '+(sameDay.indexOf(active)+1)+' z '+sameDay.length:'';
+  document.getElementById('prev').disabled=current>=items.length-1;document.getElementById('next').disabled=current<=0;
+  const sel=document.getElementById('snapshotSelect');sel.replaceChildren();
+  sameDay.forEach((x)=>{const o=document.createElement('option');o.value=x.name;const m=meta(x.name);o.textContent=fmtTime(m.capturedAt)+' · '+(m.pageCount||'—')+' podstr.';sel.append(o);});
+  if(active)sel.value=active.name;
+ }
+ function renderCoverage(){
+  const m=meta(items[current]?.name),el=document.getElementById('coverage');
+  if(!m.metadataAvailable){el.textContent='Metadane tej kopii nie są jeszcze dostępne.';return;}
+  let s='WACZ: '+(m.pageCount||0)+' podstron.';
+  if(m.auditComplete===true)s+=' Audyt dnia: kompletne ('+(m.auditCapturedCount||m.pageCount)+' zapisanych stron).';
+  else if(m.auditComplete===false)s+=' Audyt dnia: wykryto braki ('+(m.auditMissingCount||0)+' do ponowienia).';
+  else s+=' Brak raportu kompletności dla tego dnia.';
+  el.textContent=s;
+ }
+ function renderHistory(query){
+  const out=document.getElementById('historyResults');out.replaceChildren();
+  const q=query.trim().toLowerCase();if(!q)return;
+  const matches=catalog.filter(m=>(m.pages||[]).some(u=>u.toLowerCase().includes(q)));
+  const exact=matches.filter(m=>(m.pages||[]).some(u=>u.toLowerCase().includes(q)));
+  exact.slice(0,30).forEach(m=>{const u=(m.pages||[]).find(x=>x.toLowerCase().includes(q));const b=document.createElement('button');b.className='history-item';b.textContent=m.date+' · '+fmtTime(m.capturedAt);b.title=u;b.addEventListener('click',()=>{const ix=items.findIndex(x=>x.name===m.name);if(ix>=0)openAt(ix,u);});out.append(b);});
+  if(!exact.length){const p=document.createElement('span');p.textContent='Nie znaleziono tej podstrony w katalogu migawek.';out.append(p);}
  }
  function mount(index,url){
-  current=index;currentUrl=url||site+'grafik.htm';
-  host.replaceChildren();viewer=document.createElement('replay-web-page');
-  viewer.setAttribute('replayBase','./replay/');viewer.setAttribute('embed','default');
-  // Cross-snapshot revisit is paused: always replay the selected standalone WACZ.
-  viewer.setAttribute('source',new URL('./archives/'+encodeURIComponent(items[index].name),location.href).href);
-  viewer.setAttribute('url',currentUrl);
-  // Let ReplayWeb.page select the latest capture in this WACZ/MultiWACZ.
-  // A synthetic end-of-day timestamp can point past the actual crawl capture.
-  viewer.setAttribute('deepLink','');
-  host.append(viewer);renderTimeline();
+  current=index;currentUrl=url||site+'grafik.htm';host.replaceChildren();
+  viewer=document.createElement('replay-web-page');viewer.setAttribute('replayBase','./replay/');viewer.setAttribute('embed','default');
+  viewer.setAttribute('source',new URL('./archives/'+encodeURIComponent(items[index].name),location.href).href);viewer.setAttribute('url',currentUrl);viewer.setAttribute('deepLink','');
+  host.append(viewer);renderTimeline();renderCoverage();
   const q=new URLSearchParams();q.set('file',items[index].name);const hash=new URLSearchParams();hash.set('url',currentUrl);history.replaceState(null,'','?'+q.toString()+'#'+hash.toString());
  }
  function openAt(index,url){if(index<0||index>=items.length)return;mount(index,url||pageUrl());}
  document.getElementById('prev').addEventListener('click',()=>openAt(current+1,pageUrl()));
  document.getElementById('next').addEventListener('click',()=>openAt(current-1,pageUrl()));
- document.addEventListener('keydown',e=>{
-  if(e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;
-  const tag=e.target?.tagName?.toLowerCase();
-  if(tag==='input'||tag==='textarea'||tag==='select'||e.target?.isContentEditable)return;
-  if(e.key==='ArrowLeft'&&current<items.length-1){e.preventDefault();openAt(current+1,pageUrl());}
-  else if(e.key==='ArrowRight'&&current>0){e.preventDefault();openAt(current-1,pageUrl());}
- });
+ document.getElementById('snapshotSelect').addEventListener('change',e=>{const ix=items.findIndex(x=>x.name===e.target.value);if(ix>=0)openAt(ix,pageUrl());});
+ document.getElementById('historyToggle').addEventListener('click',()=>{panel.classList.toggle('open');if(panel.classList.contains('open'))document.getElementById('pageSearch').focus();});
+ document.getElementById('pageSearch').addEventListener('input',e=>renderHistory(e.target.value));
+ document.getElementById('compareToggle').addEventListener('click',()=>{const left=items[current],right=items[Math.max(0,current-1)];if(!left||!right||left.name===right.name){alert('Potrzebne są co najmniej dwie różne migawki.');return;}const u=new URL('compare.html',location.href);u.searchParams.set('left',left.name);u.searchParams.set('right',right.name);u.searchParams.set('url',pageUrl());location.href=u.href;});
+ const applyTheme=dark=>{document.body.classList.toggle('dark',dark);document.getElementById('themeToggle').textContent=dark?'☀':'☾';document.getElementById('themeToggle').title=dark?'Włącz jasny motyw':'Włącz ciemny motyw';};
+ try{applyTheme(localStorage.getItem('archive-theme')==='dark');}catch(e){applyTheme(false);}
+ document.getElementById('themeToggle').addEventListener('click',()=>{const dark=!document.body.classList.contains('dark');applyTheme(dark);try{localStorage.setItem('archive-theme',dark?'dark':'light');}catch(e){}});
+ document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;const tag=e.target?.tagName?.toLowerCase();if(tag==='input'||tag==='textarea'||tag==='select'||e.target?.isContentEditable)return;if(e.key==='ArrowLeft'&&current<items.length-1){e.preventDefault();openAt(current+1,pageUrl());}else if(e.key==='ArrowRight'&&current>0){e.preventDefault();openAt(current-1,pageUrl());}});
  try{
-  const res=await fetch(api,{cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);
-  items=(await res.json()).filter(x=>valid.test(x.name)).sort((a,b)=>b.date.localeCompare(a.date)||snapshotOrder(a,b));
-  // MultiWACZ is intentionally not used until all revisit dependencies are verified.
-  // Each calendar entry is opened from its own WACZ, preventing broken cross-snapshot references.
-  multiWaczAvailable=false;
+  const [ir,cr]=await Promise.all([fetch(api,{cache:'no-store'}),fetch(catalogUrl,{cache:'no-store'} )]);
+  if(!ir.ok)throw new Error('HTTP '+ir.status);
+  items=(await ir.json()).filter(x=>/\.wacz$/i.test(x.name)).sort((a,b)=>b.date.localeCompare(a.date)||Number((b.name.match(/-(\d+)\.wacz$/)||[])[1]||0)-Number((a.name.match(/-(\d+)\.wacz$/)||[])[1]||0));
+  if(cr.ok){const data=await cr.json();catalog=data.snapshots||[];}
   if(!items.length)throw new Error('Brak opublikowanych migawek');
-  let ix=items.findIndex(x=>x.name===initial);if(ix<0)ix=0;
-  mount(ix,currentUrl);
- }catch(e){document.getElementById('dateLabel').textContent='Błąd';document.getElementById('copyLabel').textContent='';host.textContent='Nie udało się załadować listy migawek: '+e.message+'. Odśwież stronę za chwilę.';}
+  let ix=items.findIndex(x=>x.name===initial);if(ix<0)ix=0;mount(ix,currentUrl);
+ }catch(e){document.getElementById('dateLabel').textContent='Błąd';host.textContent='Nie udało się załadować archiwum: '+e.message+'. Odśwież stronę za chwilę.';}
 })();
 </script>
 </body></html>
