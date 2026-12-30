@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Build a browser-facing catalogue from each standalone WACZ and daily audit."""
+"""Build a browser-facing catalogue from each standalone WACZ and daily audit.
+
+The refresh workflow also runs this against all historical archives, not just the latest crawl.
+"""
 import json
 import re
 import zipfile
