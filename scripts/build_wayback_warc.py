@@ -25,7 +25,7 @@ def parse_header_dump(path: Path):
     if not blocks:
         raise ValueError(f"No HTTP response headers in {path}")
     lines = blocks[-1].splitlines()
-    if not lines or not re.match(r"^HTTP/\d(?:\.\d)?\s+200\b", lines[0]):
+    if not lines or not re.match(r"^HTTP/d(?:.d)?s+(?:200|404)", lines[0]):
         raise ValueError(f"Final Wayback HTTP response is not 200 in {path}")
     headers = {}
     for line in lines[1:]:
