@@ -287,11 +287,104 @@ jobs:
             --report "$RUNNER_TEMP/wayback-staging/2023-08-30/report.tsv" \
             --output "$STAGE/replay-smoke.json"
 
+      - name: Acquire and audit all 2024-03-04 HTML pages and nearest historical resources
+        id: acquire2024
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          CDX="$RUNNER_TEMP/wayback-cdx-full"
+          STAGE="$RUNNER_TEMP/wayback-staging/2024-03-04"
+          mkdir -p "$CDX" "$STAGE"
+          gh run download 52780262301 --repo "$GITHUB_REPOSITORY" --name wayback-cdx-full-discovery --dir "$CDX"
+          python scripts/acquire_wayback_day.py \
+            --cdx "$CDX/wayback-cdx-full-result.json" \
+            --day 20240304 \
+            --output-dir "$STAGE" \
+            --max-delta-days 90 \
+            --delay 1.5 \
+            --timeout 90 \
+            --retries 2 \
+            --max-resources 100 \
+            --github-output "$GITHUB_OUTPUT"
+          python - "$STAGE/acquisition-summary.json" <<'PY'
+          import json,sys
+          result=json.load(open(sys.argv[1],encoding="utf-8"))
+          if result["pageCount"]!=18:
+              raise SystemExit(f"Expected 18 pages in 2024-03-04 candidate, got {result['pageCount']}")
+          print(f"Acquired {result['pageCount']} pages and {result['selectedResourceCount']} nearest CDX resources; unresolved={result['unresolvedResourceCount']}; external={result['externalReferenceCount']}.")
+          PY
+
+      - name: Build and quality-audit the 2024-03-04 standalone WACZ candidate
+        if: steps.acquire2024.outputs.complete == 'true'
+        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/wayback-staging/2024-03-04"
+          BUILD="$STAGE/wacz"
+          NAME="taniecerotycznygdansk-2024-03-04-staging"
+          mkdir -p "$BUILD"
+          python scripts/build_wayback_warc.py \
+            --report "$STAGE/report.tsv" \
+            --payload-dir "$STAGE" \
+            --output "$BUILD/$NAME.warc.gz" \
+            --summary "$BUILD/warc-summary.json" \
+            --pages-output "$BUILD/pages.jsonl"
+          wacz create --pages "$BUILD/pages.jsonl" \
+            --title "Taniec erotyczny Gdańsk — 2024-03-04" \
+            --desc "Isolated staging candidate from exact CDX page captures and nearest same-origin historical resources. Not published." \
+            -o "$BUILD/$NAME.wacz" "$BUILD/$NAME.warc.gz"
+          wacz validate -f "$BUILD/$NAME.wacz"
+          printf '[{"date":"2024-03-04","name":"%s.wacz","size":%s,"url":"./%s.wacz"}]\n' \
+            "$NAME" "$(stat -c%s "$BUILD/$NAME.wacz")" "$NAME" > "$BUILD/index.json"
+          python scripts/audit_wacz_quality.py \
+            --archives "$BUILD" \
+            --index "$BUILD/index.json" \
+            --output "$BUILD/quality-report.json"
+          python - "$BUILD/$NAME.wacz" "$BUILD/quality-report.json" "$STAGE/strict-validation.json" "$STAGE/resource-coverage.json" "$STAGE/acquisition-summary.json" <<'PY'
+          import io,json,sys,zipfile
+          from warcio.archiveiterator import ArchiveIterator
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              if z.testzip(): raise SystemExit("WACZ ZIP CRC failure")
+              pages=[json.loads(line) for line in z.read("pages/pages.jsonl").decode("utf-8").splitlines() if line.strip()]
+              urls={p.get("url") for p in pages if isinstance(p,dict) and p.get("url")}
+              if len(urls)!=18: raise SystemExit(f"Expected 18 unique HTML pages, got {len(urls)}")
+              names=[n for n in z.namelist() if n.startswith("archive/") and n.endswith(".warc.gz")]
+              records=[]
+              for name in names: records.extend(list(ArchiveIterator(io.BytesIO(z.read(name)))))
+              validation=json.load(open(sys.argv[3],encoding="utf-8"))
+              if len(records)!=validation["verifiedCount"]: raise SystemExit("WARC record count differs from exact payload validation")
+              if any(x.rec_type!="response" for x in records): raise SystemExit("Unexpected WARC record type")
+              if any(x.http_headers is None or x.http_headers.statusline not in {"200 OK","404 Not Found"} for x in records):
+                  raise SystemExit("Unexpected origin HTTP status in WARC")
+          quality=json.load(open(sys.argv[2],encoding="utf-8"))["snapshots"][0]
+          coverage=json.load(open(sys.argv[4],encoding="utf-8"))
+          acquisition=json.load(open(sys.argv[5],encoding="utf-8"))
+          if quality["status"] not in {"healthy","healthy-with-warnings"} or quality["uniquePages"]!=18 or quality["httpResponses"]!=validation["verifiedCount"] or quality["revisitRecords"]!=0:
+              raise SystemExit("2024 WACZ quality audit mismatch")
+          if not coverage["complete"] or acquisition["unresolvedResourceCount"]!=0:
+              raise SystemExit("2024 same-origin resource coverage is incomplete")
+          print(f"2024 WACZ verified: 18 HTML pages; {validation['verifiedCount']-18} resource/error responses; zero unresolved same-origin dependencies.")
+          PY
+
+      - name: Replay all 18 pages from the 2024 candidate in Chromium
+        if: steps.acquire2024.outputs.complete == 'true'
+        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/wayback-staging/2024-03-04/wacz"
+          NAME="taniecerotycznygdansk-2024-03-04-staging"
+          python scripts/test_wayback_wacz_replay.py \
+            --wacz "$STAGE/$NAME.wacz" \
+            --replay-html replay.html \
+            --replay-assets "$RUNNER_TEMP/replaywebpage-package" \
+            --target-url "https://taniecerotycznygdansk.pl/stronaglowna.htm" \
+            --report "$RUNNER_TEMP/wayback-staging/2024-03-04/report.tsv" \
+            --output "$STAGE/replay-smoke.json"
+
       - name: Upload isolated staging candidate and complete evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: wayback-2023-08-30-staging-candidate
+          name: wayback-historical-staging-candidates
           path: ${{ runner.temp }}/wayback-staging/
           if-no-files-found: warn
           retention-days: 7
