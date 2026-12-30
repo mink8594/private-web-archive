@@ -127,8 +127,8 @@ jobs:
           import json,sys
           validation=json.load(open(sys.argv[1],encoding="utf-8"))
           coverage=json.load(open(sys.argv[2],encoding="utf-8"))
-          if validation["verifiedCount"]!=18 or validation["rejectedCount"]!=0:
-              raise SystemExit("Expected 18/18 exact timestamp+digest verified payloads")
+          if validation["verifiedCount"]!=19 or validation["rejectedCount"]!=0:
+              raise SystemExit("Expected 19/19 exact timestamp+digest verified payloads, including one CDX-recorded 404")
           if coverage["htmlPageCount"]!=3 or coverage["missingReferenceCount"]!=0:
               raise SystemExit("Same-origin resource coverage is incomplete")
           print(f"Payloads verified: {validation['verifiedCount']}; internal resource refs: {coverage['sameOriginResourceReferenceCount']}; missing: 0")
@@ -156,7 +156,7 @@ jobs:
           NAME="taniecerotycznygdansk-2023-08-30-staging"
           wacz create --pages "$BUILD/pages.jsonl" \
             --title "Taniec erotyczny Gdańsk — 2023-08-30" \
-            --desc "Staging candidate: 3 exact HTML captures and 15 exact same-day resources. Not published." \
+            --desc "Staging candidate: 3 exact HTML captures, 15 successful resources and one exact same-day 404 response. Not published." \
             -o "$BUILD/$NAME.wacz" "$BUILD/$NAME.warc.gz"
           wacz validate -f "$BUILD/$NAME.wacz"
           printf '[{"date":"2023-08-30","name":"%s.wacz","size":%s,"url":"./%s.wacz"}]\n' \
@@ -182,10 +182,11 @@ jobs:
               warcs=[n for n in z.namelist() if n.startswith("archive/") and n.endswith(".warc.gz")]
               if len(warcs)!=1: raise SystemExit(f"Expected one standalone WARC, got {len(warcs)}")
               records=list(ArchiveIterator(io.BytesIO(z.read(warcs[0]))))
-              if len(records)!=18: raise SystemExit(f"Expected 18 WARC records, got {len(records)}")
+              if len(records)!=19: raise SystemExit(f"Expected 19 WARC records, got {len(records)}")
               if any(r.rec_type!="response" for r in records): raise SystemExit("Unexpected non-response WARC record")
-              if any(r.http_headers is None or r.http_headers.statusline!="200 OK" for r in records):
-                  raise SystemExit("Unexpected non-200 HTTP response in WARC")
+              statuses=[r.http_headers.statusline if r.http_headers else None for r in records]
+              if statuses.count("404 Not Found")!=1 or statuses.count("200 OK")!=18:
+                  raise SystemExit(f"Expected 18 HTTP 200 and one HTTP 404, got {statuses}")
               targets={r.rec_headers.get_header("WARC-Target-URI") for r in records}
               if len(targets)!=18: raise SystemExit("Duplicate or missing WARC target URI")
               html=[r for r in records if r.http_headers.get_header("Content-Type","").lower().startswith("text/html")]
@@ -195,12 +196,15 @@ jobs:
           quality=json.load(open(sys.argv[2],encoding="utf-8"))["snapshots"][0]
           validation=json.load(open(sys.argv[3],encoding="utf-8"))
           coverage=json.load(open(sys.argv[4],encoding="utf-8"))
-          if quality["status"]!="healthy" or quality["httpResponses"]!=18 or quality["uniquePages"]!=3:
-              raise SystemExit("WACZ quality audit did not confirm 18 healthy responses and 3 pages")
+          if quality["status"] not in {"healthy","healthy-with-warnings"} or quality["httpResponses"]!=19 or quality["httpErrorResponses"]!=1 or quality["httpStatusCounts"].get("404")!=1 or quality["uniquePages"]!=3:
+              raise SystemExit("WACZ quality audit did not confirm 18 HTTP 200, one expected HTTP 404 and 3 HTML pages")
           if quality["revisitRecords"]!=0: raise SystemExit("Standalone WACZ unexpectedly contains revisit dependencies")
-          if validation["verifiedCount"]!=18 or not coverage["complete"]:
+          if validation["verifiedCount"]!=19 or not coverage["complete"]:
               raise SystemExit("Payload or resource coverage gate failed")
-          print("Standalone WACZ verified: 3 HTML pages, 15 resources, 18 response records, zero unresolved revisit dependencies.")
+          expected_404="http://www.taniecerotycznygdansk.pl/button3.jpg"
+          if expected_404 not in {r["url"] for r in quality["failedResourceUrls"]}:
+              raise SystemExit("Expected origin 404 is not represented in WACZ quality audit")
+          print("Standalone WACZ verified: 3 HTML pages, 15 successful resources, one exact origin 404, 19 response records, zero unresolved revisit dependencies.")
           PY
 
       - name: Replay HTTP historical page in Chromium and verify resources
@@ -220,6 +224,7 @@ jobs:
             --replay-html replay.html \
             --replay-assets "$RUNNER_TEMP/replaywebpage-package" \
             --target-url "http://www.taniecerotycznygdansk.pl/stronaglowna.htm" \
+            --report "$RUNNER_TEMP/wayback-staging/2023-08-30/report.tsv" \
             --output "$STAGE/replay-smoke.json"
 
       - name: Upload isolated staging candidate and complete evidence
