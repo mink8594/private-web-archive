@@ -16,11 +16,11 @@ def parse_warc_responses(payload):
     while True:
         start=payload.find(b"WARC/",pos)
         if start<0: break
-        head_end=payload.find(b"\\r\\n\\r\\n",start)
+        head_end=payload.find(b"\r\n\r\n",start)
         if head_end<0: break
         header=payload[start:head_end].decode("latin-1","replace")
         fields={}
-        for line in header.split("\\r\\n")[1:]:
+        for line in header.split("\r\n")[1:]:
             if ":" in line:
                 k,v=line.split(":",1);fields[k.strip().lower()]=v.strip()
         try: length=int(fields.get("content-length","0"))
@@ -29,14 +29,14 @@ def parse_warc_responses(payload):
         if body_end>len(payload): break
         if fields.get("warc-type","").lower()=="response":
             body=payload[body_start:body_end]
-            http_end=body.find(b"\\r\\n\\r\\n")
+            http_end=body.find(b"\r\n\r\n")
             http_head=body[:http_end if http_end>=0 else len(body)].decode("latin-1","replace")
-            first=http_head.split("\\r\\n",1)[0]
-            match=re.match(r"HTTP/\\d(?:\\.\\d)?\\s+(\\d{3})",first)
+            first=http_head.split("\r\n",1)[0]
+            match=re.match(r"HTTP/\d(?:\.\d)?\s+(\d{3})",first)
             if match:
                 status=int(match.group(1))
                 ctype=""
-                for line in http_head.split("\\r\\n")[1:]:
+                for line in http_head.split("\r\n")[1:]:
                     if line.lower().startswith("content-type:"):
                         ctype=line.split(":",1)[1].strip().lower();break
                 found.append({"url":fields.get("warc-target-uri",""),"status":status,"contentType":ctype})
