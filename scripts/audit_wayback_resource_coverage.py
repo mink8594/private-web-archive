@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import urljoin,urlsplit
 
 HOSTS={"taniecerotycznygdansk.pl","www.taniecerotycznygdansk.pl"}
+NON_DOCUMENT_SUFFIXES={".jpg",".jpeg",".png",".gif",".webp",".svg",".ico",".css",".js",".xml",".json",".pdf",".woff",".woff2",".ttf",".eot",".mp4",".mp3",".zip",".swf"}
 RESOURCE_TAGS={"img","script","iframe","frame","source","embed","video","audio"}
 RESOURCE_LINK_RELS={"stylesheet","icon","shortcut icon","preload"}
 ASSET_LITERAL_RE=re.compile(r"""['"]([^'"]+\.(?:gif|jpe?g|png|webp|svg|css|js)(?:[?#][^'"]*)?)['"]""",re.I)
@@ -61,7 +62,7 @@ def audit(report_path:Path,payload_dir:Path):
     for row in rows:
         original=row.get("original","").split("#",1)[0]
         if original: statuses[original].add(str(row.get("http_status","")))
-    pages=[r for r in rows if r.get("http_status")=="200" and (r.get("mimetype")=="text/html" or r.get("content_type","").lower().startswith("text/html"))]
+    pages=[r for r in rows if r.get("http_status")=="200" and (r.get("mimetype")=="text/html" or r.get("content_type","").lower().startswith("text/html")) and Path(urlsplit(r.get("original","")).path.lower()).suffix not in NON_DOCUMENT_SUFFIXES]
     missing=[];known_not_found=[];other_errors=[];external=[]
     same_origin_total=0
     for row in pages:
