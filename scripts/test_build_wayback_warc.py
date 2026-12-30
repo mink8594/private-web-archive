@@ -74,7 +74,7 @@ class BuildWaybackWarcTests(unittest.TestCase):
             body=b"<html><title>Not Found</title></html>"
             (root/"root.body").write_bytes(body)
             (root/"root.headers").write_text(
-                "HTTP/2 200 OK\r\ncontent-type: text/html\r\nx-archive-orig-status: 404 Not Found\r\nx-archive-orig-content-type: text/html; charset=utf-8\r\n\r\n",
+                "HTTP/2 404 Not Found\r\ncontent-type: text/html\r\n\r\n",
                 encoding="latin-1",
             )
             digest=base64.b32encode(hashlib.sha1(body).digest()).decode().rstrip("=")
