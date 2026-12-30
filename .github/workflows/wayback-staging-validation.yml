@@ -115,6 +115,84 @@ jobs:
           probe raw_capture "https://web.archive.org/web/20240304114339id_/https://taniecerotycznygdansk.pl/"
           cat "$OUT/endpoint-probes.tsv"
 
+      - name: Probe Common Crawl index and exact WARC byte-range retrieval
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/wayback-staging/commoncrawl"
+          mkdir -p "$OUT"
+          python - "$OUT" <<'PY'
+          import base64,hashlib,io,json,sys,time
+          from pathlib import Path
+          import requests
+          from warcio.archiveiterator import ArchiveIterator
+          out=Path(sys.argv[1])
+          targets=[
+            ("root","https://taniecerotycznygdansk.pl/","20240304114339"),
+            ("grafik","https://taniecerotycznygdansk.pl/grafik.htm","20240304125327"),
+          ]
+          rows=[]
+          session=requests.Session()
+          session.headers.update({"User-Agent":"KopiaStronyResearch/1.0 (Common Crawl public data probe)"})
+          for label,url,stamp in targets:
+            entry={"label":label,"url":url,"expectedTimestamp":stamp,"indexStatus":None,"rangeStatus":None,"verified":False,"errors":[]}
+            try:
+              response=session.get("https://index.commoncrawl.org/CC-MAIN-2024-10-index",
+                params={"url":url,"output":"json","filter":"status:200",
+                        "fl":"url,timestamp,mime,status,filename,offset,length,digest"},
+                timeout=60)
+              entry["indexStatus"]=response.status_code
+              if response.status_code!=200:
+                entry["errors"].append("commoncrawl-index-http-"+str(response.status_code))
+                rows.append(entry);time.sleep(3);continue
+              records=[json.loads(line) for line in response.text.splitlines() if line.strip()]
+              exact=[r for r in records if r.get("timestamp")==stamp and r.get("url")==url]
+              entry["indexMatches"]=len(exact)
+              if len(exact)!=1:
+                entry["errors"].append("expected-one-exact-index-record")
+                rows.append(entry);time.sleep(3);continue
+              rec=exact[0]
+              entry.update({k:rec.get(k) for k in ("filename","offset","length","digest","mime","status","timestamp")})
+              start=int(rec["offset"]);length=int(rec["length"])
+              rr=session.get("https://data.commoncrawl.org/"+rec["filename"],
+                headers={"Range":f"bytes={start}-{start+length-1}"},timeout=90)
+              entry["rangeStatus"]=rr.status_code
+              if rr.status_code!=206:
+                entry["errors"].append("warc-range-http-"+str(rr.status_code))
+                rows.append(entry);time.sleep(3);continue
+              raw=rr.content
+              archive=ArchiveIterator(io.BytesIO(raw))
+              found=None
+              for record in archive:
+                if record.rec_type=="response":
+                  found=record;break
+              if found is None:
+                entry["errors"].append("no-response-record-in-range")
+              else:
+                target=found.rec_headers.get_header("WARC-Target-URI")
+                warc_date=found.rec_headers.get_header("WARC-Date")
+                payload=found.content_stream().read()
+                digest=base64.b32encode(hashlib.sha1(payload).digest()).decode().rstrip("=")
+                entry["warcTargetUri"]=target
+                entry["warcDate"]=warc_date
+                entry["payloadBytes"]=len(payload)
+                entry["computedDigest"]=digest
+                if target!=url: entry["errors"].append("warc-target-uri-mismatch")
+                if not warc_date or warc_date.replace("-","").replace(":","").replace("T","").replace("Z","")[:14]!=stamp:
+                  entry["errors"].append("warc-date-mismatch")
+                if digest!=rec.get("digest"): entry["errors"].append("commoncrawl-digest-mismatch")
+                if not entry["errors"]:
+                  (out/(label+".warc.gz")).write_bytes(raw)
+                  entry["verified"]=True
+            except Exception as exc:
+              entry["errors"].append(type(exc).__name__+": "+str(exc))
+            rows.append(entry)
+            time.sleep(3)
+          (out/"report.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(rows,ensure_ascii=False,indent=2))
+          if not all(r["verified"] for r in rows):
+            raise SystemExit("Common Crawl exact WARC retrieval did not verify for every target")
+          PY
+
       - name: Build and validate an isolated WACZ proof package from verified captures
         env:
           GH_TOKEN: ${{ github.token }}
