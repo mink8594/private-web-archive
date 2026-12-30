@@ -94,6 +94,14 @@ def main():
                 pass
         audit=audits.get(item.get("date",""),{})
         quality_item=quality.get(name,{})
+        manifest_path=ARCHIVES/"replay-manifests"/(name+".json")
+        replay_source="./archives/"+manifest_path.relative_to(ARCHIVES).as_posix() if manifest_path.is_file() else "./archives/"+name
+        replay_dependencies=[]
+        if manifest_path.is_file():
+            try:
+                replay_dependencies=[x.get("name") for x in json.loads(manifest_path.read_text(encoding="utf-8")).get("resources",[]) if x.get("name")!=name]
+            except Exception:
+                replay_source="./archives/"+name
         if not metadata and isinstance(audit.get("captured_urls"),list):
             urls.update(audit["captured_urls"])
         snapshots.append({
@@ -106,6 +114,8 @@ def main():
             "pages":sorted(urls),
             "pageTextHashes":page_text_hashes,
             "resourceHashes":quality_item.get("resourceHashes",{}),
+            "replaySource":replay_source,
+            "replayDependencies":replay_dependencies,
             "metadataAvailable":metadata,
             "qualityStatus":quality_item.get("status"),
             "qualityErrors":quality_item.get("errors",[]),
