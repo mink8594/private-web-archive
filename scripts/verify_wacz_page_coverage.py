@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse
 import json
+import re
 import zipfile
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -13,8 +14,17 @@ PAGE_FILES=("pages/pages.jsonl","pages/extraPages.jsonl")
 def normalized_site_url(value):
     if not isinstance(value,str):
         raise ValueError("page URL is not a string")
-    parsed=urlsplit(value)
-    if parsed.scheme not in {"http","https"} or parsed.hostname not in HOSTS or parsed.username or parsed.password:
+    try:
+        parsed=urlsplit(value)
+        hostname=parsed.hostname
+        port=parsed.port
+    except ValueError as exc:
+        raise ValueError(f"invalid page URL: {value!r}") from exc
+    if (parsed.scheme not in {"http","https"} or hostname not in HOSTS or
+        parsed.username or parsed.password or port is not None or
+        any(char.isspace() for char in value) or
+        parsed.path.count("[")!=parsed.path.count("]") or
+        re.search(r"%(?![0-9A-Fa-f]{2})",parsed.path)):
         raise ValueError(f"out-of-scope or invalid page URL: {value!r}")
     return value.split("#",1)[0]
 
