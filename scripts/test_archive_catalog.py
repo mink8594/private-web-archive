@@ -51,7 +51,7 @@ class ArchiveCatalogTests(unittest.TestCase):
             item=json.loads((archives/"catalog.json").read_text(encoding="utf-8"))["snapshots"][0]
             self.assertIsNone(item["capturedAt"])
             self.assertFalse(item["metadataAvailable"])
-            self.assertEqual(item["pageCount"],0)
+            self.assertIsNone(item["pageCount"])
 
 if __name__=="__main__":
     unittest.main(verbosity=2)
