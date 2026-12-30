@@ -10,7 +10,7 @@ HOSTS={"taniecerotycznygdansk.pl","www.taniecerotycznygdansk.pl"}
 ALLOWED_STATUSES={"200","404"}
 
 def parse_stamp(value):
-    if not re.fullmatch(r"\\d{14}",str(value)): return None
+    if not re.fullmatch(r"\d{14}",str(value)): return None
     try: return datetime.strptime(value,"%Y%m%d%H%M%S").replace(tzinfo=timezone.utc)
     except ValueError: return None
 
