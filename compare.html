@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Porównanie migawek – archiwum</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--panel:#fff;--ink:#202124;--muted:#667085;--line:#d5dbe2;--accent:#2457a7}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font:13px Arial,sans-serif;background:var(--panel);color:var(--ink)}
+body.dark{color-scheme:dark;--bg:#20252d;--panel:#171b22;--ink:#edf1f7;--muted:#aab4c2;--line:#394352;--accent:#9bbcff}
+header{padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+a,button,input,select{font:inherit}a,button{border:1px solid var(--line);border-radius:6px;padding:6px 9px;background:var(--panel);color:var(--accent);text-decoration:none;cursor:pointer}
+#url{min-width:180px;flex:1;padding:7px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+main{height:calc(100vh - 54px);display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+.pane{min-width:0;min-height:0;background:var(--panel);display:flex;flex-direction:column}
+.pane-head{padding:7px;display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line)}
+.pane-head select{min-width:0;flex:1;padding:6px;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:var(--ink)}
+.pane-head span{font-size:11px;color:var(--muted);white-space:nowrap}
+replay-web-page{display:block;width:100%;height:100%;min-height:0}
+#status{padding:6px 10px;color:var(--muted);font-size:12px}
+@media(max-width:700px){main{height:auto;min-height:calc(100vh - 80px);grid-template-columns:1fr;grid-template-rows:1fr 1fr}.pane{min-height:45vh}header{gap:5px}#url{flex-basis:100%}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/replaywebpage@2.6.0/ui.js"></script>
+</head><body>
+<header>
+ <a href="./" aria-label="Wróć do kalendarza">← Kalendarz</a>
+ <strong>Porównanie migawek</strong>
+ <input id="url" aria-label="Adres podstrony" value="">
+ <button id="go">Otwórz adres</button>
+ <button id="theme">☾</button>
+</header>
+<div id="status" role="status">Ładowanie katalogu archiwum…</div>
+<main>
+ <section class="pane"><div class="pane-head"><span>Starsza / wersja A</span><select id="left"></select></div><replay-web-page id="leftViewer" replayBase="./replay/" embed="default"></replay-web-page></section>
+ <section class="pane"><div class="pane-head"><span>Nowsza / wersja B</span><select id="right"></select></div><replay-web-page id="rightViewer" replayBase="./replay/" embed="default"></replay-web-page></section>
+</main>
+<script>
+(async()=>{
+ const params=new URLSearchParams(location.search),site='https://taniecerotycznygdansk.pl/',fallback=params.get('url')||site+'grafik.htm';
+ const left=document.getElementById('left'),right=document.getElementById('right'),url=document.getElementById('url'),status=document.getElementById('status');
+ url.value=fallback;let items=[];
+ const time=s=>{if(!s)return 'godzina nieustalona';const d=new Date(s);return new Intl.DateTimeFormat('pl-PL',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Warsaw'}).format(d);};
+ function fill(select,selected){select.replaceChildren();items.forEach(x=>{const o=document.createElement('option');o.value=x.name;o.textContent=x.date+' '+time(x.capturedAt)+' · '+(x.pageCount||0)+' stron';select.append(o);});if(selected&&items.some(x=>x.name===selected))select.value=selected;}
+ function mount(id,select){const x=items.find(a=>a.name===select.value);if(!x)return;const el=document.getElementById(id);el.setAttribute('source',new URL('./archives/'+encodeURIComponent(x.name),location.href).href);el.setAttribute('url',url.value);el.setAttribute('deepLink','');}
+ function update(){mount('leftViewer',left);mount('rightViewer',right);}
+ try{
+  const res=await fetch('./archives/catalog.json',{cache:'no-store'});if(!res.ok)throw new Error('Brak katalogu metadanych');
+  const data=await res.json();items=(data.snapshots||[]).filter(x=>x.name&&x.metadataAvailable);
+  if(!items.length)throw new Error('Katalog nie zawiera metadanych stron WACZ');
+  const l=params.get('left'),r=params.get('right');fill(left,l);fill(right,r||items[0].name);
+  if(left.value===right.value&&items.length>1)right.value=items[1].name;
+  update();left.onchange=update;right.onchange=update;
+  status.textContent='Wybierz dwie migawki. Otwierana podstrona: '+url.value;
+  document.getElementById('go').onclick=()=>{update();status.textContent='Otwierana podstrona: '+url.value;};
+ }catch(e){status.textContent='Nie można przygotować porównania: '+e.message+'. Najpierw uruchom generator katalogu WACZ.';}
+ const apply=dark=>{document.body.classList.toggle('dark',dark);document.getElementById('theme').textContent=dark?'☀':'☾';};
+ try{apply(localStorage.getItem('archive-theme')==='dark');}catch(e){}
+ document.getElementById('theme').onclick=()=>{const d=!document.body.classList.contains('dark');apply(d);try{localStorage.setItem('archive-theme',d?'dark':'light');}catch(e){}};
+})();
+</script></body></html>
