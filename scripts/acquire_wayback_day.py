@@ -47,14 +47,16 @@ def acquire_one(row,root:Path,delay:float,timeout:int,retries:int):
                 headers=header_dump(response.status,response.reason,response.headers)
                 memento,origin_code,content_type=response_metadata(response)
                 transport=response.status
+                last_error=None
                 break
         except urllib.error.HTTPError as exc:
             body=exc.read()
             headers=header_dump(exc.code,exc.reason,exc.headers)
             memento,origin_code,content_type=response_metadata(exc)
             transport=exc.code
+            last_error=f"HTTP {exc.code}"
             if exc.code in {429,503} and attempt<retries:
-                time.sleep(min(30,5*(attempt+1)));last_error=f"HTTP {exc.code}";continue
+                time.sleep(min(30,5*(attempt+1)));continue
             break
         except (urllib.error.URLError,TimeoutError,OSError) as exc:
             last_error=str(exc)
@@ -120,15 +122,19 @@ def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=
     final_coverage=audit(report,output_dir)
     (output_dir/"strict-validation.json").write_text(json.dumps(final_validation,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     (output_dir/"resource-coverage.json").write_text(json.dumps(final_coverage,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    complete=(
+    buildable=(
         len(pages)>0
+        and page_validation["verifiedCount"]==len(pages)
         and final_validation["rejectedCount"]==0
         and final_validation["verifiedCount"]==len(pages)+len(resource_rows)
+    )
+    complete=(
+        buildable
         and selection["unresolvedCount"]==0
         and final_coverage["complete"]
     )
     summary={
-        "schemaVersion":1,"day":day,"complete":complete,
+        "schemaVersion":1,"day":day,"complete":complete,"buildable":buildable,
         "pageCount":len(pages),"selectedResourceCount":len(resource_rows),
         "unresolvedResourceCount":selection["unresolvedCount"],
         "verifiedPayloadCount":final_validation["verifiedCount"],
@@ -160,7 +166,10 @@ def main():
     if args.delay<0 or args.timeout<1 or args.retries<0: raise SystemExit("Invalid acquisition pacing or retry parameters")
     result=run(args.cdx,args.day,args.output_dir,args.max_delta_days,args.delay,args.timeout,args.retries,args.max_resources)
     if args.github_output:
-        with args.github_output.open("a",encoding="utf-8") as stream: stream.write("complete="+str(result["complete"]).lower()+"\n")
-    if not result["complete"]: raise SystemExit("Historical candidate is partial; inspect coverage and unresolved resource reports")
+        with args.github_output.open("a",encoding="utf-8") as stream:
+            stream.write("complete="+str(result["complete"]).lower()+"\n")
+            stream.write("buildable="+str(result["buildable"]).lower()+"\n")
+    if not result["complete"]:
+        print("Candidate remains partial; raw verified payloads and coverage diagnostics were retained for review.")
 
 if __name__=="__main__":main()
