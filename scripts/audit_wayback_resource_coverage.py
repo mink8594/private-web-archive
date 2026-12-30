@@ -5,6 +5,7 @@ import argparse,csv,gzip,json,re
 from collections import defaultdict
 from html.parser import HTMLParser
 from pathlib import Path
+from datetime import datetime,timezone
 from urllib.parse import urljoin,urlsplit
 
 HOSTS={"taniecerotycznygdansk.pl","www.taniecerotycznygdansk.pl"}
@@ -103,13 +104,21 @@ def extract_references(kind,text):
         return refs
     return set(ASSET_LITERAL_RE.findall(text))
 
-def audit(report_path:Path,payload_dir:Path):
+def parse_capture_time(value):
+    if not re.fullmatch(r"\\d{14}",str(value or "")): return None
+    try: return datetime.strptime(value,"%Y%m%d%H%M%S").replace(tzinfo=timezone.utc)
+    except ValueError: return None
+
+def audit(report_path:Path,payload_dir:Path,max_delta_days:int=90):
+    if max_delta_days<0 or max_delta_days>365: raise ValueError("max_delta_days must be 0..365")
     with report_path.open(encoding="utf-8",newline="") as stream:
         rows=list(csv.DictReader(stream,delimiter="\t"))
-    statuses=defaultdict(set)
+    captures=defaultdict(list)
     for row in rows:
         original=row.get("original","").split("#",1)[0]
-        if original: statuses[original].add(str(row.get("http_status","")))
+        stamp=parse_capture_time(row.get("timestamp",""))
+        if original and stamp:
+            captures[original].append((stamp,str(row.get("http_status",""))))
     documents=[(row,document_kind(row)) for row in rows]
     documents=[(row,kind) for row,kind in documents if kind]
     missing=[];known_not_found=[];other_errors=[];external=[];invalid=[]
@@ -125,14 +134,23 @@ def audit(report_path:Path,payload_dir:Path):
                 invalid.append({"page":row["original"],"resource":str(ref),"sourceType":kind});continue
             if parsed.hostname.lower() in HOSTS:
                 same_origin_total+=1
-                observed=statuses.get(clean,set())
-                if "200" in observed: continue
-                if "404" in observed:
-                    known_not_found.append({"page":row["original"],"resource":clean,"sourceType":kind})
-                elif observed:
-                    other_errors.append({"page":row["original"],"resource":clean,"statuses":sorted(observed),"sourceType":kind})
+                referring_time=parse_capture_time(row.get("timestamp",""))
+                nearby=[]
+                if referring_time:
+                    nearby=[
+                        (abs((stamp-referring_time).total_seconds()),0 if status=="200" else 1,stamp,status)
+                        for stamp,status in captures.get(clean,[])
+                        if abs((stamp-referring_time).total_seconds())<=max_delta_days*86400
+                    ]
+                if nearby:
+                    delta,_,capture_time,status=min(nearby,key=lambda item:(item[0],item[1],item[2]))
+                    if status=="200": continue
+                    if status=="404":
+                        known_not_found.append({"page":row["original"],"resource":clean,"sourceType":kind,"referringTimestamp":row.get("timestamp",""),"nearestCaptureTimestamp":capture_time.strftime("%Y%m%d%H%M%S"),"deltaSeconds":int(delta)})
+                    else:
+                        other_errors.append({"page":row["original"],"resource":clean,"statuses":[status],"sourceType":kind})
                 else:
-                    missing.append({"page":row["original"],"resource":clean,"sourceType":kind,"referringTimestamp":row.get("timestamp","")})
+                    missing.append({"page":row["original"],"resource":clean,"sourceType":kind,"referringTimestamp":row.get("timestamp",""),"reason":"no-successful-capture-within-time-window"})
             else:
                 external.append({"page":row["original"],"resource":clean,"sourceType":kind})
     def unique(items):
@@ -149,9 +167,10 @@ def audit(report_path:Path,payload_dir:Path):
         "cssDocumentCount":sum(1 for _,kind in documents if kind=="css"),
         "javascriptDocumentCount":sum(1 for _,kind in documents if kind=="javascript"),
         "resourceDocumentCount":len(documents),
-        "capturedUrlCount":len(statuses),
-        "successfulCaptureUrlCount":sum(1 for x in statuses.values() if "200" in x),
-        "origin404UrlCount":sum(1 for x in statuses.values() if "404" in x and "200" not in x),
+        "capturedUrlCount":len(captures),
+        "successfulCaptureUrlCount":sum(1 for x in captures.values() if any(status=="200" for _,status in x)),
+        "origin404UrlCount":sum(1 for x in captures.values() if any(status=="404" for _,status in x) and not any(status=="200" for _,status in x)),
+        "maxDeltaDays":max_delta_days,
         "sameOriginResourceReferenceCount":same_origin_total,
         "missingReferenceCount":len(missing_rows),
         "missingReferences":missing_rows,
@@ -171,8 +190,9 @@ def main():
     parser.add_argument("--report",required=True,type=Path)
     parser.add_argument("--payload-dir",required=True,type=Path)
     parser.add_argument("--output",required=True,type=Path)
+    parser.add_argument("--max-delta-days",type=int,default=90)
     args=parser.parse_args()
-    result=audit(args.report,args.payload_dir)
+    result=audit(args.report,args.payload_dir,args.max_delta_days)
     args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"Documents: {result['htmlPageCount']} HTML, {result['cssDocumentCount']} CSS, {result['javascriptDocumentCount']} JS; same-origin refs: {result['sameOriginResourceReferenceCount']}; missing: {result['missingReferenceCount']}; known origin 404: {result['knownNotFoundReferenceCount']}; external: {result['externalReferenceCount']}")
     if not result["complete"]:
