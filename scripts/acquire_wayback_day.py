@@ -55,6 +55,8 @@ def acquire_one(row,root:Path,delay:float,timeout:int,retries:int):
             memento,origin_code,content_type=response_metadata(exc)
             transport=exc.code
             last_error=f"HTTP {exc.code}"
+            if exc.code==404 and str(row.get("http_status"))=="404" and origin_code=="404":
+                last_error=None
             if exc.code in {429,503} and attempt<retries:
                 time.sleep(min(30,5*(attempt+1)));continue
             break
