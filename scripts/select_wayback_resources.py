@@ -20,7 +20,7 @@ def url_variants(url):
     host=parsed.hostname or ""
     other_host=host[4:] if host.startswith("www.") else "www."+host
     variants=[]
-    for host_value,host_penalty in ((parsed.netloc,0),(other_host,2)):
+    for host_value,host_penalty in ((host,0),(other_host,2)):
         for scheme_value,scheme_penalty in ((parsed.scheme,0),(other_scheme,1)):
             candidate=urlunsplit((scheme_value,host_value,parsed.path,parsed.query,parsed.fragment))
             if candidate not in {item[0] for item in variants}:
