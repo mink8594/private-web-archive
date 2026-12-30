@@ -115,7 +115,7 @@ jobs:
           cat > "$OUT/targets.tsv" <<'EOF'
           root	20240304114339	https://taniecerotycznygdansk.pl/	VRP5C5UE7BXMWPDWQQJPCYHIMAH3KUJZ
           grafik	20240304125327	https://taniecerotycznygdansk.pl/grafik.htm	TLTLVRUTDPSLSMPCICF726I7Q4WO3S55
-          masaze	20240304103257	https://taniecerotycznygdansk.pl/masaze.htm	ULW6IC7KIPV3HTAMOTGZ3GXKU7MJ3ZTN
+          ana	20240304113521	https://taniecerotycznygdansk.pl/ana.htm	JLXR7MNJ6REBIAP6MU64W3KK6TN3NUS7
           EOF
           printf 'label\ttimestamp\toriginal\texpected_digest\thttp_status\tcontent_type\tbytes\tsha256\tmemento_datetime\tresult\n' > "$OUT/report.tsv"
           first=true
