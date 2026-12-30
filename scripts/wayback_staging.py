@@ -50,11 +50,33 @@ def load_catalog(path):
 
 def build(source, days, catalog_path=None):
     data = json.loads(Path(source).read_text(encoding="utf-8"))
-    if not isinstance(data, dict) or data.get("ok") is not True:
-        raise ValueError("CDX source report is not marked ok=true")
-    rows = data.get("records")
-    if not isinstance(rows, list):
-        raise ValueError("CDX source report has no records array")
+    if isinstance(data, list):
+        if not data or not isinstance(data[0], list) or not all(isinstance(x, str) for x in data[0]):
+            raise ValueError("Raw CDX JSON must begin with a field-name array")
+        fields = data[0]
+        rows = [dict(zip(fields, row)) for row in data[1:] if isinstance(row, list)]
+        source_meta = {
+            "name": "Internet Archive Wayback CDX",
+            "retrievedAtUtc": None,
+            "recordCount": len(rows),
+            "htmlRecordCount": sum(1 for x in rows if x.get("mimetype") == "text/html"),
+            "query": {"format": "raw-cdx-json"},
+        }
+    elif isinstance(data, dict):
+        if data.get("ok") is not True:
+            raise ValueError("CDX source report is not marked ok=true")
+        rows = data.get("records")
+        if not isinstance(rows, list):
+            raise ValueError("CDX source report has no records array")
+        source_meta = {
+            "name": data.get("source"),
+            "retrievedAtUtc": data.get("retrievedAtUtc"),
+            "recordCount": data.get("recordCount"),
+            "htmlRecordCount": data.get("htmlRecordCount"),
+            "query": data.get("query"),
+        }
+    else:
+        raise ValueError("CDX source must be a report object or raw JSON array")
     invalid = [i for i, row in enumerate(rows) if not valid_record(row)]
     if invalid:
         raise ValueError(f"CDX contains {len(invalid)} invalid/out-of-scope records")
@@ -67,8 +89,6 @@ def build(source, days, catalog_path=None):
         group = [r for r in rows if r["timestamp"].startswith(day)]
         html = [r for r in group if r.get("mimetype") == "text/html"]
         successful_html = [r for r in html if str(r.get("statuscode")) == "200"]
-        if not group:
-            continue
         urls = sorted({r["original"].split("#", 1)[0] for r in successful_html})
         stamps = sorted(r["timestamp"] for r in successful_html)
         overlap = sorted(set(urls) & existing_urls)
@@ -104,13 +124,7 @@ def build(source, days, catalog_path=None):
     return {
         "schemaVersion": 1,
         "generatedAtUtc": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
-        "source": {
-            "name": data.get("source"),
-            "retrievedAtUtc": data.get("retrievedAtUtc"),
-            "recordCount": data.get("recordCount"),
-            "htmlRecordCount": data.get("htmlRecordCount"),
-            "query": data.get("query"),
-        },
+        "source": source_meta,
         "methodology": {
             "grouping": "same UTC calendar day; captures may be hours apart and are not atomic crawls",
             "successDefinition": "CDX metadata only; HTTP 200 HTML URL candidates, not proof of replay completeness",
