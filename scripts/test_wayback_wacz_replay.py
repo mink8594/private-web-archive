@@ -149,7 +149,16 @@ def run_all(wacz:Path,replay_html:Path,replay_assets:Path,output:Path,preferred_
         page_output=output.with_name(f"{output.stem}-{suffix}.json")
         expected=expected_text if target==preferred_target else ("WCHODZĘ" if urlsplit(target).path in {"","/"} else None)
         results.append(run(wacz,replay_html,replay_assets,page_output,target,expected,allow_missing_resources,expected_error_urls))
-    aggregate={"pageCount":len(results),"allLoaded":all(x["loaded"] for x in results),"allPassed":all(x.get("passed") for x in results),"results":results}
+    observed_expected_errors={x["url"] for result in results for x in result.get("expectedOriginErrors",[])}
+    unobserved_expected_errors=sorted(expected_error_urls-observed_expected_errors)
+    aggregate={
+        "pageCount":len(results),
+        "allLoaded":all(x["loaded"] for x in results),
+        "allPassed":all(x.get("passed") for x in results) and not unobserved_expected_errors,
+        "expectedOriginErrorsObserved":sorted(observed_expected_errors),
+        "expectedOriginErrorsNotObserved":unobserved_expected_errors,
+        "results":results,
+    }
     output.write_text(json.dumps(aggregate,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(aggregate,ensure_ascii=False))
     if len(results)!=len(pages) or not aggregate["allPassed"]:
