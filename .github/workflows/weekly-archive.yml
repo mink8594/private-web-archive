@@ -373,6 +373,7 @@ jobs:
           if python3 -c 'import json,sys;sys.exit(0 if json.load(open("archive-health.json"))["size_warning"] else 1)'; then echo '- WARNING: WACZ storage exceeds 500 MiB' >> "$GITHUB_STEP_SUMMARY"; fi
           if python3 -c 'import json,sys;sys.exit(0 if json.load(open("archive-health.json"))["size_critical"] else 1)'; then echo '- CRITICAL: WACZ storage exceeds 900 MiB' >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Publish WACZ and archive manifest
+        id: publish
         if: steps.gate.outputs.run == 'true' && steps.capture.outcome == 'success'
         shell: bash
         env:
