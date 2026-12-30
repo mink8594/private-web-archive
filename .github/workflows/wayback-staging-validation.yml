@@ -313,11 +313,11 @@ jobs:
             --cdx "$CDX/wayback-cdx-full-result.json" \
             --day 20240304 \
             --output-dir "$STAGE" \
-            --max-delta-days 90 \
+            --max-delta-days 3650 \
             --delay 1.5 \
             --timeout 30 \
             --retries 1 \
-            --max-resources 100 \
+            --max-resources 250 \
             --github-output "$GITHUB_OUTPUT"
           python - "$STAGE/acquisition-summary.json" <<'PY'
           import json,sys
@@ -409,7 +409,7 @@ jobs:
             --cdx "$CDX/wayback-cdx-full-result.json" \
             --day 20260114 \
             --output-dir "$STAGE" \
-            --max-delta-days 1 \
+            --max-delta-days 3650 \
             --delay 1.5 \
             --timeout 30 \
             --retries 1 \
