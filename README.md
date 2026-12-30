@@ -111,3 +111,13 @@ Workflow `.github/workflows/archive-agent.yml` uruchamia się po zakończeniu `W
 - po sukcesie sprawdza obecność i integralność każdego WACZ z `archives/index.json`, a osobno weryfikuje hash, rozmiar i crawl ID zasobów wskazanych przez bieżący `archives/multiwacz.json`. W trybie standalone manifest może celowo zawierać tylko bieżącą migawkę; starsze WACZ są sprawdzane jako samodzielne pliki, nie jako zasoby tego manifestu.
 
 Agent nie usuwa archiwów ani zależności revisit. Nie wykonuje automatycznych, spekulacyjnych zmian kodu dla nieznanych błędów — w takim przypadku zapisuje diagnostykę i zatrzymuje się po limicie prób, aby nie wprowadzać ryzykownych zmian. Weryfikacja plików i metadanych nie zastępuje testu odtwarzania w prawdziwej przeglądarce ReplayWeb.page.
+
+
+### Dodatkowe usprawnienia UX (30.12.2026)
+
+- W odtwarzaczu dostępne jest szybkie przejście do podstrony z autouzupełnianiem na podstawie listy stron w aktualnej migawce.
+- Status kopii rozdziela liczbę stron w konkretnym WACZ od audytu kompletności całego dnia; szczegóły audytu są rozwijane.
+- Ostatnio otwarta migawka i podstrona są zapamiętywane lokalnie.
+- Pomoc kontekstowa opisuje skróty klawiaturowe.
+- Porównywarka oferuje widok dwóch kolumn i suwak odsłaniający wersję B na wersji A. Zapamiętuje wybrane migawki, adres, motyw i ustawienia widoku.
+- Audyt dzienny jest prezentowany jako informacja o dniu, a nie gwarancja kompletności każdej kopii z osobna.
