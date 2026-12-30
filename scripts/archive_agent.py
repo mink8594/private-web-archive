@@ -30,7 +30,26 @@ def git_commit(paths, message):
     subprocess.run(["git","add",*paths],check=True)
     p=subprocess.run(["git","commit","-m",message],text=True,capture_output=True)
     if p.returncode not in (0,1): raise RuntimeError(p.stderr)
-    if p.returncode == 0: subprocess.run(["git","push"],check=True)
+    if p.returncode == 0:
+        last_error=None
+        for attempt in range(5):
+            push=subprocess.run(["git","push"],text=True,capture_output=True)
+            if push.returncode == 0:
+                last_error=None
+                break
+            last_error=push.stderr or push.stdout
+            # Rebase only the agent's own local commit onto the latest main.
+            fetch=subprocess.run(["git","fetch","origin","main"],text=True,capture_output=True)
+            if fetch.returncode != 0:
+                last_error += "\\n" + (fetch.stderr or fetch.stdout)
+                break
+            rebase=subprocess.run(["git","rebase","origin/main"],text=True,capture_output=True)
+            if rebase.returncode != 0:
+                subprocess.run(["git","rebase","--abort"],capture_output=True)
+                last_error += "\\n" + (rebase.stderr or rebase.stdout)
+                break
+        if last_error:
+            raise RuntimeError("Unable to push recovery-agent commit after retries: " + last_error)
 
 def log_text():
     p=subprocess.run(["gh","run","view",RUN_ID,"--repo",REPO,"--log-failed"],text=True,capture_output=True)
@@ -107,6 +126,9 @@ def main():
     s=load()
     mode=os.environ.get("AGENT_MODE","event")
     if mode=="event":
+        if CONCLUSION=="cancelled":
+            print("Archive run was cancelled; cancellation is not treated as a capture failure.")
+            return
         if not RUN_ID or s.get("last_processed_run")==RUN_ID:
             print("Run already processed or missing; no action.")
             return
