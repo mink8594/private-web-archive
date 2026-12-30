@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+import csv,gzip,importlib.util,tempfile,unittest
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+SPEC=importlib.util.spec_from_file_location("audit_wayback_resource_coverage",ROOT/"scripts/audit_wayback_resource_coverage.py")
+MOD=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(MOD)
+
+class ResourceCoverageTests(unittest.TestCase):
+    def make_fixture(self,root,include_image=True):
+        html=b'<html><img src="logo.gif"><a href="other.htm">other</a><img src="https://outside.example/x.png"></html>'
+        compressed=gzip.compress(html)
+        (root/"page.body").write_bytes(compressed)
+        (root/"page.headers").write_text("HTTP/2 200 OK\r\ncontent-encoding: gzip\r\n\r\n")
+        rows=[
+          {"label":"page","timestamp":"20230830201303","original":"https://taniecerotycznygdansk.pl/index.htm","expected_digest":"x","http_status":"200","content_type":"text/html","bytes":str(len(compressed)),"sha256":"x","memento_datetime":"Wed, 30 Aug 2023 20:13:03 GMT","result":"ok","mimetype":"text/html"}
+        ]
+        if include_image:
+            (root/"image.body").write_bytes(b"GIF89a")
+            (root/"image.headers").write_text("HTTP/2 200 OK\r\ncontent-type: image/gif\r\n\r\n")
+            rows.append({"label":"image","timestamp":"20230830201304","original":"https://taniecerotycznygdansk.pl/logo.gif","expected_digest":"y","http_status":"200","content_type":"image/gif","bytes":"6","sha256":"y","memento_datetime":"Wed, 30 Aug 2023 20:13:04 GMT","result":"ok","mimetype":"image/gif"})
+        report=root/"report.tsv"
+        with report.open("w",encoding="utf-8",newline="") as stream:
+            writer=csv.DictWriter(stream,fieldnames=rows[0].keys(),delimiter="\t")
+            writer.writeheader();writer.writerows(rows)
+        return report
+    def test_detects_missing_same_origin_resource_and_ignores_links(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);report=self.make_fixture(root,False)
+            result=MOD.audit(report,root)
+            self.assertEqual(result["missingReferenceCount"],1)
+            self.assertTrue(result["missingReferences"][0]["resource"].endswith("/logo.gif"))
+    def test_passes_when_same_origin_resource_is_present(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);report=self.make_fixture(root,True)
+            result=MOD.audit(report,root)
+            self.assertTrue(result["complete"])
+            self.assertEqual(result["sameOriginResourceReferenceCount"],1)
+
+if __name__=="__main__":unittest.main(verbosity=2)
