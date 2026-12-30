@@ -2,6 +2,7 @@
 """Acquire and verify one historical Wayback day without crawling the source site."""
 from __future__ import annotations
 import argparse,base64,csv,hashlib,json,time,urllib.error,urllib.request
+from concurrent.futures import ThreadPoolExecutor,as_completed
 from datetime import datetime,timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -165,8 +166,22 @@ def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=
         if not batch:
             break
 
-        acquired_batch=[acquire_with_recovery(row,output_dir,delay,timeout,retries) for row in batch]
-        all_resource_rows.extend(acquired_batch)
+        # Fetch a small bounded batch concurrently, but persist each completed
+        # response immediately. A slow Wayback URL must not erase progress from
+        # faster requests if the workflow is cancelled or reaches its timeout.
+        workers=min(4,len(batch))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures={
+                pool.submit(
+                    acquire_with_recovery,row,output_dir,
+                    delay*(1+(index%workers)),timeout,retries
+                ):row for index,row in enumerate(batch)
+            }
+            for future in as_completed(futures):
+                acquired_row=future.result()
+                all_resource_rows.append(acquired_row)
+                write_report(report,page_rows+all_resource_rows)
+        all_resource_rows.sort(key=lambda row:row["label"])
         write_report(report,page_rows+all_resource_rows)
         final_validation=validate(report,output_dir)
         final_coverage=audit(report,output_dir,max_delta_days)
