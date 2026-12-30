@@ -81,4 +81,30 @@ class ResourceCoverageTests(unittest.TestCase):
             self.assertEqual(result["sameOriginResourceReferenceCount"],1)
             self.assertEqual(result["externalReferenceCount"],1)
 
+    def test_recursively_scans_captured_css_and_javascript_assets(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);report=self.make_fixture(root,True)
+            (root/"style.body").write_text('@import "nested.css"; .hero{background:url(bg.jpg)}',encoding="utf-8")
+            (root/"style.headers").write_text("HTTP/2 200 OK\r\nContent-Type: text/css\r\n")
+            (root/"script.body").write_text('const icon = "script-icon.gif";',encoding="utf-8")
+            (root/"script.headers").write_text("HTTP/2 200 OK\r\nContent-Type: application/javascript\r\n")
+            with report.open(encoding="utf-8",newline="") as stream:
+                rows=list(csv.DictReader(stream,delimiter="\t"))
+            for label,url,ctype,mime in [
+                ("style","https://taniecerotycznygdansk.pl/css/site.css","text/css","text/css"),
+                ("script","https://taniecerotycznygdansk.pl/js/site.js","application/javascript","application/javascript"),
+            ]:
+                row=dict(rows[0]);row.update({"label":label,"original":url,"content_type":ctype,"mimetype":mime})
+                rows.append(row)
+            with report.open("w",encoding="utf-8",newline="") as stream:
+                writer=csv.DictWriter(stream,fieldnames=rows[0].keys(),delimiter="\t")
+                writer.writeheader();writer.writerows(rows)
+            result=MOD.audit(report,root)
+            missing={item["resource"] for item in result["missingReferences"]}
+            self.assertIn("https://taniecerotycznygdansk.pl/css/nested.css",missing)
+            self.assertIn("https://taniecerotycznygdansk.pl/css/bg.jpg",missing)
+            self.assertIn("https://taniecerotycznygdansk.pl/js/script-icon.gif",missing)
+            self.assertEqual(result["cssDocumentCount"],1)
+            self.assertEqual(result["javascriptDocumentCount"],1)
+
 if __name__=="__main__":unittest.main(verbosity=2)
