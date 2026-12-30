@@ -40,6 +40,34 @@ class WaybackStagingTests(unittest.TestCase):
             data=json.loads(source.read_text());data["ok"]=False;source.write_text(json.dumps(data))
             with self.assertRaisesRegex(ValueError,"ok=true"):
                 MOD.build(source,["20240304"])
+    def test_accepts_raw_cdx_json_array(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            source=root/"raw.json"
+            source.write_text(json.dumps([
+                ["timestamp","original","mimetype","statuscode","digest","length"],
+                ["20240304110000","https://taniecerotycznygdansk.pl/","text/html","200","A","100"]
+            ]),encoding="utf-8")
+            result=MOD.build(source,["20240304"])
+            self.assertEqual(result["source"]["recordCount"],1)
+            self.assertEqual(result["candidates"][0]["uniqueSuccessfulHtmlUrlCount"],1)
+
+    def test_rejects_impossible_calendar_date_and_omits_empty_day(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);source=self.write_source(root)
+            with self.assertRaisesRegex(ValueError,"calendar date"):
+                MOD.build(source,["20241340"])
+            result=MOD.build(source,["20240305"])
+            self.assertEqual(result["candidateCount"],0)
+
+    def test_ignores_malformed_catalog_page_collection_safely(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);source=self.write_source(root)
+            catalog=root/"catalog.json"
+            catalog.write_text(json.dumps({"snapshots":[{"name":"broken.wacz","pages":"not-a-list"}]}))
+            result=MOD.build(source,["20240304"],catalog)
+            self.assertEqual(result["candidates"][0]["overlapWithCurrentArchiveUrls"],0)
+
     def test_existing_catalog_overlap_is_url_only_not_claimed_digest_identity(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);source=self.write_source(root)
