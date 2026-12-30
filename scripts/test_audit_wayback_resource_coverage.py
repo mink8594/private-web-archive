@@ -45,6 +45,26 @@ class ResourceCoverageTests(unittest.TestCase):
         self.assertIn("css-bg.jpg",parser.refs)
         self.assertIn("js-icon.gif",parser.refs)
 
+    def test_treats_exact_origin_404_as_archived_not_missing(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);report=self.make_fixture(root,False)
+            body=b"<html><body onload=\"FP_preloadImgs('button3.jpg')\"></body></html>"
+            compressed=gzip.compress(body)
+            (root/"page.body").write_bytes(compressed)
+            (root/"notfound.body").write_bytes(b"historical 404 response")
+            (root/"notfound.headers").write_text("HTTP/2 200 OK\\r\\nX-Archive-Orig-Status: 404 Not Found\\r\\n")
+            with report.open(encoding="utf-8",newline="") as stream:
+                rows=list(csv.DictReader(stream,delimiter="\\t"))
+            row=dict(rows[0]);row.update({"label":"notfound","timestamp":"20230830201316","original":"https://taniecerotycznygdansk.pl/button3.jpg","http_status":"404","content_type":"text/html","mimetype":"text/html"})
+            rows.append(row)
+            with report.open("w",encoding="utf-8",newline="") as stream:
+                writer=csv.DictWriter(stream,fieldnames=rows[0].keys(),delimiter="\\t")
+                writer.writeheader();writer.writerows(rows)
+            result=MOD.audit(report,root)
+            self.assertTrue(result["complete"])
+            self.assertEqual(result["missingReferenceCount"],0)
+            self.assertEqual(result["knownNotFoundReferenceCount"],1)
+
     def test_passes_when_same_origin_resource_is_present(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);report=self.make_fixture(root,True)
