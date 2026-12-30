@@ -79,15 +79,16 @@ def apply_index_crawl_id(snapshot,index_item):
     elif snapshot.get("crawlId") and snapshot["crawlId"]!=crawl_id:
         snapshot["errors"].append("index-crawl-id-mismatch")
     else:
+        snapshot["indexedCrawlId"]=crawl_id
         snapshot["crawlId"]=crawl_id
-        if not snapshot.get("crawlIds"):
-            snapshot["crawlIds"]=[crawl_id]
+        source=snapshot.get("crawlIdSource")
+        snapshot["crawlIdSource"]=(source+"+archive-index") if source else "archive-index"
     if snapshot.get("errors"): snapshot["status"]="failed"
     return snapshot
 
 def inspect(path):
     result={"name":path.name,"exists":path.is_file(),"zipValid":False,"crcValid":False,
-            "packageValid":False,"packageId":None,"crawlId":None,"crawlIds":[],"declaredDependencies":[],"pagesFile":False,"pageRecords":0,"uniquePages":0,
+            "packageValid":False,"packageId":None,"crawlId":None,"indexedCrawlId":None,"crawlIdSource":None,"crawlIds":[],"declaredDependencies":[],"pagesFile":False,"pageRecords":0,"uniquePages":0,
             "warcFiles":0,"warcGzipValid":False,"warcRecordTypes":{},"revisitRecords":0,"revisitReferences":[],"responseRecordKeys":[],"httpResponses":0,"httpErrorResponses":0,"httpStatusCounts":{},"failedResourceUrls":[],"resourceHashes":{},"indexFiles":[],"indexValid":False,"errors":[],"warnings":[]}
     if not path.is_file():
         result["errors"].append("missing-file"); result["status"]="failed"; return result
@@ -109,7 +110,7 @@ def inspect(path):
                             result["errors"].append("invalid-datapackage-crawlId")
                             result["crawlId"]=None
                         else:
-                            result["crawlIds"]=[result["crawlId"]]
+                            result["crawlIdSource"]="datapackage"
                     relation=package.get("relation") or {}
                     requires=relation.get("requires",[]) if isinstance(relation,dict) else []
                     result["declaredDependencies"]=requires if isinstance(requires,list) else []
