@@ -140,3 +140,13 @@ Agent nie usuwa archiwów ani zależności revisit. Nie wykonuje automatycznych,
 - Porównywarka rozróżnia: nowe/usunięte adresy podstron, zmiany tekstu stron oraz zmiany bajtowej zawartości zasobów (HTML, obrazy, CSS, JS i inne odpowiedzi HTTP). Hash bajtów wskazuje zmianę odpowiedzi, ale nie rozstrzyga, czy jest ona istotna wizualnie.
 - Brak odpowiedzi HTTP dla strony wymienionej w `pages.jsonl` jest ostrzeżeniem wymagającym kontroli, a nie automatycznym dowodem uszkodzenia archiwum. W szczególności migawka z 2026-12-29 ma tylko dwie odpowiedzi HTTP przy 16 adresach w metadanych; wymaga odrębnego sprawdzenia odtwarzania.
 - W publikacji ścieżka katalogu Browsertrix jest przekazywana z kroku przechwytywania jako rzeczywiście wykryta ścieżka. Nie wolno zakładać stałej nazwy `collection/` ani `collections/`.
+
+
+### Odtwarzanie kopii z zależnościami revisit
+
+- Audyt odczytuje z WARC pola `WARC-Type`, `WARC-Date`, `WARC-Refers-To-Target-URI` i `WARC-Refers-To-Date`. Dopasowuje źródłową odpowiedź HTTP do revisita po adresie i czasie z dokładnością do sekundy.
+- Dla każdego WACZ raport rozróżnia revisity rozwiązywane w tym samym pliku, zależności od innego WACZ oraz nierozwiązane referencje.
+- Odczytywane są również jawne zależności z `datapackage.json` (`relation.requires`). Są one łączone z wynikami dopasowania rekordów WARC.
+- `scripts/build_replay_manifests.py` generuje osobny MultiWACZ manifest tylko wtedy, gdy wszystkie zależności wskazane dla danej migawki istnieją, a jej revisity nie mają nierozwiązanych źródeł. Manifest nie kopiuje ani nie modyfikuje plików WACZ; wskazuje je przez względne ścieżki, SHA-256, rozmiar i crawl ID.
+- Odtwarzacz i porównywarka używają manifestu tylko dla migawek, które go mają. Pozostałe migawki nadal są odtwarzane bezpośrednio jako pojedyncze WACZ.
+- WACZ-y źródłowe pozostają w archiwum. Nie usuwamy ich, nawet jeśli inna migawka korzysta z ich odpowiedzi.
