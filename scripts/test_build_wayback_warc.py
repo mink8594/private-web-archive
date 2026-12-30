@@ -14,7 +14,7 @@ class BuildWaybackWarcTests(unittest.TestCase):
         (root/"root.headers").write_text(hdr,encoding="latin-1")
         digest=base64.b32encode(hashlib.sha1(body).digest()).decode().rstrip("=")
         with (root/"report.tsv").open("w",encoding="utf-8",newline="") as f:
-            w=csv.DictWriter(f,fieldnames=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result"],delimiter="\t")
+            w=csv.DictWriter(f,fieldnames=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result"],delimiter=chr(9))
             w.writeheader();w.writerow({"label":"root","timestamp":"20240304114339","original":"https://taniecerotycznygdansk.pl/","expected_digest":digest,"http_status":"200","content_type":"text/html","memento_datetime":"Mon, 04 Mar 2024 11:43:39 GMT"})
     def test_builds_gzip_warc_with_exact_target_and_capture_date(self):
         with tempfile.TemporaryDirectory() as d:
@@ -39,7 +39,7 @@ class BuildWaybackWarcTests(unittest.TestCase):
             )
             digest=base64.b32encode(hashlib.sha1(body).digest()).decode().rstrip("=")
             with (root/"report.tsv").open("w",encoding="utf-8",newline="") as f:
-                w=csv.DictWriter(f,fieldnames=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result","mimetype"],delimiter="\t")
+                w=csv.DictWriter(f,fieldnames=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result","mimetype"],delimiter=chr(9))
                 w.writeheader();w.writerow({"label":"root","timestamp":"20240304114339","original":"https://taniecerotycznygdansk.pl/","expected_digest":digest,"http_status":"200","content_type":"text/html","memento_datetime":"Mon, 04 Mar 2024 11:43:39 GMT","mimetype":"text/html"})
             output=root/"compressed.warc.gz"
             MOD.build(root/"report.tsv",root,output)
@@ -58,7 +58,7 @@ class BuildWaybackWarcTests(unittest.TestCase):
             )
             digest=base64.b32encode(hashlib.sha1(body).digest()).decode().rstrip("=")
             with (root/"report.tsv").open("w",encoding="utf-8",newline="") as f:
-                w=csv.DictWriter(f,fieldnames=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result","mimetype"],delimiter="\t")
+                w=csv.DictWriter(f,fieldnames=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result","mimetype"],delimiter=chr(9))
                 w.writeheader();w.writerow({"label":"root","timestamp":"20240304114339","original":"https://taniecerotycznygdansk.pl/logo.gif","expected_digest":digest,"http_status":"200","content_type":"image/gif","memento_datetime":"Mon, 04 Mar 2024 11:43:39 GMT","mimetype":"image/gif"})
             output=root/"asset.warc.gz"
             result=MOD.build(root/"report.tsv",root,output)
@@ -79,7 +79,7 @@ class BuildWaybackWarcTests(unittest.TestCase):
             )
             digest=base64.b32encode(hashlib.sha1(body).digest()).decode().rstrip("=")
             with (root/"report.tsv").open("w",encoding="utf-8",newline="") as f:
-                w=csv.DictWriter(f,fieldnames=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result","mimetype"],delimiter="\t")
+                w=csv.DictWriter(f,fieldnames=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result","mimetype"],delimiter=chr(9))
                 w.writeheader();w.writerow({"label":"root","timestamp":"20240304114339","original":"https://taniecerotycznygdansk.pl/button3.jpg","expected_digest":digest,"http_status":"404","content_type":"text/html","memento_datetime":"Mon, 04 Mar 2024 11:43:39 GMT","mimetype":"text/html"})
             output=root/"not-found.warc.gz"
             result=MOD.build(root/"report.tsv",root,output)
@@ -100,7 +100,7 @@ class BuildWaybackWarcTests(unittest.TestCase):
             )
             digest=base64.b32encode(hashlib.sha1(body).digest()).decode().rstrip("=")
             with (root/"report.tsv").open("w",encoding="utf-8",newline="") as stream:
-                writer=csv.DictWriter(stream,fieldnames=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result","mimetype"],delimiter="\t")
+                writer=csv.DictWriter(stream,fieldnames=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result","mimetype"],delimiter=chr(9))
                 writer.writeheader();writer.writerow({"label":"root","timestamp":"20240304114339","original":"https://taniecerotycznygdansk.pl/leyla7.jpg","expected_digest":digest,"http_status":"200","content_type":"text/html","memento_datetime":"Mon, 04 Mar 2024 11:43:39 GMT","mimetype":"text/html"})
             result=MOD.build(root/"report.tsv",root,root/"static.warc.gz")
             self.assertEqual(result["recordCount"],1)
