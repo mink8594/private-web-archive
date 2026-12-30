@@ -44,7 +44,7 @@ def main():
                 if result.returncode:
                     errors.append(f"{page} inline script {n}: {result.stderr.strip()}")
     if errors:
-        raise SystemExit("\\n".join(errors))
+        raise SystemExit(chr(10).join(errors))
     print(f"Frontend syntax and IDs OK: {', '.join(PAGES)}")
 
 if __name__=="__main__":
