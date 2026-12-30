@@ -98,6 +98,7 @@ def verify_published():
         raise RuntimeError("archive index or MultiWACZ resource list is empty")
 
     indexed={}
+    indexed_crawl_ids={}
     for item in items:
         name=item.get("name")
         if not isinstance(name,str) or Path(name).name != name or not name.endswith(".wacz"):
@@ -115,6 +116,7 @@ def verify_published():
             if "datapackage.json" not in zf.namelist():
                 raise RuntimeError(f"datapackage.json missing in {name}")
         indexed[name]=path
+        indexed_crawl_ids[name]=item.get("crawlId")
 
     # In SAFE REPLAY mode the manifest intentionally contains only the current
     # standalone WACZ. Historical standalone WACZ files remain indexed and
@@ -127,9 +129,12 @@ def verify_published():
         if digest != r.get("hash") or path.stat().st_size != int(r.get("size",-1)):
             raise RuntimeError(f"hash/size mismatch in MultiWACZ: {name}")
         crawl_id=r.get("crawlId")
-        if (not isinstance(crawl_id,str) or not crawl_id or crawl_id.startswith("/") or
-            re.match(r"^[A-Za-z]:[\\\\/]",crawl_id)):
-            raise RuntimeError(f"crawlId is missing or is a local filesystem path in MultiWACZ: {name}")
+        if (not isinstance(crawl_id,str) or not re.fullmatch(r"[A-Za-z0-9._:-]{1,200}",crawl_id) or
+            ".." in crawl_id):
+            raise RuntimeError(f"crawlId is missing or invalid in MultiWACZ: {name}")
+        expected_crawl_id=indexed_crawl_ids.get(name)
+        if expected_crawl_id and crawl_id!=expected_crawl_id:
+            raise RuntimeError(f"MultiWACZ crawlId does not match archive index metadata: {name}")
     if not Path("replay.html").is_file() or not Path("index.html").is_file():
         raise RuntimeError("archive viewer entry points are missing")
     print(f"Verified {len(indexed)} indexed standalone WACZ files and {len(resources)} current manifest resources.")
