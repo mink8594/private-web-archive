@@ -406,6 +406,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python3 - <<'PY'
           import json, os
+          from datetime import datetime, timezone
           from pathlib import Path
           p=Path("archives/index.json")
           items=json.loads(p.read_text()) if p.exists() else []
@@ -427,7 +428,7 @@ jobs:
           p.write_text(json.dumps(items,ensure_ascii=False,indent=2)+"\n")
           state_path=Path("archives/retry-state.json")
           state=json.loads(state_path.read_text()) if state_path.exists() else {}
-          state.update({"retry_after":None,"retry_count":0,"last_success_date":date})
+          state.update({"retry_after":None,"retry_count":0,"last_success_date":date,"last_success_at":datetime.now(timezone.utc).isoformat()})
           state.pop("retry_exhausted",None)
           if os.environ.get("FULL_BACKUP") == "true":
               state["last_full_backup_quarter"] = os.environ["BACKUP_QUARTER"]
