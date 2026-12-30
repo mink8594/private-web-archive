@@ -16,9 +16,16 @@ def parse_stamp(value):
 
 def url_variants(url):
     parsed=urlsplit(url)
-    other="http" if parsed.scheme=="https" else "https"
-    alias=urlunsplit((other,parsed.netloc,parsed.path,parsed.query,parsed.fragment))
-    return [(url,0),(alias,1)]
+    other_scheme="http" if parsed.scheme=="https" else "https"
+    host=parsed.hostname or ""
+    other_host=host[4:] if host.startswith("www.") else "www."+host
+    variants=[]
+    for host_value,host_penalty in ((parsed.netloc,0),(other_host,2)):
+        for scheme_value,scheme_penalty in ((parsed.scheme,0),(other_scheme,1)):
+            candidate=urlunsplit((scheme_value,host_value,parsed.path,parsed.query,parsed.fragment))
+            if candidate not in {item[0] for item in variants}:
+                variants.append((candidate,host_penalty+scheme_penalty))
+    return variants
 
 def select(cdx_path:Path,coverage_path:Path,pages_report:Path,max_delta_days:int=90):
     if max_delta_days<0 or max_delta_days>3650:
