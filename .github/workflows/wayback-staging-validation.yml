@@ -176,7 +176,7 @@ jobs:
               raise SystemExit("Expected 19/19 exact timestamp+digest verified payloads, including one CDX-recorded 404")
           if coverage["htmlPageCount"]!=3 or coverage["missingReferenceCount"]!=0:
               raise SystemExit("Same-origin resource coverage is incomplete")
-          print(f"Payloads verified: {validation['verifiedCount']}; internal resource refs: {coverage['sameOriginResourceReferenceCount']}; missing: 0")
+          print(f"Payloads verified: {validation['verifiedCount']}; same-origin refs: {coverage['sameOriginResourceReferenceCount']}; missing: 0; third-party refs: {coverage['externalReferenceCount']} (reported separately)")
           PY
 
       - name: Build standalone WARC and exact page index
