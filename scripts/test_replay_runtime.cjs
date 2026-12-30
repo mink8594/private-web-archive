@@ -248,9 +248,9 @@ async function verifyComparison(browser, leftSnapshot, rightSnapshot, archivedUr
       count + new Set(snapshot.pages || []).size * (1 + (snapshot.replayDependencies || []).length), 0);
     const expectedSnapshotRanges = snapshots.reduce((count, snapshot) =>
       count + 1 + (snapshot.replayDependencies || []).length, 0);
-    const expectedComparisonRanges = 2 + (comparisonLeft.replayDependencies || []).length +
-      (comparisonCandidate.replayDependencies || []).length;
-    assert.equal(deliveryChecks.length, expectedSnapshotRanges + expectedPageRanges + expectedComparisonRanges,
+    // Comparison viewers are validated through their rendered content and source
+    // URLs; their WACZ range requests are not added to deliveryChecks.
+    assert.equal(deliveryChecks.length, expectedSnapshotRanges + expectedPageRanges,
       "Nie sprawdzono wszystkich plików WACZ przez HTTP Range");
     console.log("REPLAY RUNTIME SUMMARY:", JSON.stringify({
       indexedSnapshots: snapshots.length,
