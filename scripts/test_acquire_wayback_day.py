@@ -37,10 +37,10 @@ class AcquireWaybackDayTests(unittest.TestCase):
                 }.get(row["mimetype"],row["mimetype"])
                 (out_dir/(row["label"]+".body")).write_bytes(body)
                 (out_dir/(row["label"]+".headers")).write_text(
-                    "HTTP/2 200 OK\\r\\n"
-                    "X-Archive-Orig-Status: 200 OK\\r\\n"
-                    f"X-Archive-Orig-Content-Type: {ctype}\\r\\n"
-                    "Memento-Datetime: Mon, 04 Mar 2024 12:00:00 GMT\\r\\n\\r\\n",
+                    "HTTP/2 200 OK\r\n"
+                    "X-Archive-Orig-Status: 200 OK\r\n"
+                    f"X-Archive-Orig-Content-Type: {ctype}\r\n"
+                    "Memento-Datetime: Mon, 04 Mar 2024 12:00:00 GMT\r\n\r\n",
                     encoding="latin-1",
                 )
                 return {"label":row["label"],"timestamp":row["timestamp"],"original":row["original"],
@@ -56,7 +56,7 @@ class AcquireWaybackDayTests(unittest.TestCase):
             self.assertEqual(result["selectedResourceCount"],2)
             self.assertEqual(result["resourceAcquisitionRounds"],2)
             with (root/"stage"/"report.tsv").open(encoding="utf-8",newline="") as stream:
-                rows=list(csv.DictReader(stream,delimiter="\\t"))
+                rows=list(csv.DictReader(stream,delimiter="\t"))
             self.assertEqual({row["original"] for row in rows},{page_url,css_url,image_url})
             self.assertEqual(result["missingReferenceCount"],0)
 
