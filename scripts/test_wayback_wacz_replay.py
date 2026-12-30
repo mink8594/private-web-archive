@@ -161,7 +161,7 @@ def main():
     expected_errors=set()
     if args.report:
         with args.report.open(encoding="utf-8",newline="") as stream:
-            for row in csv.DictReader(stream,delimiter="\\t"):
+            for row in csv.DictReader(stream,delimiter="\t"):
                 try:
                     if int(row.get("http_status","0"))>=400:
                         expected_errors.add(row["original"])
