@@ -33,7 +33,7 @@ button{cursor:pointer}
 #detailPanel{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 10px;border-top:1px solid var(--line);background:var(--panel)}
 #detailPanel.open{display:flex}
 #coverage{font-size:12px;color:var(--muted)}
-#pageSearch{height:30px;min-width:220px;max-width:340px;flex:1;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);padding:4px 8px}
+#pageSearch,#pageSelect{height:30px;min-width:190px;max-width:340px;flex:1;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);padding:4px 8px}
 #historyResults{display:flex;gap:5px;flex-wrap:wrap;width:100%;max-height:100px;overflow:auto}
 .history-item{border:1px solid var(--line);background:var(--soft);color:var(--accent);border-radius:5px;padding:4px 7px}
 @media(max-width:850px){#toolbar{flex-wrap:wrap}#themeToggle{margin-left:0}#snapshotSelect{max-width:160px}#timeline{flex-wrap:wrap}#monthline{flex-basis:100%}}
@@ -60,7 +60,7 @@ button{cursor:pointer}
  </div>
  <section id="detailPanel" aria-label="Szczegóły archiwum">
   <div id="coverage" role="status">Status archiwum: sprawdzanie…</div>
-  <input id="pageSearch" placeholder="Wpisz adres lub nazwę podstrony…" aria-label="Szukaj historii podstrony">
+  <select id="pageSelect" aria-label="Podstrony dostępne w tej migawce"><option value="">Podstrony tej migawki…</option></select><input id="pageSearch" placeholder="Szukaj historii podstrony…" aria-label="Szukaj historii podstrony">
   <div id="historyResults"></div>
  </section>
 </header>
@@ -109,6 +109,14 @@ button{cursor:pointer}
   sameDay.forEach((x)=>{const o=document.createElement('option');o.value=x.name;const m=meta(x.name);o.textContent=fmtTime(m.capturedAt)+' · '+(m.pageCount||'—')+' podstr.';sel.append(o);});
   if(active)sel.value=active.name;
  }
+ function renderPageSelect(){
+  const sel=document.getElementById('pageSelect');sel.replaceChildren();
+  const active=meta(items[current]?.name),pages=[...new Set((active.pages||[]).filter(u=>typeof u==='string'&&u.startsWith(site)))].sort((a,b)=>a.localeCompare(b));
+  const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=pages.length?'Podstrony tej migawki…':'Brak listy podstron';sel.append(placeholder);
+  pages.forEach(u=>{const o=document.createElement('option');o.value=u;try{o.textContent=new URL(u).pathname.replace(/^\\//,'')||'/';}catch(e){o.textContent=u;}o.title=u;sel.append(o);});
+  sel.value=pages.includes(currentUrl)?currentUrl:'';
+  sel.disabled=!pages.length;
+ }
  function renderCoverage(){
   const m=meta(items[current]?.name),el=document.getElementById('coverage');
   if(!m.metadataAvailable){el.textContent=m.auditComplete===true?'Audyt dnia: kompletne ('+(m.auditCapturedCount||'—')+'/'+(m.auditDiscoveredCount||'—')+' stron). Dokładny czas i lista stron tej konkretnej kopii pojawią się po odczytaniu metadanych WACZ.':m.auditComplete===false?'Audyt dnia wykrył braki; szczegóły są w raporcie archiwum. Metadane tej kopii nie są jeszcze dostępne.':'Metadane tej kopii nie są jeszcze dostępne.';return;}
@@ -128,10 +136,12 @@ button{cursor:pointer}
   if(!matches.length){const p=document.createElement('span');p.textContent='Nie znaleziono tej podstrony w katalogu migawek.';out.append(p);}
  }
  function mount(index,url){
-  current=index;currentUrl=url||site+'grafik.htm';host.replaceChildren();
+  current=index;currentUrl=url||site+'grafik.htm';
+  try{localStorage.setItem('archive-last-url',currentUrl);}catch(e){}
+  host.replaceChildren();
   viewer=document.createElement('replay-web-page');viewer.setAttribute('replayBase','./replay/');viewer.setAttribute('embed','replayonly');
   viewer.setAttribute('source',new URL('./archives/'+encodeURIComponent(items[index].name),location.href).href);viewer.setAttribute('url',currentUrl);viewer.setAttribute('deepLink','');
-  host.append(viewer);renderTimeline();renderCoverage();
+  host.append(viewer);renderTimeline();renderCoverage();renderPageSelect();
   const q=new URLSearchParams();q.set('file',items[index].name);const hash=new URLSearchParams();hash.set('url',currentUrl);history.replaceState(null,'','?'+q.toString()+'#'+hash.toString());
  }
  function openAt(index,url){if(index<0||index>=items.length)return;mount(index,url||pageUrl());}
@@ -140,18 +150,27 @@ button{cursor:pointer}
  document.getElementById('snapshotSelect').addEventListener('change',e=>{const ix=items.findIndex(x=>x.name===e.target.value);if(ix>=0)openAt(ix,pageUrl());});
  document.getElementById('historyToggle').addEventListener('click',()=>{panel.classList.toggle('open');if(panel.classList.contains('open'))document.getElementById('pageSearch').focus();});
  document.getElementById('pageSearch').addEventListener('input',e=>renderHistory(e.target.value));
+ document.getElementById('pageSelect').addEventListener('change',e=>{if(e.target.value)openAt(current,e.target.value);});
+ document.getElementById('pageSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){const first=document.querySelector('.history-item');if(first)first.click();}});
+ document.getElementById('historyToggle').addEventListener('click',()=>{if(!panel.classList.contains('open'))document.getElementById('pageSearch').focus();});
+
  document.getElementById('compareToggle').addEventListener('click',()=>{const left=items[current],right=items[current+1]||items[current-1];if(!left||!right||left.name===right.name){alert('Potrzebne są co najmniej dwie różne migawki.');return;}const u=new URL('compare.html',location.href);u.searchParams.set('left',left.name);u.searchParams.set('right',right.name);u.searchParams.set('url',pageUrl());location.href=u.href;});
  const applyTheme=dark=>{document.body.classList.toggle('dark',dark);document.getElementById('themeToggle').textContent=dark?'☀':'☾';document.getElementById('themeToggle').title=dark?'Włącz jasny motyw':'Włącz ciemny motyw';};
  try{applyTheme(localStorage.getItem('archive-theme')==='dark');}catch(e){applyTheme(false);}
  document.getElementById('themeToggle').addEventListener('click',()=>{const dark=!document.body.classList.contains('dark');applyTheme(dark);try{localStorage.setItem('archive-theme',dark?'dark':'light');}catch(e){}});
- document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;const tag=e.target?.tagName?.toLowerCase();if(tag==='input'||tag==='textarea'||tag==='select'||e.target?.isContentEditable)return;if(e.key==='ArrowLeft'&&current<items.length-1){e.preventDefault();openAt(current+1,pageUrl());}else if(e.key==='ArrowRight'&&current>0){e.preventDefault();openAt(current-1,pageUrl());}});
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&panel.classList.contains('open')){panel.classList.remove('open');return;}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();panel.classList.add('open');document.getElementById('pageSearch').focus();return;}
+  if(e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;const tag=e.target?.tagName?.toLowerCase();if(tag==='input'||tag==='textarea'||tag==='select'||e.target?.isContentEditable)return;if(e.key==='ArrowLeft'&&current<items.length-1){e.preventDefault();openAt(current+1,pageUrl());}else if(e.key==='ArrowRight'&&current>0){e.preventDefault();openAt(current-1,pageUrl());}else if(e.key==='Home'&&current>0){e.preventDefault();openAt(0,pageUrl());}});
  try{
   const [ir,cr]=await Promise.all([fetch(api,{cache:'no-store'}),fetch(catalogUrl,{cache:'no-store'} )]);
   if(!ir.ok)throw new Error('HTTP '+ir.status);
   items=(await ir.json()).filter(x=>/\.wacz$/i.test(x.name)).sort((a,b)=>b.date.localeCompare(a.date)||Number((b.name.match(/-(\d+)\.wacz$/)||[])[1]||0)-Number((a.name.match(/-(\d+)\.wacz$/)||[])[1]||0));
   if(cr.ok){const data=await cr.json();catalog=data.snapshots||[];}
   if(!items.length)throw new Error('Brak opublikowanych migawek');
-  let ix=items.findIndex(x=>x.name===initial);if(ix<0)ix=0;mount(ix,currentUrl);
+  let ix=items.findIndex(x=>x.name===initial);if(ix<0)ix=0;
+  if(!params.get('url')){try{const remembered=localStorage.getItem('archive-last-url');if(remembered&&remembered.startsWith(site))currentUrl=remembered;}catch(e){}}
+  mount(ix,currentUrl);
  }catch(e){document.getElementById('dateLabel').textContent='Błąd';host.textContent='Nie udało się załadować archiwum: '+e.message+'. Odśwież stronę za chwilę.';}
 })();
 </script>
