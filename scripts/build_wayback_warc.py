@@ -83,7 +83,7 @@ def build(report_path: Path, payload_dir: Path, output: Path):
                 "payloadBytes": len(body),
                 "cdxDigest": row["expected_digest"],
             })
-            pages.append({"url": original, "ts": ts})
+            pages.append({"url": original, "ts": warc_date})
     return {"recordCount": len(summary), "warcBytes": output.stat().st_size, "records": summary, "pages": pages}
 
 def main():
