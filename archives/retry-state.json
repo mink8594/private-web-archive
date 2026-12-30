@@ -1,9 +1,8 @@
 {
   "last_scheduled_date": null,
-  "retry_after": "2026-12-30T00:00:00+00:00",
-  "retry_count": 1,
+  "retry_after": null,
+  "retry_count": 0,
   "last_success_date": "2026-12-30",
   "last_full_backup_quarter": "2026-Q4",
-  "last_failed_run_id": "52720900649",
-  "last_error_at": "2026-12-30T11:23:05.686Z"
+  "last_failed_run_id": "52720900649"
 }
