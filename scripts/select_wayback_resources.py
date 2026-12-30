@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Choose exact-CDX archived resources nearest to each page's capture time."""
+"""Choose exact-CDX archived resources nearest to each referring page capture."""
 from __future__ import annotations
 import argparse,csv,json,re
 from datetime import datetime,timezone
@@ -30,9 +30,9 @@ def select(cdx_path:Path,coverage_path:Path,pages_report:Path,max_delta_days:int
         url=ref.get("resource");page=ref.get("page")
         if not isinstance(url,str) or not isinstance(page,str): continue
         grouped.setdefault(url,set()).add(page)
-    output=[]
     max_delta=max_delta_days*86400
-    for url,pages in sorted(grouped.items()):
+    chosen={}
+    for url,referring_pages in sorted(grouped.items()):
         try:
             parsed=urlsplit(url)
             port=parsed.port
@@ -40,34 +40,47 @@ def select(cdx_path:Path,coverage_path:Path,pages_report:Path,max_delta_days:int
             unresolved.append({"url":url,"reason":"invalid-url"});continue
         if parsed.scheme not in {"http","https"} or parsed.hostname not in HOSTS or parsed.username or parsed.password or port:
             unresolved.append({"url":url,"reason":"out-of-scope-url"});continue
-        page_dates=[page_times[p] for p in pages if page_times.get(p)]
-        if not page_dates:
-            unresolved.append({"url":url,"reason":"missing-referring-page-time"});continue
         candidates=[]
         for row in cdx["records"]:
             if row.get("original")!=url or row.get("statuscode") not in {"200","404"}:
                 continue
             if row.get("mimetype")=="warc/revisit": continue
-            ts=row.get("timestamp","");stamp=parse_stamp(ts);digest=row.get("digest","")
+            stamp=parse_stamp(row.get("timestamp",""));digest=row.get("digest","")
             if not stamp or not re.fullmatch(r"[A-Z2-7]{32}",str(digest)): continue
-            delta=min(abs((stamp-p).total_seconds()) for p in page_dates)
-            if delta<=max_delta:
-                candidates.append((delta,0 if row["statuscode"]=="200" else 1,ts,row))
+            candidates.append((stamp,row))
         if not candidates:
-            unresolved.append({"url":url,"reason":"no-cdx-capture-within-window","referringPages":sorted(pages)});continue
-        _,_,_,best=min(candidates,key=lambda x:(x[0],x[1],x[2]))
+            unresolved.append({"url":url,"reason":"no-cdx-captures","referringPages":sorted(referring_pages)});continue
+        for page in sorted(referring_pages):
+            page_time=page_times.get(page)
+            if not page_time:
+                unresolved.append({"url":url,"reason":"missing-referring-page-time","page":page});continue
+            eligible=[]
+            for stamp,row in candidates:
+                delta=abs((stamp-page_time).total_seconds())
+                if delta<=max_delta:
+                    eligible.append((delta,0 if row["statuscode"]=="200" else 1,stamp,row))
+            if not eligible:
+                unresolved.append({"url":url,"reason":"no-cdx-capture-within-window","referringPage":page});continue
+            delta,_,stamp,best=min(eligible,key=lambda x:(x[0],x[1],x[2]))
+            key=(url,best["timestamp"],best["digest"],best["statuscode"])
+            if key not in chosen:
+                chosen[key]={
+                    "timestamp":best["timestamp"],"original":url,
+                    "expected_digest":best["digest"],"http_status":best["statuscode"],
+                    "mimetype":best.get("mimetype","application/octet-stream"),
+                    "nearestDeltaSeconds":int(delta),"referringPages":set(),
+                }
+            chosen[key]["referringPages"].add(page)
+            chosen[key]["nearestDeltaSeconds"]=min(chosen[key]["nearestDeltaSeconds"],int(delta))
+    output=[]
+    for index,row in enumerate(sorted(chosen.values(),key=lambda x:(x["original"],x["timestamp"],x["expected_digest"]))):
         output.append({
-            "label":f"resource-{len(output):03d}",
-            "timestamp":best["timestamp"],
-            "original":url,
-            "expected_digest":best["digest"],
-            "http_status":best["statuscode"],
-            "mimetype":best.get("mimetype","application/octet-stream"),
-            "nearestDeltaSeconds":int(min(abs((parse_stamp(best["timestamp"])-p).total_seconds()) for p in page_dates)),
-            "referringPages":sorted(pages),
+            **row,
+            "label":f"resource-{index:03d}",
+            "referringPages":sorted(row["referringPages"]),
         })
     return {
-        "schemaVersion":1,
+        "schemaVersion":2,
         "maxDeltaDays":max_delta_days,
         "missingUrlCount":len(grouped),
         "selectedResourceCount":len(output),
@@ -95,6 +108,6 @@ def main():
         for row in result["resources"]:
             writer.writerow({**row,"referringPages":";".join(row["referringPages"])})
     args.summary.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(f"Resources selected: {result['selectedResourceCount']}; unresolved: {result['unresolvedCount']}; max date delta: {args.max_delta_days} days")
+    print(f"Resources selected: {result['selectedResourceCount']}; unresolved page/resource pairs: {result['unresolvedCount']}; max date delta: {args.max_delta_days} days")
 
 if __name__=="__main__":main()
