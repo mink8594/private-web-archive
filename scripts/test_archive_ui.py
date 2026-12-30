@@ -26,8 +26,13 @@ class ArchiveUITests(unittest.TestCase):
         self.assertNotIn(".day{min-height:39px}", INDEX)
         self.assertNotIn(".day{aspect-ratio:1/1;min-width:0;min-height:39px", INDEX)
 
-    def test_replay_has_calendar_return_link_and_full_viewport(self):
+    def test_replay_removes_duplicate_address_bar_but_keeps_archive_navigation(self):
+        self.assertNotIn('id="pageUrl"', REPLAY)
+        self.assertNotIn('id="go"', REPLAY)
+        self.assertNotIn("urlInput", REPLAY)
         self.assertIn('id="archiveHome"', REPLAY)
+        self.assertIn('id="prev"', REPLAY)
+        self.assertIn('id="next"', REPLAY)
         self.assertIn('id="viewerHost"', REPLAY)
         self.assertIn("height:calc(100vh - 71px)", REPLAY)
 
