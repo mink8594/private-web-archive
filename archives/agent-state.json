@@ -1,6 +1,6 @@
 {
   "failure_streak": 1,
-  "next_retry_at": "2026-12-30T00:00:00+00:00",
+  "next_retry_at": null,
   "last_processed_run": "52720900649",
   "last_success_run": "52720760907",
   "last_success_at": "2026-12-30T09:27:28.643943+00:00",
@@ -9,5 +9,5 @@
   "last_failure_at": "2026-12-30T09:29:17.268601+00:00",
   "last_repairs": [],
   "last_error_excerpt": "Previous archive publication failed on concurrent JSON metadata conflicts. New semantic rebase resolver and regression tests committed.",
-  "last_dispatch_at": "2026-12-30T10:31:01.558991+00:00"
+  "last_dispatch_at": "2026-12-30T11:26:54.063953+00:00"
 }
