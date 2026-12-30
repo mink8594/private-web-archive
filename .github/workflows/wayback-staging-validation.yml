@@ -275,6 +275,7 @@ jobs:
           PY
 
       - name: Replay HTTP historical pages in Chromium and verify resources
+        timeout-minutes: 15
         run: |
           set -euo pipefail
           STAGE="$RUNNER_TEMP/wayback-staging/2023-08-30/wacz"
