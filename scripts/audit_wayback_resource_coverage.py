@@ -55,6 +55,15 @@ def read_html(row,payload_dir):
     try: return body.decode(charset,"replace")
     except LookupError: return body.decode("utf-8","replace")
 
+def is_html_page(row):
+    if row.get("http_status")!="200" or not (row.get("mimetype")=="text/html" or row.get("content_type","").lower().startswith("text/html")):
+        return False
+    try:
+        suffix=Path(urlsplit(row.get("original","")).path.lower()).suffix
+    except (TypeError,ValueError):
+        return False
+    return suffix not in NON_DOCUMENT_SUFFIXES
+
 def audit(report_path:Path,payload_dir:Path):
     with report_path.open(encoding="utf-8",newline="") as stream:
         rows=list(csv.DictReader(stream,delimiter="\t"))
@@ -62,13 +71,16 @@ def audit(report_path:Path,payload_dir:Path):
     for row in rows:
         original=row.get("original","").split("#",1)[0]
         if original: statuses[original].add(str(row.get("http_status","")))
-    pages=[r for r in rows if r.get("http_status")=="200" and (r.get("mimetype")=="text/html" or r.get("content_type","").lower().startswith("text/html")) and Path(urlsplit(r.get("original","")).path.lower()).suffix not in NON_DOCUMENT_SUFFIXES]
+    pages=[r for r in rows if is_html_page(r)]
     missing=[];known_not_found=[];other_errors=[];external=[]
     same_origin_total=0
     for row in pages:
         parser=ResourceParser();parser.feed(read_html(row,payload_dir))
         for ref in sorted(parser.refs):
-            absolute=urljoin(row["original"],ref);parsed=urlsplit(absolute)
+            try:
+                absolute=urljoin(row["original"],ref);parsed=urlsplit(absolute)
+            except (TypeError,ValueError):
+                continue
             if parsed.scheme not in {"http","https"} or not parsed.hostname: continue
             clean=absolute.split("#",1)[0]
             if parsed.hostname.lower() in HOSTS:
