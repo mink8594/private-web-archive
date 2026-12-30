@@ -106,6 +106,7 @@ jobs:
         run: |
           python3 scripts/test_archive_audit.py
           python3 scripts/test_archive_agent.py
+          python3 -m py_compile scripts/resolve_archive_rebase.py
 
       - name: Check website and create WACZ
         id: capture
@@ -287,9 +288,17 @@ jobs:
             echo "Push race detected; rebasing onto latest origin/main (attempt $attempt/5)."
             git fetch origin main
             if ! git rebase origin/main; then
-              git rebase --abort || true
-              echo "ERROR: automatic rebase conflict; preserving remote main and failing safely."
-              exit 1
+              echo "Rebase conflict detected; attempting semantic merge of known archive metadata."
+              if ! python3 scripts/resolve_archive_rebase.py; then
+                git rebase --abort || true
+                echo "ERROR: archive metadata conflict could not be resolved safely."
+                exit 1
+              fi
+              if ! GIT_EDITOR=true git rebase --continue; then
+                git rebase --abort || true
+                echo "ERROR: rebase continuation failed after metadata merge."
+                exit 1
+              fi
             fi
             sleep "$((attempt * 2))"
           done
@@ -405,9 +414,17 @@ jobs:
             echo "Push race detected; rebasing onto latest origin/main (attempt $attempt/5)."
             git fetch origin main
             if ! git rebase origin/main; then
-              git rebase --abort || true
-              echo "ERROR: automatic rebase conflict; preserving remote main and failing safely."
-              exit 1
+              echo "Rebase conflict detected; attempting semantic merge of known archive metadata."
+              if ! python3 scripts/resolve_archive_rebase.py; then
+                git rebase --abort || true
+                echo "ERROR: archive metadata conflict could not be resolved safely."
+                exit 1
+              fi
+              if ! GIT_EDITOR=true git rebase --continue; then
+                git rebase --abort || true
+                echo "ERROR: rebase continuation failed after metadata merge."
+                exit 1
+              fi
             fi
             sleep "$((attempt * 2))"
           done
