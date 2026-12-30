@@ -44,14 +44,19 @@ Powrót do deduplikacji wymaga osobnego wdrożenia i testów: wiarygodnego mapow
 GitHub Pages:
 https://mink8594.github.io/private-web-archive/
 
-Panel pobiera listę z `archives/index.json`. Kalendarz pokazuje dni, dla których istnieje migawka. Przy dniach z wieloma kopiami widoczny jest licznik; status podaje liczbę wszystkich migawek, liczbę dni z archiwum i datę najnowszej opublikowanej migawki. Na szerokim ekranie wyświetla sześć kompaktowych miesięcy w rzędzie (dwa rzędy na cały rok); na mniejszych ekranach układ przechodzi kolejno na cztery, trzy i dwie kolumny. Kliknięcie zielonego dnia otwiera migawkę z danego dnia bezpośrednio na `/grafik.htm`. Główna strona kalendarza nie ma dodatkowego paska adresu — pole adresu i przycisk Go są dostępne w odtwarzaczu.
+Panel pobiera listę z `archives/index.json` oraz `archives/catalog.json`. Katalog jest generowany bezpośrednio z metadanych każdego pliku WACZ i zawiera dokładne czasy przechwycenia oraz listę zapisanych podstron. Kalendarz pozwala filtrować dni według liczby kopii, wybrać konkretną migawkę z danego dnia i przełączać motyw jasny/ciemny. Przy dniach z wieloma kopiami widoczny jest licznik; status podaje liczbę wszystkich migawek, liczbę dni z archiwum i datę najnowszej opublikowanej migawki. Na szerokim ekranie wyświetla sześć kompaktowych miesięcy w rzędzie (dwa rzędy na cały rok); na mniejszych ekranach układ przechodzi kolejno na cztery, trzy i dwie kolumny. Kliknięcie zielonego dnia otwiera migawkę z danego dnia bezpośrednio na `/grafik.htm`. Główna strona kalendarza nie ma dodatkowego paska adresu — pole adresu i przycisk Go są dostępne w odtwarzaczu.
+
+## Katalog metadanych i funkcje UX
+
+`scripts/build_archive_catalog.py` odczytuje z każdego standalone WACZ `pages/pages.jsonl` oraz `pages/extraPages.jsonl`, buduje listę podstron i wyznacza rzeczywisty zakres czasu przechwycenia. Dołącza również raport kompletności dla danego dnia. Raport ma zakres dzienny — nie należy interpretować go jako osobnego audytu każdej kopii z tego samego dnia. `replay.html` wykorzystuje katalog do wyboru godziny i historii podstrony. `compare.html` otwiera dwie wybrane migawki obok siebie. Motyw jasny/ciemny jest zapamiętywany lokalnie w przeglądarce.
 
 ## Odtwarzanie
 
-Plik jest otwierany przez lokalny `replay.html`, który osadza ReplayWeb.page. Źródło WACZ jest pobierane ze ścieżki względnej `./archives/nazwa-pliku.wacz`, czyli z tej samej domeny GitHub Pages co panel. Rozwiązanie omija problem CORS występujący przy próbie bezpośredniego wczytania pliku z `raw.githubusercontent.com` lub z GitHub Releases.
+Plik jest otwierany przez lokalny `replay.html`, który osadza ReplayWeb.page. Górna belka została przebudowana na zwarty pasek: zawiera powrót, datę, nawigację, wybór kopii z dokładną godziną, historię podstrony, porównanie i przełącznik motywu. Oś czasu łączy wybór roku i miesiące w jeden kompaktowy wiersz. Źródło WACZ jest pobierane ze ścieżki względnej `./archives/nazwa-pliku.wacz`, czyli z tej samej domeny GitHub Pages co panel. Rozwiązanie omija problem CORS występujący przy próbie bezpośredniego wczytania pliku z `raw.githubusercontent.com` lub z GitHub Releases.
 
 Pliki odtwarzacza:
-- `replay.html` – interfejs odtwarzania.
+- `replay.html` – interfejs odtwarzania i historia podstrony.
+- `compare.html` – porównanie dwóch migawek obok siebie.
 - `replay/sw.js` – Service Worker ReplayWeb.page.
 
 Biblioteka ReplayWeb.page jest przypięta do wersji 2.6.0.
