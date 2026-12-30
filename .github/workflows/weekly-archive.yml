@@ -344,6 +344,7 @@ jobs:
               json.dumps({"resources":[resource]}, ensure_ascii=False, indent=2) + "\n"
           )
           print(f"Standalone manifest created for {archive.name}; legacy archives remain standalone.")
+          PY
 
           mkdir -p archives/audits
           cp "$RUNNER_TEMP/page-audit-${{ steps.capture.outputs.date }}.json" "archives/audits/page-audit-${{ steps.capture.outputs.date }}.json"
