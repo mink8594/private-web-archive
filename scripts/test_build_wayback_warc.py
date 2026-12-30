@@ -34,7 +34,7 @@ class BuildWaybackWarcTests(unittest.TestCase):
             body=gzip.compress(b"<html>compressed</html>")
             (root/"root.body").write_bytes(body)
             (root/"root.headers").write_text(
-                "HTTP/2 200 OK\\r\\ncontent-type: text/html\\r\\ncontent-encoding: gzip\\r\\nx-archive-orig-content-type: text/html\\r\\n\\r\\n",
+                "HTTP/2 200 OK\r\ncontent-type: text/html\r\ncontent-encoding: gzip\r\nx-archive-orig-content-type: text/html\r\n\r\n",
                 encoding="latin-1",
             )
             digest=base64.b32encode(hashlib.sha1(body).digest()).decode().rstrip("=")
@@ -53,7 +53,7 @@ class BuildWaybackWarcTests(unittest.TestCase):
             body=b"GIF89a fixture bytes"
             (root/"root.body").write_bytes(body)
             (root/"root.headers").write_text(
-                "HTTP/2 200 OK\\r\\ncontent-type: image/gif\\r\\nx-archive-orig-content-type: image/gif\\r\\n\\r\\n",
+                "HTTP/2 200 OK\r\ncontent-type: image/gif\r\nx-archive-orig-content-type: image/gif\r\n\r\n",
                 encoding="latin-1",
             )
             digest=base64.b32encode(hashlib.sha1(body).digest()).decode().rstrip("=")
