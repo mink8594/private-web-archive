@@ -89,6 +89,189 @@ jobs:
           test -s "$STAGE/page-0.body"
           test -s "$STAGE/asset-14.body"
 
+      - name: Retrieve the historically recorded 404 image response
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/wayback-staging/2023-08-30"
+          CDX="$RUNNER_TEMP/wayback-cdx"
+          mkdir -p "$CDX"
+          gh run download 52780262301 \
+            --repo "$GITHUB_REPOSITORY" \
+            --name wayback-cdx-full-discovery \
+            --dir "$CDX"
+          python - "$CDX/wayback-cdx-full-result.json" "$STAGE/expected-404.tsv" <<'PY'
+          import csv,json,sys
+          data=json.load(open(sys.argv[1],encoding="utf-8"))
+          matches=[r for r in data["records"] if r.get("timestamp")=="20230830201316" and r.get("original")=="http://www.taniecerotycznygdansk.pl/button3.jpg"]
+          if len(matches)!=1 or matches[0].get("statuscode")!="404":
+              raise SystemExit("CDX does not contain the expected exact 2023 button3.jpg 404 record")
+          row=matches[0]
+          with open(sys.argv[2],"w",encoding="utf-8",newline="") as f:
+              w=csv.writer(f,delimiter="\t")
+              w.writerow([row["timestamp"],row["original"],row["digest"],row["statuscode"],row["mimetype"]])
+          PY
+          IFS=        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/wayback-staging/2023-08-30"
+          python scripts/validate_wayback_payloads.py \
+            --report "$STAGE/report.tsv" \
+            --payload-dir "$STAGE" \
+            --output "$STAGE/strict-validation.json"
+          python scripts/audit_wayback_resource_coverage.py \
+            --report "$STAGE/report.tsv" \
+            --payload-dir "$STAGE" \
+            --output "$STAGE/resource-coverage.json"
+          python - "$STAGE/strict-validation.json" "$STAGE/resource-coverage.json" <<'PY'
+          import json,sys
+          validation=json.load(open(sys.argv[1],encoding="utf-8"))
+          coverage=json.load(open(sys.argv[2],encoding="utf-8"))
+          if validation["verifiedCount"]!=18 or validation["rejectedCount"]!=0:
+              raise SystemExit("Expected 18/18 exact timestamp+digest verified payloads")
+          if coverage["htmlPageCount"]!=3 or coverage["missingReferenceCount"]!=0:
+              raise SystemExit("Same-origin resource coverage is incomplete")
+          print(f"Payloads verified: {validation['verifiedCount']}; internal resource refs: {coverage['sameOriginResourceReferenceCount']}; missing: 0")
+          PY
+
+      - name: Build standalone WARC and exact page index
+        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/wayback-staging/2023-08-30"
+          BUILD="$STAGE/wacz"
+          NAME="taniecerotycznygdansk-2023-08-30-staging"
+          mkdir -p "$BUILD"
+          python scripts/build_wayback_warc.py \
+            --report "$STAGE/report.tsv" \
+            --payload-dir "$STAGE" \
+            --output "$BUILD/$NAME.warc.gz" \
+            --summary "$BUILD/warc-summary.json" \
+            --pages-output "$BUILD/pages.jsonl"
+
+      - name: Package and validate WACZ 1.1.1
+        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/wayback-staging/2023-08-30"
+          BUILD="$STAGE/wacz"
+          NAME="taniecerotycznygdansk-2023-08-30-staging"
+          wacz create --pages "$BUILD/pages.jsonl" \
+            --title "Taniec erotyczny Gdańsk — 2023-08-30" \
+            --desc "Staging candidate: 3 exact HTML captures and 15 exact same-day resources. Not published." \
+            -o "$BUILD/$NAME.wacz" "$BUILD/$NAME.warc.gz"
+          wacz validate -f "$BUILD/$NAME.wacz"
+          printf '[{"date":"2023-08-30","name":"%s.wacz","size":%s,"url":"./%s.wacz"}]\n' \
+            "$NAME" "$(stat -c%s "$BUILD/$NAME.wacz")" "$NAME" > "$BUILD/index.json"
+          python scripts/audit_wacz_quality.py \
+            --archives "$BUILD" \
+            --index "$BUILD/index.json" \
+            --output "$BUILD/quality-report.json"
+          python - "$BUILD/$NAME.wacz" "$BUILD/quality-report.json" "$STAGE/strict-validation.json" "$STAGE/resource-coverage.json" <<'PY'
+          import io,json,sys,zipfile
+          from warcio.archiveiterator import ArchiveIterator
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              bad=z.testzip()
+              if bad: raise SystemExit("WACZ ZIP CRC failure: "+bad)
+              pages=[json.loads(line) for line in z.read("pages/pages.jsonl").decode("utf-8").splitlines() if line.strip()]
+              urls={p.get("url") for p in pages if isinstance(p,dict) and p.get("url")}
+              expected={
+                "http://www.taniecerotycznygdansk.pl/",
+                "http://www.taniecerotycznygdansk.pl/stronaglowna.htm",
+                "http://www.taniecerotycznygdansk.pl/stronaglownaeng.htm",
+              }
+              if urls!=expected: raise SystemExit(f"WACZ page URL mismatch: {sorted(urls)}")
+              warcs=[n for n in z.namelist() if n.startswith("archive/") and n.endswith(".warc.gz")]
+              if len(warcs)!=1: raise SystemExit(f"Expected one standalone WARC, got {len(warcs)}")
+              records=list(ArchiveIterator(io.BytesIO(z.read(warcs[0]))))
+              if len(records)!=18: raise SystemExit(f"Expected 18 WARC records, got {len(records)}")
+              if any(r.rec_type!="response" for r in records): raise SystemExit("Unexpected non-response WARC record")
+              if any(r.http_headers is None or r.http_headers.statusline!="200 OK" for r in records):
+                  raise SystemExit("Unexpected non-200 HTTP response in WARC")
+              targets={r.rec_headers.get_header("WARC-Target-URI") for r in records}
+              if len(targets)!=18: raise SystemExit("Duplicate or missing WARC target URI")
+              html=[r for r in records if r.http_headers.get_header("Content-Type","").lower().startswith("text/html")]
+              if len(html)!=3: raise SystemExit(f"Expected 3 HTML responses, got {len(html)}")
+              if any(r.http_headers.get_header("Content-Encoding")!="gzip" for r in html):
+                  raise SystemExit("Historical gzip Content-Encoding was not preserved")
+          quality=json.load(open(sys.argv[2],encoding="utf-8"))["snapshots"][0]
+          validation=json.load(open(sys.argv[3],encoding="utf-8"))
+          coverage=json.load(open(sys.argv[4],encoding="utf-8"))
+          if quality["status"]!="healthy" or quality["httpResponses"]!=18 or quality["uniquePages"]!=3:
+              raise SystemExit("WACZ quality audit did not confirm 18 healthy responses and 3 pages")
+          if quality["revisitRecords"]!=0: raise SystemExit("Standalone WACZ unexpectedly contains revisit dependencies")
+          if validation["verifiedCount"]!=18 or not coverage["complete"]:
+              raise SystemExit("Payload or resource coverage gate failed")
+          print("Standalone WACZ verified: 3 HTML pages, 15 resources, 18 response records, zero unresolved revisit dependencies.")
+          PY
+
+      - name: Replay HTTP historical page in Chromium and verify resources
+        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/wayback-staging/2023-08-30/wacz"
+          NAME="taniecerotycznygdansk-2023-08-30-staging"
+          python -m pip install --disable-pip-version-check playwright
+          python -m playwright install --with-deps chromium
+          mkdir -p "$RUNNER_TEMP/replaywebpage-package"
+          npm pack replaywebpage@2.6.0 --pack-destination "$RUNNER_TEMP"
+          tar -xzf "$RUNNER_TEMP/replaywebpage-2.6.0.tgz" -C "$RUNNER_TEMP/replaywebpage-package" --strip-components=1
+          test -s "$RUNNER_TEMP/replaywebpage-package/ui.js"
+          test -s "$RUNNER_TEMP/replaywebpage-package/sw.js"
+          python scripts/test_wayback_wacz_replay.py \
+            --wacz "$STAGE/$NAME.wacz" \
+            --replay-html replay.html \
+            --replay-assets "$RUNNER_TEMP/replaywebpage-package" \
+            --target-url "http://www.taniecerotycznygdansk.pl/stronaglowna.htm" \
+            --output "$STAGE/replay-smoke.json"
+
+      - name: Upload isolated staging candidate and complete evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wayback-2023-08-30-staging-candidate
+          path: ${{ runner.temp }}/wayback-staging/
+          if-no-files-found: warn
+          retention-days: 7
+
+\t' read -r TS ORIGINAL DIGEST ORIGIN_STATUS MIMETYPE < "$STAGE/expected-404.tsv"
+          curl --silent --show-error --location --connect-timeout 20 --max-time 90 \
+            -A "KopiaStronyResearch/1.0 (exact historical response verification)" \
+            -D "$STAGE/expected-404-button3.headers" \
+            -o "$STAGE/expected-404-button3.body" \
+            -w '%{http_code}' \
+            "https://web.archive.org/web/${TS}id_/${ORIGINAL}" > "$STAGE/expected-404-button3.transport-status"
+          python - "$STAGE" "$TS" "$ORIGINAL" "$DIGEST" "$ORIGIN_STATUS" "$MIMETYPE" <<'PY'
+          import csv,hashlib,re,sys
+          from pathlib import Path
+          root=Path(sys.argv[1]);ts,original,digest,status,mimetype=sys.argv[2:]
+          headers=(root/"expected-404-button3.headers").read_text(encoding="latin-1",errors="replace")
+          lower=headers.lower()
+          transport=(root/"expected-404-button3.transport-status").read_text().strip()
+          def header(name):
+              match=re.search(r"(?im)^"+re.escape(name)+r":\s*(.*?)\s*$",headers)
+              return match.group(1).strip() if match else ""
+          origin=header("x-archive-orig-status")
+          memento=header("memento-datetime")
+          ctype=header("x-archive-orig-content-type") or header("content-type")
+          body=(root/"expected-404-button3.body").read_bytes()
+          if transport!="200": raise SystemExit(f"Wayback transport HTTP {transport}, expected 200")
+          if not origin.startswith(status+" "): raise SystemExit(f"Origin status mismatch: {origin!r}, expected {status}")
+          if not memento: raise SystemExit("Missing Memento-Datetime")
+          if "x-archive-redirect-reason:" in lower: raise SystemExit("Wayback substituted a different capture")
+          if not body: raise SystemExit("Empty archived 404 response body")
+          row={
+            "label":"expected-404-button3","timestamp":ts,"original":original,
+            "expected_digest":digest,"http_status":status,"content_type":ctype,
+            "bytes":str(len(body)),"sha256":hashlib.sha256(body).hexdigest(),
+            "memento_datetime":memento,"result":"ok","mimetype":mimetype,
+          }
+          report=root/"report.tsv"
+          with report.open("r",encoding="utf-8",newline="") as f:
+              reader=csv.DictReader(f,delimiter="\t");fields=reader.fieldnames;rows=list(reader)
+          if any(x["original"]==original for x in rows): raise SystemExit("404 resource already exists in report")
+          with report.open("a",encoding="utf-8",newline="") as f:
+              writer=csv.DictWriter(f,fieldnames=fields,delimiter="\t");writer.writerow(row)
+          print(f"Captured exact origin HTTP {status} response: {original} @ {ts}; {len(body)} bytes.")
+          PY
+
       - name: Verify every payload and audit same-origin resource coverage
         run: |
           set -euo pipefail
