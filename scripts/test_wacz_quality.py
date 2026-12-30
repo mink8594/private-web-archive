@@ -28,7 +28,9 @@ class WaczQualityTests(unittest.TestCase):
             self.assertTrue(r["zipValid"] and r["crcValid"] and r["packageValid"])
             self.assertTrue(r["pagesFile"] and r["warcGzipValid"])
             self.assertEqual(r["uniquePages"],2)
-            self.assertTrue(r["extraPagesFile"])\n            self.assertTrue(r["indexValid"])\n            self.assertEqual(len(r["resourceHashes"]),2)
+            self.assertTrue(r["extraPagesFile"])
+            self.assertTrue(r["indexValid"])
+            self.assertEqual(len(r["resourceHashes"]),2)
     def test_corrupt_warc_is_detected_even_when_zip_crc_is_valid(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"broken.wacz";self.make_wacz(p,True)
@@ -45,7 +47,8 @@ class WaczQualityTests(unittest.TestCase):
         rows=MOD.parse_warc_responses(header+block+b"\r\n\r\n")
         self.assertEqual(len(rows),1)
         self.assertEqual(rows[0]["status"],404)
-        self.assertEqual(rows[0]["contentType"],"image/png")\n        self.assertEqual(len(rows[0]["sha256"]),64)
+        self.assertEqual(rows[0]["contentType"],"image/png")
+        self.assertEqual(len(rows[0]["sha256"]),64)
 
     def test_missing_archive_is_not_reported_as_healthy(self):
         with tempfile.TemporaryDirectory() as d:
