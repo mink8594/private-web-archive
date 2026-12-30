@@ -140,8 +140,10 @@ def merge_retry(base, incoming):
             else:
                 result.pop(key, None)
     success_at_values = [value for value in (base.get("last_success_at"), incoming.get("last_success_at")) if value]
-    if success_at_values:
-        result["last_success_at"] = max(success_at_values)
+    if latest_success is not None:
+        result["last_success_at"] = latest_success.isoformat()
+    elif success_at_values:
+        result["last_success_at"] = success_at_values[-1]
     return result
 
 def write_json(path, value):
