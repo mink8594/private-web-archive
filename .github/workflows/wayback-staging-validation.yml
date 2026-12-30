@@ -12,6 +12,7 @@ on:
       - scripts/test_validate_wayback_payloads.py
       - scripts/build_wayback_warc.py
       - scripts/test_build_wayback_warc.py
+      - scripts/test_wayback_wacz_replay.py
 
 permissions:
   contents: read
@@ -171,6 +172,17 @@ jobs:
               if not expected.issubset(urls): raise SystemExit("WACZ page index does not contain both verified pages")
               print(f"Proof WACZ OK: {len(pages)} page index rows; {len(z.namelist())} members")
           PY
+
+      - name: Replay the proof WACZ in Chromium
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check playwright
+          python -m playwright install --with-deps chromium
+          python scripts/test_wayback_wacz_replay.py \
+            --wacz "$RUNNER_TEMP/wayback-staging/wacz-proof/proof.wacz" \
+            --replay-html replay.html \
+            --replay-assets replay \
+            --output "$RUNNER_TEMP/wayback-staging/wacz-proof/replay-smoke.json"
 
       - name: Upload staging manifest and endpoint evidence
         if: always()
