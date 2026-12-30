@@ -6,6 +6,7 @@ The refresh workflow also runs this against all historical archives, not just th
 import json
 import re
 import zipfile
+import hashlib
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
@@ -66,6 +67,7 @@ def main():
             continue
         path=ARCHIVES/name
         urls=set()
+        page_text_hashes={}
         times=[]
         metadata=False
         if path.is_file():
@@ -79,7 +81,11 @@ def main():
                     parsed=urlparse(url)
                     if parsed.scheme not in ("http","https") or parsed.hostname!="taniecerotycznygdansk.pl":
                         continue
-                    urls.add(url.split("#",1)[0])
+                    clean_url=url.split("#",1)[0]
+                    urls.add(clean_url)
+                    page_text=row.get("text")
+                    if isinstance(page_text,str) and page_text.strip():
+                        page_text_hashes[clean_url]=hashlib.sha256(page_text.encode("utf-8")).hexdigest()
                     stamp=parse_time(row.get("ts") or row.get("timestamp") or row.get("date"))
                     if stamp:
                         times.append(stamp)
@@ -98,11 +104,13 @@ def main():
             "captureEndedAt":max(times) if times else None,
             "pageCount":len(urls) if metadata else None,
             "pages":sorted(urls),
+            "pageTextHashes":page_text_hashes,
+            "resourceHashes":quality_item.get("resourceHashes",{}),
             "metadataAvailable":metadata,
             "qualityStatus":quality_item.get("status"),
             "qualityErrors":quality_item.get("errors",[]),
             "qualityWarnings":quality_item.get("warnings",[]),
-            "qualityChecks":{k:quality_item.get(k) for k in ("zipValid","crcValid","packageValid","pagesFile","extraPagesFile","warcFiles","warcGzipValid","httpResponses","httpErrorResponses","httpStatusCounts","failedResourceUrls","cdxjFiles") if k in quality_item},
+            "qualityChecks":{k:quality_item.get(k) for k in ("zipValid","crcValid","packageValid","pagesFile","extraPagesFile","warcFiles","warcGzipValid","httpResponses","httpErrorResponses","httpStatusCounts","failedResourceUrls","indexFiles","indexValid") if k in quality_item},
             "pageHistoryScope":"snapshot" if metadata else "day",
             "auditComplete":audit.get("complete") if audit.get("audit_available") else None,
             "auditScope":"day" if audit else None,
