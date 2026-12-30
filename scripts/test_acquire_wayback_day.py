@@ -174,4 +174,62 @@ class AcquireWaybackDayTests(unittest.TestCase):
                 result=MOD.acquire_one(row,Path(d),delay=0,timeout=5,retries=0)
             self.assertEqual(result["result"],"rejected")
 
+
+    def test_continues_later_rounds_after_a_rejected_resource_and_recomputes_unresolved(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            cdx=root/"cdx.json"
+            cdx.write_text(json.dumps({"ok":True,"records":[]}),encoding="utf-8")
+            page={"label":"page-0","timestamp":"20240304120000",
+                  "original":"https://taniecerotycznygdansk.pl/index.htm",
+                  "expected_digest":"A"*32,"http_status":"200","mimetype":"text/html"}
+            first={"label":"resource-000","timestamp":"20240304120000",
+                   "original":"https://taniecerotycznygdansk.pl/bad.css",
+                   "expected_digest":"B"*32,"http_status":"200","mimetype":"text/css"}
+            second={"label":"resource-001","timestamp":"20240304120000",
+                    "original":"https://taniecerotycznygdansk.pl/good.gif",
+                    "expected_digest":"C"*32,"http_status":"200","mimetype":"image/gif"}
+            selections=[
+                {"resources":[first],"unresolved":[{"url":"stale.css","reason":"missing-referring-page-time"}]},
+                {"resources":[second],"unresolved":[]},
+                {"resources":[],"unresolved":[]},
+                {"resources":[],"unresolved":[]},
+            ]
+            validations=[
+                {"verifiedCount":1,"rejectedCount":0,"payloads":[]},
+                {"verifiedCount":1,"rejectedCount":1,"payloads":[{"verified":False,"original":first["original"],"timestamp":first["timestamp"],"errors":["cdx-digest-mismatch"]}]},
+                {"verifiedCount":2,"rejectedCount":1,"payloads":[
+                    {"verified":False,"original":first["original"],"timestamp":first["timestamp"],"errors":["cdx-digest-mismatch"]},
+                    {"verified":True,"original":second["original"],"timestamp":second["timestamp"],"errors":[]},
+                ]},
+                {"verifiedCount":2,"rejectedCount":1,"payloads":[
+                    {"verified":False,"original":first["original"],"timestamp":first["timestamp"],"errors":["cdx-digest-mismatch"]},
+                    {"verified":True,"original":second["original"],"timestamp":second["timestamp"],"errors":[]},
+                ]},
+            ]
+            coverage={"complete":False,"sameOriginResourceReferenceCount":2,
+                      "missingReferenceCount":1,"knownNotFoundReferenceCount":0,
+                      "externalReferenceCount":0}
+            acquired=[]
+            def fake_acquire(row,out_dir,delay,timeout,retries):
+                acquired.append(row["original"])
+                return {"label":row["label"],"timestamp":row["timestamp"],
+                        "original":row["original"],"expected_digest":row["expected_digest"],
+                        "http_status":"200","content_type":"text/css","bytes":"1",
+                        "sha256":"0"*64,"memento_datetime":"Mon, 04 Mar 2024 12:00:00 GMT",
+                        "result":"rejected" if row["original"]==first["original"] else "ok",
+                        "mimetype":row["mimetype"],"retrievalError":None}
+            with patch.object(MOD,"select_pages",return_value=[page]), \
+                 patch.object(MOD,"select_resources",side_effect=selections), \
+                 patch.object(MOD,"acquire_one",side_effect=fake_acquire), \
+                 patch.object(MOD,"validate",side_effect=validations), \
+                 patch.object(MOD,"audit",return_value=coverage):
+                result=MOD.run(cdx,"20240304",root/"stage",max_delta_days=1,delay=0,max_resources=10)
+            self.assertEqual(acquired,[first["original"],second["original"]])
+            self.assertEqual(result["resourceAcquisitionRounds"],3)
+            self.assertEqual(result["selectedResourceCount"],2)
+            self.assertEqual(result["rejectedPayloadCount"],1)
+            self.assertEqual(result["unresolvedResourceCount"],1)
+            self.assertEqual(result["resourceSelection"]["unresolved"][0]["reason"],"acquisition-failed")
+
 if __name__=="__main__":unittest.main(verbosity=2)
