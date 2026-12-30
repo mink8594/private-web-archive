@@ -57,11 +57,11 @@ jobs:
             git reset --hard origin/main
             python3 scripts/audit_wacz_quality.py
             python3 scripts/build_archive_catalog.py
-            if git diff --quiet -- archives/catalog.json; then
+            if git diff --quiet -- archives/catalog.json archives/quality-report.json; then
               echo "Catalogue is already current."
               break
             fi
-            git add archives/catalog.json
+            git add archives/catalog.json archives/quality-report.json
             git commit -m "Refresh WACZ metadata catalogue"
             if git push origin HEAD:main; then
               break
