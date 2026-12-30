@@ -35,11 +35,11 @@ def parse_warc_responses(payload):
                 ctype_match=re.search(rb"(?im)^Content-Type:\s*([^\r\n]+)",body)
                 http_end=body.find(b"\r\n\r\n")
                 payload_body=body[http_end+4:] if http_end>=0 else body
-                found.append({"recordType":"response","url":fields.get("warc-target-uri",""),"status":int(match.group(1)),
+                found.append({"recordType":"response","url":fields.get("warc-target-uri",""),"warcDate":fields.get("warc-date",""),"status":int(match.group(1)),
                               "contentType":ctype_match.group(1).decode("latin-1").strip().lower() if ctype_match else "",
                               "sha256":hashlib.sha256(payload_body).hexdigest()})
         elif record_type=="revisit":
-            found.append({"recordType":"revisit","url":fields.get("warc-target-uri",""),
+            found.append({"recordType":"revisit","url":fields.get("warc-target-uri",""),"warcDate":fields.get("warc-date",""),
                           "refersTo":fields.get("warc-refers-to",""),
                           "refersToTarget":fields.get("warc-refers-to-target-uri",""),
                           "refersToDate":fields.get("warc-refers-to-date","")})
@@ -64,7 +64,7 @@ def valid_cdxj(raw):
 def inspect(path):
     result={"name":path.name,"exists":path.is_file(),"zipValid":False,"crcValid":False,
             "packageValid":False,"pagesFile":False,"pageRecords":0,"uniquePages":0,
-            "warcFiles":0,"warcGzipValid":False,"warcRecordTypes":{},"revisitRecords":0,"revisitReferences":[],"httpResponses":0,"httpErrorResponses":0,"httpStatusCounts":{},"failedResourceUrls":[],"resourceHashes":{},"indexFiles":[],"indexValid":False,"errors":[],"warnings":[]}
+            "warcFiles":0,"warcGzipValid":False,"warcRecordTypes":{},"revisitRecords":0,"revisitReferences":[],"responseRecordKeys":[],"httpResponses":0,"httpErrorResponses":0,"httpStatusCounts":{},"failedResourceUrls":[],"resourceHashes":{},"indexFiles":[],"indexValid":False,"errors":[],"warnings":[]}
     if not path.is_file():
         result["errors"].append("missing-file"); result["status"]="failed"; return result
     try:
@@ -118,6 +118,8 @@ def inspect(path):
                     result["revisitReferences"].append({key:row.get(key,"") for key in ("url","refersTo","refersToTarget","refersToDate")})
                 if "status" not in row: continue
                 code=str(row["status"]);result["httpStatusCounts"][code]=result["httpStatusCounts"].get(code,0)+1
+                if row["url"] and row.get("warcDate"):
+                    result["responseRecordKeys"].append({"url":row["url"],"date":row["warcDate"]})
                 if row["url"] and row.get("sha256"):
                     result["resourceHashes"][row["url"]]=row["sha256"]
                 if row["status"]>=400:
