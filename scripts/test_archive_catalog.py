@@ -41,6 +41,40 @@ class ArchiveCatalogTests(unittest.TestCase):
             self.assertTrue(item["auditComplete"])
             self.assertEqual(item["auditScope"],"day")
 
+    def test_resource_hashes_include_verified_revisit_dependencies(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            archives=Path(tmp)/"archives";audits=archives/"audits";manifests=archives/"replay-manifests"
+            audits.mkdir(parents=True);manifests.mkdir(parents=True)
+            main_name="taniecerotycznygdansk-2026-12-29.wacz"
+            source_name="taniecerotycznygdansk-2026-12-29-source-6.wacz"
+            for name in (main_name,source_name):
+                with zipfile.ZipFile(archives/name,"w") as zf:
+                    zf.writestr("pages/pages.jsonl",json.dumps({"url":"https://taniecerotycznygdansk.pl/grafik.htm","ts":"2026-12-29T20:00:00Z"}))
+            (archives/"index.json").write_text(json.dumps([
+                {"date":"2026-12-29","name":main_name,"size":100},
+                {"date":"2026-12-29","name":source_name,"size":200}
+            ]),encoding="utf-8")
+            (archives/"quality-report.json").write_text(json.dumps({"snapshots":[
+                {"name":main_name,"resourceHashes":{"https://example.test/shared":"primary","https://example.test/main":"main"}},
+                {"name":source_name,"resourceHashes":{"https://example.test/shared":"source","https://example.test/dependency":"dependency"}}
+            ]}),encoding="utf-8")
+            (manifests/(main_name+".json")).write_text(json.dumps({"resources":[
+                {"name":main_name},{"name":source_name}
+            ]}),encoding="utf-8")
+            with patch.object(MODULE,"ARCHIVES",archives),patch.object(MODULE,"INDEX",archives/"index.json"),patch.object(MODULE,"AUDITS",audits):
+                MODULE.main()
+            data=json.loads((archives/"catalog.json").read_text(encoding="utf-8"))
+            item=next(x for x in data["snapshots"] if x["name"]==main_name)
+            self.assertEqual(item["ownResourceHashes"],{
+                "https://example.test/shared":"primary","https://example.test/main":"main"
+            })
+            self.assertEqual(item["resourceHashes"],{
+                "https://example.test/shared":"primary",
+                "https://example.test/main":"main",
+                "https://example.test/dependency":"dependency"
+            })
+            self.assertEqual(item["replayDependencies"],[source_name])
+
     def test_missing_or_corrupt_wacz_does_not_invent_timestamp(self):
         with tempfile.TemporaryDirectory() as tmp:
             archives=Path(tmp)/"archives";(archives/"audits").mkdir(parents=True)
