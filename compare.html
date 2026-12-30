@@ -9,7 +9,7 @@ body.dark{color-scheme:dark;--bg:#20252d;--panel:#171b22;--ink:#edf1f7;--muted:#
 header{padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 a,button,input,select{font:inherit}a,button{border:1px solid var(--line);border-radius:6px;padding:6px 9px;background:var(--panel);color:var(--accent);text-decoration:none;cursor:pointer}
 #url{min-width:180px;flex:1;padding:7px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
-main{height:calc(100vh - 54px);display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+main{height:calc(100vh - 96px);display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}main.slider-mode{display:block;position:relative}.slider-mode .pane{position:absolute;inset:0}.slider-mode #rightPane{z-index:2;clip-path:inset(0 calc(100% - var(--reveal,50%)) 0 0)}.slider-mode #leftPane{z-index:1}#compareTools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#revealControl{width:150px;accent-color:var(--accent)}#helpDialog{border:1px solid var(--line);border-radius:10px;max-width:400px;width:calc(100% - 32px);background:var(--panel);color:var(--ink);padding:16px}#helpDialog::backdrop{background:#10182899}#helpDialog h2{margin:0 0 10px;font-size:16px}#helpDialog p{line-height:1.5}
 .pane{min-width:0;min-height:0;background:var(--panel);display:flex;flex-direction:column}
 .pane-head{padding:7px;display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line)}
 .pane-head select{min-width:0;flex:1;padding:6px;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:var(--ink)}
@@ -25,17 +25,17 @@ replay-web-page{display:block;width:100%;height:100%;min-height:0}
  <strong>Porównanie migawek</strong>
  <input id="url" aria-label="Adres podstrony" value="">
  <select id="pageSelect" aria-label="Podstrony wspólne dla obu migawek"><option value="">Wybierz podstronę…</option></select><button id="go">Otwórz adres</button><button id="swap" title="Zamień migawki A i B">Zamień A/B</button>
- <button id="theme">☾</button>
+ <button id="viewMode" type="button" title="Przełącz widok porównania">Suwak</button><label id="revealLabel" hidden>Podział <input id="revealControl" type="range" min="5" max="95" value="50" aria-label="Pozycja suwaka porównania"></label><button id="theme">☾</button><button id="helpToggle" type="button" title="Pomoc">?</button>
 </header>
-<div id="status" role="status">Ładowanie katalogu archiwum…</div>
-<main>
- <section class="pane"><div class="pane-head"><strong id="leftLabel">Migawka A</strong><select id="left"></select></div><replay-web-page id="leftViewer" replayBase="./replay/" embed="default"></replay-web-page></section>
- <section class="pane"><div class="pane-head"><strong id="rightLabel">Migawka B</strong><select id="right"></select></div><replay-web-page id="rightViewer" replayBase="./replay/" embed="default"></replay-web-page></section>
-</main>
+<div id="status" role="status">Ładowanie katalogu archiwum…</div><div id="compareTools"><span id="auditInfo" role="status"></span></div>
+<main id="compareMain">
+ <section class="pane" id="leftPane"><div class="pane-head"><strong id="leftLabel">Migawka A</strong><select id="left"></select></div><replay-web-page id="leftViewer" replayBase="./replay/" embed="replayonly"></replay-web-page></section>
+ <section class="pane" id="rightPane"><div class="pane-head"><strong id="rightLabel">Migawka B</strong><select id="right"></select></div><replay-web-page id="rightViewer" replayBase="./replay/" embed="replayonly"></replay-web-page></section>
+</main><dialog id="helpDialog"><h2>Porównywanie migawek</h2><p>Wybierz dwie kopie i wspólną podstronę. W widoku dwóch kolumn możesz przeglądać obie wersje osobno. W trybie suwaka przeciągnij podział, aby odsłaniać wersję B na wersji A.</p><p><button id="helpClose" type="button">Zamknij</button></p></dialog>
 <script>
 (async()=>{
  const params=new URLSearchParams(location.search),site='https://taniecerotycznygdansk.pl/',fallback=params.get('url')||site+'grafik.htm';
- const left=document.getElementById('left'),right=document.getElementById('right'),url=document.getElementById('url'),status=document.getElementById('status');
+ const left=document.getElementById('left'),right=document.getElementById('right'),url=document.getElementById('url'),status=document.getElementById('status'),main=document.getElementById('compareMain'),reveal=document.getElementById('revealControl'),revealLabel=document.getElementById('revealLabel');
  url.value=fallback;let items=[],catalog=[];
  const time=s=>{if(!s)return 'godzina nieustalona';const d=new Date(s);return new Intl.DateTimeFormat('pl-PL',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Warsaw'}).format(d);};
  function fill(select,selected){select.replaceChildren();items.forEach(x=>{const o=document.createElement('option');o.value=x.name;o.textContent=x.date+' '+time(x.capturedAt)+' · '+(x.pageCount??x.auditCapturedCount??'—')+' stron';select.append(o);});if(selected&&items.some(x=>x.name===selected))select.value=selected;}
@@ -51,7 +51,9 @@ replay-web-page{display:block;width:100%;height:100%;min-height:0}
   common.forEach(u=>{const o=document.createElement('option');o.value=u;try{o.textContent=new URL(u).pathname.replace(/^\//,'')||'/';}catch(e){o.textContent=u;}o.title=u;sel.append(o);});
   sel.value=common.includes(previous)?previous:'';
   sel.disabled=!common.length;
-  status.textContent='A: '+(a?.date||'—')+' '+time(a?.capturedAt)+' · B: '+(b?.date||'—')+' '+time(b?.capturedAt)+' · '+common.length+' wspólnych podstron.';
+  status.textContent='Wspólnych podstron: '+common.length+'.';
+  const auditText=x=>!x?'brak metadanych':x.auditComplete===true?'audyt dnia kompletny':x.auditComplete===false?'audyt dnia wykrył braki':'brak audytu';
+  document.getElementById('auditInfo').textContent='A: '+(a?.pageCount??'—')+' stron · '+auditText(a)+'  |  B: '+(b?.pageCount??'—')+' stron · '+auditText(b);
  }
  function update(){mount('leftViewer',left);mount('rightViewer',right);fillPages();}
  try{
@@ -64,8 +66,18 @@ replay-web-page{display:block;width:100%;height:100%;min-height:0}
   document.getElementById('go').onclick=()=>{update();};
   document.getElementById('pageSelect').onchange=()=>{if(document.getElementById('pageSelect').value){url.value=document.getElementById('pageSelect').value;update();}};
   document.getElementById('swap').onclick=()=>{const v=left.value;left.value=right.value;right.value=v;update();};
+  const rememberedLeft=localStorage.getItem('archive-compare-left'),rememberedRight=localStorage.getItem('archive-compare-right');
+  if(!l&&rememberedLeft&&items.some(x=>x.name===rememberedLeft))left.value=rememberedLeft;
+  if(!r&&rememberedRight&&items.some(x=>x.name===rememberedRight))right.value=rememberedRight;
+  const remember=()=>{try{localStorage.setItem('archive-compare-left',left.value);localStorage.setItem('archive-compare-right',right.value);localStorage.setItem('archive-compare-url',url.value);}catch(e){}};
+  left.addEventListener('change',remember);right.addEventListener('change',remember);
+  document.getElementById('viewMode').onclick=()=>{const slider=!main.classList.contains('slider-mode');main.classList.toggle('slider-mode',slider);document.getElementById('viewMode').textContent=slider?'Dwie kolumny':'Suwak';revealLabel.hidden=!slider;};
+  reveal.addEventListener('input',()=>main.style.setProperty('--reveal',reveal.value+'%'));
+  document.getElementById('helpToggle').onclick=()=>document.getElementById('helpDialog').showModal();
+  document.getElementById('helpClose').onclick=()=>document.getElementById('helpDialog').close();
+  url.addEventListener('change',remember);
  }catch(e){status.textContent='Nie można przygotować porównania: '+e.message+'. Najpierw uruchom generator katalogu WACZ.';}
- const apply=dark=>{document.body.classList.toggle('dark',dark);document.getElementById('theme').textContent=dark?'☀':'☾';};
+ const apply=dark=>{document.body.classList.toggle('dark',dark);document.getElementById('theme').textContent=dark?'☀':'☾';document.getElementById('theme').title=dark?'Włącz jasny motyw':'Włącz ciemny motyw';};
  try{apply(localStorage.getItem('archive-theme')==='dark');}catch(e){}
  document.getElementById('theme').onclick=()=>{const d=!document.body.classList.contains('dark');apply(d);try{localStorage.setItem('archive-theme',d?'dark':'light');}catch(e){}};
 })();
