@@ -25,6 +25,7 @@ class ResourceParser(HTMLParser):
         if self.in_script:
             self.refs.update(re.findall(r"""['"]([^'"]+\.(?:gif|jpe?g|png|webp|svg|css|js)(?:[?#][^'"]*)?)['"]""",data,re.I))
     def handle_starttag(self,tag,attrs):
+        values=dict(attrs)
         tag=tag.lower()
         if tag=="script": self.in_script=True
         if tag=="style": self.in_style=True
