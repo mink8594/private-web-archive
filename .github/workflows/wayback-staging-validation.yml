@@ -376,6 +376,7 @@ jobs:
           BUILD="$STAGE/wacz"
           mkdir -p "$BUILD"
           NAME="taniecerotycznygdansk-2023-08-30-staging"
+          python -m pip install --disable-pip-version-check warcio
           python scripts/build_wayback_warc.py \
             --report "$STAGE/report.tsv" \
             --payload-dir "$STAGE" \
@@ -418,6 +419,7 @@ jobs:
           PY
 
       - name: Build and validate an isolated WACZ proof package from verified captures
+        id: proof
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
@@ -449,6 +451,7 @@ jobs:
             --report "$STAGE/payloads/report.tsv" \
             --payload-dir "$STAGE/payloads" \
             --output "$STAGE/strict-validation.json"
+          python -m pip install --disable-pip-version-check warcio
           python scripts/build_wayback_warc.py \
             --report "$STAGE/payloads/report.tsv" \
             --payload-dir "$STAGE/payloads" \
@@ -477,7 +480,7 @@ jobs:
           PY
 
       - name: Replay the proof WACZ in Chromium
-        if: always()
+        if: steps.proof.outcome == 'success'
         run: |
           set -euo pipefail
           python -m pip install --disable-pip-version-check playwright
