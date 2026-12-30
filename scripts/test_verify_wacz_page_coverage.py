@@ -61,5 +61,15 @@ class WaczPageCoverageTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"required seed"):
                 MOD.verify(wacz,audit)
 
+    def test_custom_port_and_malformed_site_url_are_rejected(self):
+        for url in (
+            "https://taniecerotycznygdansk.pl:8443/page.htm",
+            "https://taniecerotycznygdansk.pl:bad/page.htm",
+            "https://taniecerotycznygdansk.pl/[invalid",
+        ):
+            with self.subTest(url=url):
+                with self.assertRaisesRegex(ValueError,"invalid|out-of-scope"):
+                    MOD.normalized_site_url(url)
+
 if __name__=="__main__":
     unittest.main(verbosity=2)
