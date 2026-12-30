@@ -406,10 +406,19 @@ jobs:
           p=Path("archives/index.json")
           items=json.loads(p.read_text()) if p.exists() else []
           date=os.environ["ARCHIVE_DATE"]
-          for name in (os.environ["SOURCE_NAME"], os.environ["ARCHIVE_NAME"]):
-              if not any(x.get("name") == name for x in items):
+          archive_name=os.environ["ARCHIVE_NAME"]
+          crawl_id=f"taniecerotycznygdansk-{date}-{os.environ['GITHUB_RUN_NUMBER']}"
+          for name in (os.environ["SOURCE_NAME"], archive_name):
+              item=next((x for x in items if x.get("name")==name),None)
+              if item is None:
                   size=Path("archives",name).stat().st_size
-                  items.append({"date":date,"name":name,"size":size,"url":f"./archives/{name}"})
+                  item={"date":date,"name":name,"size":size,"url":f"./archives/{name}"}
+                  items.append(item)
+              if name==archive_name:
+                  existing=item.get("crawlId")
+                  if existing not in (None,crawl_id):
+                      raise SystemExit(f"Archive index crawlId mismatch for {name}: {existing!r} != {crawl_id!r}")
+                  item["crawlId"]=crawl_id
           items.sort(key=lambda x:(x["date"],x["name"]),reverse=True)
           p.write_text(json.dumps(items,ensure_ascii=False,indent=2)+"\n")
           state_path=Path("archives/retry-state.json")
@@ -435,12 +444,13 @@ jobs:
               if zf.testzip() is not None or "datapackage.json" not in zf.namelist():
                   raise SystemExit(f"Current WACZ failed integrity/datapackage validation: {archive}")
               package = json.loads(zf.read("datapackage.json"))
-          crawl_id = package.get("id") or package.get("crawlId")
-          if not crawl_id:
-              # Browsertrix CLI crawlId is explicitly supplied below. Use that
-              # exact identifier only for this standalone crawl.
-              crawl_id = f"taniecerotycznygdansk-{os.environ['ARCHIVE_DATE']}-{os.environ.get('GITHUB_RUN_NUMBER','')}"
-          if not crawl_id or crawl_id.startswith("/") or " " in crawl_id:
+          # The CLI crawlId is explicit and is the authoritative MultiWACZ ID.
+          # datapackage.id is a package identifier, not assumed to be a crawl ID.
+          crawl_id = f"taniecerotycznygdansk-{os.environ['ARCHIVE_DATE']}-{os.environ['GITHUB_RUN_NUMBER']}"
+          declared = package.get("crawlId")
+          if declared and declared != crawl_id:
+              raise SystemExit(f"Browsertrix crawlId mismatch: {declared!r} != {crawl_id!r}")
+          if not crawl_id or crawl_id.startswith("/") or chr(92) in crawl_id or " " in crawl_id or ":" in crawl_id:
               raise SystemExit(f"Invalid current crawl ID: {crawl_id!r}")
           resource = {
               "name": archive.name,
