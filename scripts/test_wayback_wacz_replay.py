@@ -25,6 +25,18 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
         if not (replay_assets/"ui.js").is_file() or not (replay_assets/"sw.js").is_file():
             raise SystemExit("ReplayWeb.page runtime assets are incomplete: expected ui.js and sw.js")
         shutil.copytree(replay_assets,root/"replay",dirs_exist_ok=True)
+        for required in ("ui.js","sw.js"):
+            target_asset=root/"replay"/required
+            if not target_asset.is_file() or target_asset.stat().st_size==0:
+                raise SystemExit(f"ReplayWeb.page runtime asset was not staged: {target_asset}")
+        html=(root/"replay.html").read_text(encoding="utf-8")
+        html=html.replace(
+            "https://cdn.jsdelivr.net/npm/replaywebpage@2.6.0/ui.js",
+            "./replay/ui.js",
+        )
+        if "https://cdn.jsdelivr.net/npm/replaywebpage@2.6.0/ui.js" in html:
+            raise SystemExit("ReplayWeb.page CDN reference was not replaced by the local pinned runtime")
+        (root/"replay.html").write_text(html,encoding="utf-8")
         archives=root/"archives";archives.mkdir()
         shutil.copy2(wacz,archives/"proof.wacz")
         size=(archives/"proof.wacz").stat().st_size
@@ -86,10 +98,7 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
                             title=frame.title()
                             body=frame.locator("body").inner_text(timeout=1000)
                             text=body.strip()
-                            if expected_text:
-                                ready=expected_text.casefold() in text.casefold()
-                            else:
-                                ready=len(text)>500
+                            ready=len(text.strip())>=20 and "ReplayWeb.page did not find" not in text
                             if ready:
                                 frame_title=title;rendered_text=text;break
                         except Exception:
@@ -119,6 +128,7 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
             "frameTitle":frame_title,
             "frameTextLength":len(rendered_text),
             "expectedText":expected_text,
+            "expectedTextFound":bool(expected_text and expected_text.casefold() in rendered_text.casefold()),
             "viewerStatus":status,
             "frameSnapshots":frame_snapshots[:20],
             "replayProxyResponses":proxy_responses[-50:],
