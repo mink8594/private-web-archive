@@ -42,7 +42,7 @@ def select(cdx_path:Path,coverage_path:Path,pages_report:Path,max_delta_days:int
         original=row.get("original","")
         records_by_url.setdefault(original,[]).append(row)
         digest=row.get("digest","")
-        if (row.get("statuscode") in ALLOWED_STATUSES
+        if (parse_stamp(row.get("timestamp","")) and row.get("statuscode") in ALLOWED_STATUSES
             and row.get("mimetype")!="warc/revisit"
             and re.fullmatch(r"[A-Z2-7]{32}",str(digest))):
             payload_by_digest.setdefault(digest,[]).append(row)
