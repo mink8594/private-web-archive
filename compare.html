@@ -101,7 +101,7 @@ replay-web-page{display:block;flex:1 1 auto;width:100%;height:auto;min-height:0}
   update();left.onchange=()=>{if(update())remember();};right.onchange=()=>{if(update())remember();};
   document.getElementById('go').onclick=()=>{if(update())remember();};
   url.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(update())remember();}});
-  document.getElementById('pageSelect').onchange=()=>{if(document.getElementById('pageSelect').value){url.value=document.getElementById('pageSelect').value;update();}};
+  document.getElementById('pageSelect').onchange=()=>{if(document.getElementById('pageSelect').value){url.value=document.getElementById('pageSelect').value;if(update())remember();}};
   document.getElementById('swap').onclick=()=>{const v=left.value;left.value=right.value;right.value=v;if(update())remember();};
   let rememberedLeft='',rememberedRight='',rememberedUrl='';try{rememberedLeft=localStorage.getItem('archive-compare-left')||'';rememberedRight=localStorage.getItem('archive-compare-right')||'';rememberedUrl=localStorage.getItem('archive-compare-url')||'';}catch(e){}
   if(!l&&rememberedLeft&&items.some(x=>x.name===rememberedLeft))left.value=rememberedLeft;

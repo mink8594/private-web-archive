@@ -113,6 +113,14 @@ Workflow `.github/workflows/archive-agent.yml` uruchamia się po zakończeniu `W
 Agent nie usuwa archiwów ani zależności revisit. Nie wykonuje automatycznych, spekulacyjnych zmian kodu dla nieznanych błędów — w takim przypadku zapisuje diagnostykę i zatrzymuje się po limicie prób, aby nie wprowadzać ryzykownych zmian. Weryfikacja plików i metadanych nie zastępuje testu odtwarzania w prawdziwej przeglądarce ReplayWeb.page.
 
 
+### Dodatkowe zabezpieczenia i dostępność interfejsu (30.12.2026)
+
+- Odtwarzacz i porównywarka akceptują wyłącznie adresy HTTPS z dokładnej domeny archiwizowanej witryny; adresy zewnętrzne i adresy zawierające dane logowania są odrzucane.
+- Odtwarzacz pokazuje stan przygotowania i informuje, gdy wybranej podstrony nie ma w katalogu danej migawki. Udostępnia wtedy bezpośredni powrót do `/grafik.htm`.
+- Porównywarka pokazuje osobny stan dostępności wybranej podstrony dla obu migawek. Liczniki rozróżniają rzeczywiste różnice od przypadków, w których brakuje hashy potrzebnych do porównania.
+- Układ porównywarki wykorzystuje elastyczny podział wysokości okna, także na telefonach. Kontrolki mają widoczny fokus klawiatury, a interfejs respektuje ustawienie ograniczenia animacji.
+- Kalendarz pamięta wybrany rok i dzień oraz udostępnia skrót do najnowszej migawki.
+
 ### Dodatkowe usprawnienia UX (30.12.2026)
 
 - W odtwarzaczu dostępne jest szybkie przejście do podstrony z autouzupełnianiem na podstawie listy stron w aktualnej migawce.

@@ -136,7 +136,28 @@ async function verifyComparison(browser, leftSnapshot, rightSnapshot, archivedUr
   assert.ok(visibleFrames.length >= 2, "Porównywarka nie odtworzyła obu stron jednocześnie; widoczne ramki=" + JSON.stringify(visibleFrames));
   assert.deepEqual(errors, [], "Porównywarka zgłosiła błędy JavaScript");
   await page.screenshot({ path: path.join(output, "historical-comparison.png"), fullPage: true });
-  console.log(JSON.stringify({ label: "historical-comparison", ...data, visibleFrames }, null, 2));
+
+  // An external URL must never be passed through to ReplayWeb.page.
+  await page.locator("#url").fill("https://example.com/outside-archive");
+  await page.locator("#go").click();
+  const invalidUrlStatus = await page.locator("#status").innerText();
+  assert.ok(invalidUrlStatus.includes("Nieprawidłowy adres podstrony"), "Porównywarka nie odrzuciła adresu spoza archiwizowanej domeny: " + invalidUrlStatus);
+
+  // The comparison layout must remain within the viewport on a narrow phone.
+  const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await mobile.goto(target.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
+  await mobile.waitForFunction(() => !!document.getElementById("leftViewer")?.getAttribute("source") && !!document.getElementById("rightViewer")?.getAttribute("source"), { timeout: 60000 });
+  const mobileGeometry = await mobile.evaluate(() => {
+    const main = document.getElementById("compareMain").getBoundingClientRect();
+    const left = document.getElementById("leftPane").getBoundingClientRect();
+    const right = document.getElementById("rightPane").getBoundingClientRect();
+    return { viewport: { width: innerWidth, height: innerHeight }, main: { top: main.top, bottom: main.bottom, width: main.width, height: main.height }, left: { top: left.top, bottom: left.bottom, width: left.width, height: left.height }, right: { top: right.top, bottom: right.bottom, width: right.width, height: right.height } };
+  });
+  assert.ok(mobileGeometry.main.width <= 390 && mobileGeometry.main.bottom <= 845, "Porównywarka wychodzi poza ekran telefonu: " + JSON.stringify(mobileGeometry));
+  assert.ok(mobileGeometry.left.height > 150 && mobileGeometry.right.height > 150, "Panele porównania są zbyt niskie na telefonie: " + JSON.stringify(mobileGeometry));
+  await mobile.screenshot({ path: path.join(output, "comparison-mobile.png"), fullPage: true });
+  await mobile.close();
+  console.log(JSON.stringify({ label: "historical-comparison", ...data, visibleFrames, invalidUrlStatus, mobileGeometry }, null, 2));
   await page.close();
 }
 
