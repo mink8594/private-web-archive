@@ -102,7 +102,7 @@ async function load(){
  try{
   const [response,catResponse]=await Promise.all([fetch(API,{cache:'no-store'}),fetch('./archives/catalog.json',{cache:'no-store'})]);if(!response.ok)throw new Error('GitHub API zwróciło HTTP '+response.status);
   const items=await response.json();if(catResponse.ok){const cat=await catResponse.json();catalog=cat.snapshots||[];}
-  archives=items.filter(x=>/^taniecerotycznygdansk-\d{4}-\d{2}-\d{2}(?:-\d+)?\.wacz$/i.test(x.name)).map(x=>({name:x.name,date:x.date,size:x.size,url:x.url}));
+  archives=items.filter(x=>/^taniecerotycznygdansk-\d{4}-\d{2}-\d{2}(?:-[a-z0-9-]+)?\.wacz$/i.test(x.name)).map(x=>({name:x.name,date:x.date,size:x.size,url:x.url}));
   const version=n=>{const m=n.match(/-(\d+)\.wacz$/);return m?Number(m[1]):0;};
   // Same-day attempts are ordered by run number: the newest successful snapshot wins.
   archives.sort((a,b)=>b.date.localeCompare(a.date)||version(b.name)-version(a.name)||Number(b.size||0)-Number(a.size||0)||b.name.localeCompare(a.name));
