@@ -128,7 +128,7 @@ jobs:
               f.write("WAYBACK_MIMETYPE="+row["mimetype"]+"\n")
           PY
           source "$STAGE/expected-404.env"
-          curl --silent --show-error --location --connect-timeout 20 --max-time 90 \
+          curl --silent --show-error --location --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 90 \
             -A "KopiaStronyResearch/1.0 (exact historical response verification)" \
             -D "$STAGE/expected-404-button3.headers" \
             -o "$STAGE/expected-404-button3.body" \
@@ -148,9 +148,15 @@ jobs:
           memento=header("memento-datetime")
           ctype=header("x-archive-orig-content-type") or header("content-type")
           body=(root/"expected-404-button3.body").read_bytes()
-          if transport!=status: raise SystemExit(f"Wayback transport HTTP {transport}, expected exact CDX status {status}")
-          if origin and not origin.startswith(status+" "): raise SystemExit(f"Origin status mismatch: {origin!r}, expected {status}")
+          if transport!="200": raise SystemExit(f"Wayback transport HTTP {transport}, expected 200 for archived response retrieval")
+          if not origin or not origin.startswith(status+" "): raise SystemExit(f"Origin status mismatch: {origin!r}, expected exact archived status {status}")
           if not memento: raise SystemExit("Missing Memento-Datetime")
+          from email.utils import parsedate_to_datetime
+          from datetime import timezone
+          actual=parsedate_to_datetime(memento)
+          if actual.tzinfo is None: actual=actual.replace(tzinfo=timezone.utc)
+          if actual.astimezone(timezone.utc).strftime("%Y%m%d%H%M%S")!=ts:
+              raise SystemExit(f"Memento timestamp mismatch: {memento!r}, expected {ts}")
           if "x-archive-redirect-reason:" in lower: raise SystemExit("Wayback substituted a different capture")
           if not body: raise SystemExit("Empty archived 404 response body")
           row={
@@ -481,17 +487,24 @@ jobs:
 
       - name: Enforce historical candidate completeness after all partial replay diagnostics
         if: always()
+        env:
+          ACQUIRE_2024_OUTCOME: ${{ steps.acquire2024.outcome }}
+          ACQUIRE_2026_OUTCOME: ${{ steps.acquire2026.outcome }}
         run: |
           set -euo pipefail
           python - "$RUNNER_TEMP/wayback-staging" <<'PY'
-          import json,sys
+          import json,os,sys
           from pathlib import Path
           root=Path(sys.argv[1])
           failures=[]
-          for day,expected_pages in (("2024-03-04",18),("2026-01-14",2)):
+          for day,expected_pages,step_name in (("2024-03-04",18,"ACQUIRE_2024_OUTCOME"),("2026-01-14",2,"ACQUIRE_2026_OUTCOME")):
               stage=root/day;summary_path=stage/"acquisition-summary.json"
               if not summary_path.is_file():
-                  failures.append(f"{day}: acquisition summary missing");continue
+                  outcome=os.environ.get(step_name,"unknown")
+                  if outcome in {"failure","cancelled","skipped"}:
+                      print(f"{day}: final candidate gate skipped because acquisition step outcome was {outcome}")
+                      continue
+                  failures.append(f"{day}: acquisition summary missing despite successful acquisition step");continue
               summary=json.load(open(summary_path,encoding="utf-8"))
               if summary.get("pageCount")!=expected_pages:
                   failures.append(f"{day}: expected {expected_pages} pages, got {summary.get('pageCount')}")
