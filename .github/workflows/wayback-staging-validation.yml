@@ -133,6 +133,19 @@ jobs:
           ]
           rows=[]
           session=requests.Session()
+          domain_response=session.get("https://index.commoncrawl.org/CC-MAIN-2024-10-index",
+            params={"url":"taniecerotycznygdansk.pl","matchType":"domain","output":"json",
+                    "filter":"status:200","fl":"url,timestamp,mime,status,filename,offset,length,digest","limit":"1000"},
+            timeout=60)
+          domain_summary={"httpStatus":domain_response.status_code,"recordCount":0,"byDate":{},"byMime":{}}
+          if domain_response.status_code==200:
+            domain_records=[json.loads(line) for line in domain_response.text.splitlines() if line.strip()]
+            (out/"domain-records.json").write_text(json.dumps(domain_records,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+            from collections import Counter
+            domain_summary["recordCount"]=len(domain_records)
+            domain_summary["byDate"]=dict(Counter(r.get("timestamp","")[:8] for r in domain_records))
+            domain_summary["byMime"]=dict(Counter(r.get("mime","") for r in domain_records))
+          (out/"domain-summary.json").write_text(json.dumps(domain_summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           session.headers.update({"User-Agent":"KopiaStronyResearch/1.0 (Common Crawl public data probe)"})
           for label,url,stamp in targets:
             entry={"label":label,"url":url,"expectedTimestamp":stamp,"indexStatus":None,"rangeStatus":None,"verified":False,"errors":[]}
