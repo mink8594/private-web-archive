@@ -262,6 +262,84 @@ jobs:
             --payload-dir "$OUT" \
             --output "$OUT/strict-validation.json"
 
+      - name: Fetch and verify all 15 unique resources for the 2023 candidate
+        id: assets
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SOURCE="$RUNNER_TEMP/wayback-cdx-2023"
+          PREVIOUS="$RUNNER_TEMP/previous-2023-pages"
+          OUT="$RUNNER_TEMP/wayback-staging/2023-08-30"
+          mkdir -p "$SOURCE" "$PREVIOUS" "$OUT"
+          gh run download 52795799251 \
+            --repo "$GITHUB_REPOSITORY" \
+            --name wayback-staging-validation \
+            --dir "$PREVIOUS"
+          cp "$PREVIOUS/2023-08-30/"*.body "$OUT/"
+          cp "$PREVIOUS/2023-08-30/"*.headers "$OUT/"
+          cp "$PREVIOUS/2023-08-30/report.tsv" "$OUT/report.tsv"
+          gh run download 52780262301 \
+            --repo "$GITHUB_REPOSITORY" \
+            --name wayback-cdx-full-discovery \
+            --dir "$SOURCE"
+          python - "$SOURCE/wayback-cdx-full-result.json" "$OUT/asset-targets.tsv" <<'PY'
+          import json,sys
+          rows=json.load(open(sys.argv[1],encoding="utf-8"))["records"]
+          chosen={}
+          for row in rows:
+            if row.get("timestamp","").startswith("20230830") and row.get("statuscode")=="200" and row.get("mimetype")!="text/html":
+              url=row["original"]
+              if url not in chosen or row["timestamp"]<chosen[url]["timestamp"]:
+                chosen[url]=row
+          with open(sys.argv[2],"w",encoding="utf-8") as out:
+            for index,(url,row) in enumerate(sorted(chosen.items())):
+              out.write("\t".join([f"asset-{index:02d}",row["timestamp"],url,row["digest"],row["mimetype"]])+"\n")
+          print(f"Unique resources to retrieve: {len(chosen)}")
+          if len(chosen)!=15:
+            raise SystemExit(f"Expected 15 unique resources, found {len(chosen)}")
+          PY
+          first=true
+          while IFS=$'\t' read -r label ts original digest mimetype; do
+            [ -n "$label" ] || continue
+            if [ "$first" != true ]; then sleep 10; fi
+            first=false
+            url="https://web.archive.org/web/"$ts"id_/"$original
+            code="$(curl --silent --show-error --location --connect-timeout 20 --max-time 90 \
+              -A "KopiaStronyResearch/1.0 (read-only historical resource retrieval)" \
+              -D "$OUT/$label.headers" -o "$OUT/$label.body" \
+              -w '%{http_code}' "$url" || true)"
+            ctype="$(awk 'BEGIN{IGNORECASE=1} /^x-archive-orig-content-type:/ {sub(/\r$/,""); sub(/^[^:]*:[[:space:]]*/,""); orig=$0} /^content-type:/ {sub(/\r$/,""); sub(/^[^:]*:[[:space:]]*/,""); current=$0} END{print orig?orig:current}' "$OUT/$label.headers")"
+            memento="$(awk 'BEGIN{IGNORECASE=1} /^memento-datetime:/ {sub(/\r$/,""); sub(/^[^:]*:[[:space:]]*/,""); value=$0} END{print value}' "$OUT/$label.headers")"
+            bytes="$(wc -c < "$OUT/$label.body" 2>/dev/null || echo 0)"
+            sha="$(sha256sum "$OUT/$label.body" 2>/dev/null | cut -d' ' -f1 || true)"
+            result="ok"
+            if [ "$code" != "200" ] || [ "$bytes" -eq 0 ] || [ -z "$ctype" ] || [ -z "$memento" ]; then
+              result="rejected"
+            fi
+            printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$label" "$ts" "$original" "$digest" "$code" "$ctype" "$bytes" "$sha" "$memento" "$result" "$mimetype" >> "$OUT/report.tsv"
+            if [ "$code" = "429" ] || [ "$code" = "503" ]; then
+              echo "Wayback rate/availability limit ($code); stopping further requests safely."
+              break
+            fi
+          done < "$OUT/asset-targets.tsv"
+          if python scripts/validate_wayback_payloads.py \
+            --report "$OUT/report.tsv" \
+            --payload-dir "$OUT" \
+            --output "$OUT/strict-validation.json"; then
+            verified="$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))["verifiedCount"])' "$OUT/strict-validation.json")"
+            if [ "$verified" = "18" ]; then
+              echo "complete=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "complete=false" >> "$GITHUB_OUTPUT"
+              echo "Only $verified of 18 page/resource responses verified."
+            fi
+          else
+            echo "complete=false" >> "$GITHUB_OUTPUT"
+            echo "One or more historical payloads failed exact timestamp/digest verification."
+          fi
+
       - name: Build and validate an isolated WACZ proof package from verified captures
         if: always()
         env:
