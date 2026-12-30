@@ -283,4 +283,31 @@ class AcquireWaybackDayTests(unittest.TestCase):
         self.assertEqual(acquire.call_count,2)
         sleep.assert_called_once_with(10)
 
+
+    def test_acquires_from_scheme_alias_but_keeps_replay_target_identity(self):
+        class Response:
+            status=200
+            reason="OK"
+            headers={
+                "Memento-Datetime":"Mon, 04 Mar 2024 12:00:00 GMT",
+                "X-Archive-Orig-Status":"200 OK",
+                "X-Archive-Orig-Content-Type":"image/gif",
+                "Content-Type":"image/gif",
+            }
+            def read(self): return b"GIF89a"
+            def __enter__(self): return self
+            def __exit__(self,*args): return False
+        body=b"GIF89a"
+        digest=base64.b32encode(hashlib.sha1(body).digest()).decode("ascii").rstrip("=")
+        row={"label":"alias","timestamp":"20240304120000",
+             "original":"https://taniecerotycznygdansk.pl/logo.gif",
+             "capture_original":"http://taniecerotycznygdansk.pl/logo.gif",
+             "expected_digest":digest,"http_status":"200","mimetype":"image/gif"}
+        with tempfile.TemporaryDirectory() as d, patch("urllib.request.urlopen",return_value=Response()) as open_url:
+            result=MOD.acquire_one(row,Path(d),delay=0,timeout=5,retries=0)
+        self.assertIn("/20240304120000id_/http://taniecerotycznygdansk.pl/logo.gif",open_url.call_args.args[0].full_url)
+        self.assertEqual(result["original"],row["original"])
+        self.assertEqual(result["capture_original"],row["capture_original"])
+        self.assertEqual(result["result"],"ok")
+
 if __name__=="__main__":unittest.main(verbosity=2)
