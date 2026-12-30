@@ -22,7 +22,7 @@ class BuildWaybackWarcTests(unittest.TestCase):
             output=root/"sample.warc.gz"
             result=MOD.build(root/"report.tsv",root,output)
             self.assertEqual(result["recordCount"],1)
-            self.assertEqual(result["pages"],[{"url":"https://taniecerotycznygdansk.pl/","ts":"20240304114339"}])
+            self.assertEqual(result["pages"],[{"url":"https://taniecerotycznygdansk.pl/","ts":"2024-03-04T11:43:39Z"}])
             raw=gzip.decompress(output.read_bytes())
             self.assertIn(b"WARC-Type: response",raw)
             self.assertIn(b"WARC-Date: 2024-03-04T11:43:39Z",raw)
