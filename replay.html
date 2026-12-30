@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Archiwum strony – odtwarzanie historyczne</title>
 <style>
-:root{color-scheme:light;--bg:#f4f6f8;--panel:#fff;--ink:#202124;--muted:#667085;--line:#d5dbe2;--accent:#2457a7;--soft:#eaf0f8;--height:76px}
-*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;font:13px Arial,Helvetica,sans-serif;background:var(--panel);color:var(--ink)}
+:root{color-scheme:light;--bg:#f4f6f8;--panel:#fff;--ink:#202124;--muted:#667085;--line:#d5dbe2;--accent:#2457a7;--soft:#eaf0f8}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;font:13px Arial,Helvetica,sans-serif;background:var(--panel);color:var(--ink)}body{display:flex;flex-direction:column;overflow:hidden}
 body.dark{color-scheme:dark;--bg:#20252d;--panel:#171b22;--ink:#edf1f7;--muted:#aab4c2;--line:#394352;--accent:#9bbcff;--soft:#293547}
 #archiveHeader{background:var(--bg);border-bottom:1px solid var(--line);padding:5px 10px 6px;display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
 #toolbar{display:flex;align-items:center;gap:7px;min-height:32px;min-width:0}
@@ -20,7 +20,7 @@ button{cursor:pointer}
 #prev,#next{width:28px;padding:0;font-size:20px;font-weight:bold}
 #snapshotSelect{height:30px;max-width:210px;min-width:120px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);padding:3px 6px}
 #themeToggle{margin-left:auto}
-#timeline{display:flex;align-items:center;gap:6px;min-width:0;min-height:25px}
+#timeline{display:flex;align-items:center;gap:6px;min-width:0;min-height:25px;flex:0 0 auto}
 #yearSelect{height:25px;min-width:76px;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:var(--ink);font-weight:bold;padding:2px 5px}
 #monthline{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;flex:1;min-width:0}
 .month{height:24px;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--muted);padding:2px;overflow:hidden}
@@ -28,16 +28,16 @@ button{cursor:pointer}
 .month.current{border-color:var(--accent);background:var(--soft);color:var(--accent);font-weight:bold}
 .month:disabled{opacity:.48;cursor:default}
 .month-count{font-size:10px;font-weight:bold}
-#viewerHost{display:block;width:100%;height:calc(100vh - var(--height));min-height:260px}
-#viewerHost replay-web-page{display:block;width:100%;height:100%;min-height:260px}
+#viewerHost{display:block;flex:1 1 auto;width:100%;height:auto;min-height:0}
+#viewerHost replay-web-page{display:block;width:100%;height:100%;min-height:0}
 #detailPanel{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 10px;border-top:1px solid var(--line);background:var(--panel)}
 #detailPanel.open{display:flex}
 #coverage{font-size:12px;color:var(--muted)}
 #pageSearch{height:30px;min-width:220px;max-width:340px;flex:1;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);padding:4px 8px}
 #historyResults{display:flex;gap:5px;flex-wrap:wrap;width:100%;max-height:100px;overflow:auto}
 .history-item{border:1px solid var(--line);background:var(--soft);color:var(--accent);border-radius:5px;padding:4px 7px}
-@media(max-width:850px){#toolbar{flex-wrap:wrap}#themeToggle{margin-left:0}#snapshotSelect{max-width:160px}#timeline{flex-wrap:wrap}#monthline{flex-basis:100%}#viewerHost{height:calc(100vh - 105px)}}
-@media(max-width:520px){#archiveHeader{padding:5px;gap:4px}#toolbar{gap:4px}#archiveHome{font-size:11px;padding:3px 6px}#dateLabel{font-size:15px}#copyLabel{font-size:10px}#snapshotSelect{max-width:120px;min-width:95px;font-size:11px}.tool{padding:3px 6px;font-size:11px}#monthline{gap:2px}.month{height:22px;font-size:10px}#viewerHost{height:calc(100vh - 128px)}}
+@media(max-width:850px){#toolbar{flex-wrap:wrap}#themeToggle{margin-left:0}#snapshotSelect{max-width:160px}#timeline{flex-wrap:wrap}#monthline{flex-basis:100%}}
+@media(max-width:520px){#archiveHeader{padding:5px;gap:4px}#toolbar{gap:4px}#archiveHome{font-size:11px;padding:3px 6px}#dateLabel{font-size:15px}#copyLabel{font-size:10px}#snapshotSelect{max-width:120px;min-width:95px;font-size:11px}.tool{padding:3px 6px;font-size:11px}#monthline{gap:2px}.month{height:22px;font-size:10px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/replaywebpage@2.6.0/ui.js"></script>
 </head>
@@ -101,7 +101,7 @@ button{cursor:pointer}
  }
  function renderCoverage(){
   const m=meta(items[current]?.name),el=document.getElementById('coverage');
-  if(!m.metadataAvailable){el.textContent='Metadane tej kopii nie są jeszcze dostępne.';return;}
+  if(!m.metadataAvailable){el.textContent=m.auditComplete===true?'Audyt dnia: kompletne ('+(m.auditCapturedCount||'—')+'/'+(m.auditDiscoveredCount||'—')+' stron). Dokładny czas i lista stron tej konkretnej kopii pojawią się po odczytaniu metadanych WACZ.':m.auditComplete===false?'Audyt dnia wykrył braki; szczegóły są w raporcie archiwum. Metadane tej kopii nie są jeszcze dostępne.':'Metadane tej kopii nie są jeszcze dostępne.';return;}
   let s='WACZ: '+(m.pageCount||0)+' podstron.';
   if(m.auditComplete===true)s+=' Audyt dnia: kompletne ('+(m.auditCapturedCount||m.pageCount)+' zapisanych stron).';
   else if(m.auditComplete===false)s+=' Audyt dnia: wykryto braki ('+(m.auditMissingCount||0)+' do ponowienia).';
@@ -128,7 +128,7 @@ button{cursor:pointer}
  document.getElementById('prev').addEventListener('click',()=>openAt(current+1,pageUrl()));
  document.getElementById('next').addEventListener('click',()=>openAt(current-1,pageUrl()));
  document.getElementById('snapshotSelect').addEventListener('change',e=>{const ix=items.findIndex(x=>x.name===e.target.value);if(ix>=0)openAt(ix,pageUrl());});
- document.getElementById('historyToggle').addEventListener('click',()=>{panel.classList.toggle('open');document.body.style.setProperty('--height',panel.classList.contains('open')?'126px':'76px');if(panel.classList.contains('open'))document.getElementById('pageSearch').focus();});
+ document.getElementById('historyToggle').addEventListener('click',()=>{panel.classList.toggle('open');if(panel.classList.contains('open'))document.getElementById('pageSearch').focus();});
  document.getElementById('pageSearch').addEventListener('input',e=>renderHistory(e.target.value));
  document.getElementById('compareToggle').addEventListener('click',()=>{const left=items[current],right=items[current+1]||items[current-1];if(!left||!right||left.name===right.name){alert('Potrzebne są co najmniej dwie różne migawki.');return;}const u=new URL('compare.html',location.href);u.searchParams.set('left',left.name);u.searchParams.set('right',right.name);u.searchParams.set('url',pageUrl());location.href=u.href;});
  const applyTheme=dark=>{document.body.classList.toggle('dark',dark);document.getElementById('themeToggle').textContent=dark?'☀':'☾';document.getElementById('themeToggle').title=dark?'Włącz jasny motyw':'Włącz ciemny motyw';};
