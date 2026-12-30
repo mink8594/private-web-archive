@@ -16,6 +16,7 @@ class ArchiveUITests(unittest.TestCase):
         self.assertNotIn("homeGo", INDEX)
 
     def test_calendar_shows_copy_counts_and_archive_summary(self):
+        self.assertIn("a-z0-9-]+)?", INDEX)
         self.assertIn("const byDate=new Map()", INDEX)
         self.assertIn("className='day-count'", INDEX)
         self.assertIn("Liczba kopii: "+"'+copies.length", INDEX)
