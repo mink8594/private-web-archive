@@ -149,9 +149,10 @@ jobs:
             --report "$STAGE/payloads/report.tsv" \
             --payload-dir "$STAGE/payloads" \
             --output "$STAGE/proof.warc.gz" \
-            --summary "$STAGE/warc-summary.json"
+            --summary "$STAGE/warc-summary.json" \
+            --pages-output "$STAGE/pages.jsonl"
           python -m pip install --disable-pip-version-check "setuptools<81" "wacz>=0.4,<0.5"
-          wacz create --detect-pages \
+          wacz create --pages "$STAGE/pages.jsonl" --copy-pages \
             --title "Wayback verified-payload proof (not a complete snapshot)" \
             --desc "Two exact CDX-verified pages only; isolated packaging test, not for publication." \
             -o "$STAGE/proof.wacz" "$STAGE/proof.warc.gz"
