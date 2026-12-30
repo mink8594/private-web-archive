@@ -12,34 +12,29 @@ OUTPUT=ARCHIVES/"quality-report.json"
 def parse_warc_responses(payload):
     """Extract HTTP response status and content type from decompressed WARC records."""
     found=[]
+    start_re=re.compile(rb"WARC/[^\\r\\n]*\\r\\n(?:(?!\\r\\n\\r\\n).)*?\\r\\n\\r\\n",re.I|re.S)
     pos=0
     while True:
         start=payload.find(b"WARC/",pos)
         if start<0: break
-        head_end=payload.find(b"\r\n\r\n",start)
-        if head_end<0: break
-        header=payload[start:head_end].decode("latin-1","replace")
+        end=payload.find(b"\\r\\n\\r\\n",start)
+        if end<0: break
+        header=payload[start:end].decode("latin-1","replace")
         fields={}
-        for line in header.split("\r\n")[1:]:
+        for line in header.splitlines()[1:]:
             if ":" in line:
-                k,v=line.split(":",1);fields[k.strip().lower()]=v.strip()
+                key,value=line.split(":",1);fields[key.strip().lower()]=value.strip()
         try: length=int(fields.get("content-length","0"))
         except ValueError: break
-        body_start=head_end+4;body_end=body_start+length
+        body_start=end+4;body_end=body_start+length
         if body_end>len(payload): break
         if fields.get("warc-type","").lower()=="response":
             body=payload[body_start:body_end]
-            http_end=body.find(b"\r\n\r\n")
-            http_head=body[:http_end if http_end>=0 else len(body)].decode("latin-1","replace")
-            first=http_head.split("\r\n",1)[0]
-            match=re.match(r"HTTP/\d(?:\.\d)?\s+(\d{3})",first)
+            match=re.search(rb"HTTP/\\d(?:\\.\\d)?\\s+(\\d{3})",body)
             if match:
-                status=int(match.group(1))
-                ctype=""
-                for line in http_head.split("\r\n")[1:]:
-                    if line.lower().startswith("content-type:"):
-                        ctype=line.split(":",1)[1].strip().lower();break
-                found.append({"url":fields.get("warc-target-uri",""),"status":status,"contentType":ctype})
+                ctype_match=re.search(rb"(?im)^Content-Type:\\s*([^\\r\\n]+)",body)
+                found.append({"url":fields.get("warc-target-uri",""),"status":int(match.group(1)),
+                              "contentType":ctype_match.group(1).decode("latin-1").strip().lower() if ctype_match else ""})
         pos=body_end
     return found
 
