@@ -29,6 +29,16 @@ class ResourceCoverageTests(unittest.TestCase):
             result=MOD.audit(report,root)
             self.assertEqual(result["missingReferenceCount"],1)
             self.assertTrue(result["missingReferences"][0]["resource"].endswith("/logo.gif"))
+    def test_detects_images_preloaded_from_inline_event_handlers(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);report=self.make_fixture(root,True)
+            body=b'<html><body onload="FP_preloadImgs(\\'button3.jpg\\')"></body></html>'
+            compressed=gzip.compress(body)
+            (root/"page.body").write_bytes(compressed)
+            result=MOD.audit(report,root)
+            self.assertEqual(result["missingReferenceCount"],1)
+            self.assertTrue(result["missingReferences"][0]["resource"].endswith("/button3.jpg"))
+
     def test_passes_when_same_origin_resource_is_present(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);report=self.make_fixture(root,True)
