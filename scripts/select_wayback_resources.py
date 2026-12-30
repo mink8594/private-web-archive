@@ -19,12 +19,20 @@ def url_variants(url):
     other_scheme="http" if parsed.scheme=="https" else "https"
     host=parsed.hostname or ""
     other_host=host[4:] if host.startswith("www.") else "www."+host
+    path_variants=[(parsed.path,0)]
+    suffix=re.search(r"(\\.[A-Za-z0-9]+)$",parsed.path)
+    if suffix:
+        ext=suffix.group(1)
+        alternate=ext.upper() if ext==ext.lower() else ext.lower()
+        if alternate!=ext:
+            path_variants.append((parsed.path[:-len(ext)]+alternate,4))
     variants=[]
     for host_value,host_penalty in ((host,0),(other_host,2)):
         for scheme_value,scheme_penalty in ((parsed.scheme,0),(other_scheme,1)):
-            candidate=urlunsplit((scheme_value,host_value,parsed.path,parsed.query,parsed.fragment))
-            if candidate not in {item[0] for item in variants}:
-                variants.append((candidate,host_penalty+scheme_penalty))
+            for path_value,path_penalty in path_variants:
+                candidate=urlunsplit((scheme_value,host_value,path_value,parsed.query,parsed.fragment))
+                if candidate not in {item[0] for item in variants}:
+                    variants.append((candidate,host_penalty+scheme_penalty+path_penalty))
     return variants
 
 def select(cdx_path:Path,coverage_path:Path,pages_report:Path,max_delta_days:int=90):
