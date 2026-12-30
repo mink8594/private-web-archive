@@ -7,6 +7,7 @@ ROOT=Path(__file__).resolve().parents[1]
 INDEX=(ROOT/"index.html").read_text(encoding="utf-8")
 REPLAY=(ROOT/"replay.html").read_text(encoding="utf-8")
 README=(ROOT/"README.md").read_text(encoding="utf-8")
+COMPARE=(ROOT/"compare.html").read_text(encoding="utf-8")
 
 class ArchiveUITests(unittest.TestCase):
     def test_calendar_has_no_removed_address_bar_references(self):
@@ -41,14 +42,20 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn('id="prev"', REPLAY)
         self.assertIn('id="next"', REPLAY)
         self.assertIn('id="viewerHost"', REPLAY)
-        self.assertIn("height:calc(100vh - 71px)", REPLAY)
+        self.assertIn("height:calc(100vh - var(--height))", REPLAY)
+        self.assertIn("grid-template-columns:repeat(12,minmax(0,1fr))", REPLAY)
+        self.assertIn("id=\"snapshotSelect\"", REPLAY)
+        self.assertIn("id=\"historyToggle\"", REPLAY)
+        self.assertIn("id=\"compareToggle\"", REPLAY)
+        self.assertIn("id=\"themeToggle\"", REPLAY)
 
     def test_replay_shows_copy_ordinal_and_keyboard_navigation(self):
         self.assertIn("Kopia '+ordinal+' z '+sameDay.length", REPLAY)
         self.assertIn("e.key==='ArrowLeft'", REPLAY)
         self.assertIn("e.key==='ArrowRight'", REPLAY)
         self.assertIn("flex-wrap:wrap", REPLAY)
-        self.assertIn("height:calc(100vh - 92px)", REPLAY)
+        self.assertIn("@media(max-width:520px)", REPLAY)
+        self.assertIn("height:calc(100vh - 128px)", REPLAY)
 
     def test_timeline_has_accessible_month_controls_and_copy_counts(self):
         self.assertIn("document.createElement('button');el.type='button';el.className='month'", REPLAY)
@@ -58,6 +65,17 @@ class ArchiveUITests(unittest.TestCase):
     def test_timeline_has_one_marker_per_archived_copy(self):
         self.assertIn("monthItems.forEach(()=>{const bar=document.createElement('span');bar.className='month-copy';bar.setAttribute('aria-hidden','true');el.append(bar);});", REPLAY)
         self.assertIn("monthItems.length+' '", REPLAY)
+
+    def test_replay_page_history_compare_and_dark_mode(self):
+        self.assertIn("catalog.json", REPLAY)
+        self.assertIn("m.pages||[]", REPLAY)
+        self.assertIn("compare.html", REPLAY)
+        self.assertIn("archive-theme", REPLAY)
+
+    def test_compare_page_has_two_replay_panels(self):
+        self.assertIn("leftViewer", COMPARE)
+        self.assertIn("rightViewer", COMPARE)
+        self.assertIn("catalog.json", COMPARE)
 
     def test_readme_matches_removed_home_address_bar(self):
         self.assertNotIn("Strona główna ma pasek adresu i przycisk Go", README)
