@@ -105,13 +105,13 @@ def audit(report_path:Path,payload_dir:Path):
                 elif observed:
                     other_errors.append({"page":row["original"],"resource":clean,"statuses":sorted(observed),"sourceType":kind})
                 else:
-                    missing.append({"page":row["original"],"resource":clean,"sourceType":kind})
+                    missing.append({"page":row["original"],"resource":clean,"sourceType":kind,"referringTimestamp":row.get("timestamp","")})
             else:
                 external.append({"page":row["original"],"resource":clean,"sourceType":kind})
     def unique(items):
         keyed={}
         for item in items:
-            key=(item["page"],item["resource"])
+            key=(item["page"],item["resource"],item.get("sourceType",""),item.get("referringTimestamp",""))
             keyed[key]=item
         return [keyed[k] for k in sorted(keyed)]
     missing_rows=unique(missing);not_found_rows=unique(known_not_found)
