@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 def read_pages(wacz: Path):
     with zipfile.ZipFile(wacz) as archive:
         rows=[json.loads(line) for line in archive.read("pages/pages.jsonl").decode("utf-8").splitlines() if line.strip()]
-    return [row["url"] for row in rows if isinstance(row,dict) and isinstance(row.get("url"),str)]
+    return list(dict.fromkeys(row["url"] for row in rows if isinstance(row,dict) and isinstance(row.get("url"),str)))
 
 def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target_url: str|None=None, expected_text: str|None=None, allow_missing_resources: bool=False, expected_error_urls: set[str]|None=None):
     expected_error_urls=expected_error_urls or set()
@@ -147,8 +147,6 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
             "expectedOriginErrors":expected_resource_failures[:30],
             "externalResourceFailures":external_resource_failures[:30],
         }
-        output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-        print(json.dumps(result,ensure_ascii=False))
         result["passed"]=(
             result["loaded"]
             and bool(frame_title)
@@ -158,6 +156,8 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
             and not local_http_failures
             and (allow_missing_resources or not unexpected_resource_failures)
         )
+        output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+        print(json.dumps(result,ensure_ascii=False))
         return result
 
 def run_all(wacz:Path,replay_html:Path,replay_assets:Path,output:Path,preferred_target:str|None=None,expected_text:str|None=None,allow_missing_resources:bool=False,expected_error_urls:set[str]|None=None):
@@ -179,9 +179,9 @@ def run_all(wacz:Path,replay_html:Path,replay_assets:Path,output:Path,preferred_
         "expectedOriginErrorsNotObserved":unobserved_expected_errors,
         "results":results,
     }
+    aggregate["allPassed"]=aggregate["allPassed"] and not unobserved_expected_errors
     output.write_text(json.dumps(aggregate,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(aggregate,ensure_ascii=False))
-    aggregate["allPassed"]=aggregate["allPassed"] and not unobserved_expected_errors
     if len(results)!=len(pages) or not aggregate["allPassed"]:
         raise SystemExit("Not every indexed HTML page passed ReplayWeb.page smoke testing; inspect per-page diagnostics and screenshots")
     return aggregate
