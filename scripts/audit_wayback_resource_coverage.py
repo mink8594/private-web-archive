@@ -105,7 +105,7 @@ def extract_references(kind,text):
     return set(ASSET_LITERAL_RE.findall(text))
 
 def parse_capture_time(value):
-    if not re.fullmatch(r"\\d{14}",str(value or "")): return None
+    if not re.fullmatch(r"\d{14}",str(value or "")): return None
     try: return datetime.strptime(value,"%Y%m%d%H%M%S").replace(tzinfo=timezone.utc)
     except ValueError: return None
 
