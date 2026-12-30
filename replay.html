@@ -113,7 +113,7 @@ button{cursor:pointer}
   const sel=document.getElementById('pageSelect');sel.replaceChildren();
   const active=meta(items[current]?.name),pages=[...new Set((active.pages||[]).filter(u=>typeof u==='string'&&u.startsWith(site)))].sort((a,b)=>a.localeCompare(b));
   const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=pages.length?'Podstrony tej migawki…':'Brak listy podstron';sel.append(placeholder);
-  pages.forEach(u=>{const o=document.createElement('option');o.value=u;try{o.textContent=new URL(u).pathname.replace(/^\\//,'')||'/';}catch(e){o.textContent=u;}o.title=u;sel.append(o);});
+  pages.forEach(u=>{const o=document.createElement('option');o.value=u;try{o.textContent=new URL(u).pathname.replace(/^\//,'')||'/';}catch(e){o.textContent=u;}o.title=u;sel.append(o);});
   sel.value=pages.includes(currentUrl)?currentUrl:'';
   sel.disabled=!pages.length;
  }
