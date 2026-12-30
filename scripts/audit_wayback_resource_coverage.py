@@ -85,14 +85,17 @@ def audit(report_path:Path,payload_dir:Path):
         if original: statuses[original].add(str(row.get("http_status","")))
     documents=[(row,document_kind(row)) for row in rows]
     documents=[(row,kind) for row,kind in documents if kind]
-    missing=[];known_not_found=[];other_errors=[];external=[]
+    missing=[];known_not_found=[];other_errors=[];external=[];invalid=[]
     same_origin_total=0
     for row,kind in documents:
         text=decode_payload(row,payload_dir)
         for ref in sorted(extract_references(kind,text)):
-            absolute=urljoin(row["original"],ref);parsed=urlsplit(absolute)
-            if parsed.scheme not in {"http","https"} or not parsed.hostname: continue
-            clean=absolute.split("#",1)[0]
+            try:
+                absolute=urljoin(row["original"],ref);parsed=urlsplit(absolute)
+                if parsed.scheme not in {"http","https"} or not parsed.hostname: continue
+                clean=absolute.split("#",1)[0]
+            except (TypeError,ValueError):
+                invalid.append({"page":row["original"],"resource":str(ref),"sourceType":kind});continue
             if parsed.hostname.lower() in HOSTS:
                 same_origin_total+=1
                 observed=statuses.get(clean,set())
@@ -112,7 +115,7 @@ def audit(report_path:Path,payload_dir:Path):
             keyed[key]=item
         return [keyed[k] for k in sorted(keyed)]
     missing_rows=unique(missing);not_found_rows=unique(known_not_found)
-    error_rows=unique(other_errors);external_rows=unique(external)
+    error_rows=unique(other_errors);external_rows=unique(external);invalid_rows=unique(invalid)
     return {
         "schemaVersion":3,
         "htmlPageCount":sum(1 for _,kind in documents if kind=="html"),
@@ -131,7 +134,9 @@ def audit(report_path:Path,payload_dir:Path):
         "otherErrorReferences":error_rows,
         "externalReferenceCount":len(external_rows),
         "externalReferences":external_rows,
-        "complete":not missing_rows and not error_rows,
+        "invalidReferenceCount":len(invalid_rows),
+        "invalidReferences":invalid_rows,
+        "complete":not missing_rows and not error_rows and not invalid_rows,
     }
 
 def main():
@@ -146,6 +151,7 @@ def main():
     if not result["complete"]:
         for item in result["missingReferences"]: print("MISSING",item["page"],"->",item["resource"])
         for item in result["otherErrorReferences"]: print("ORIGIN ERROR",item["page"],"->",item["resource"],item["statuses"])
+        for item in result["invalidReferences"]: print("INVALID",item["page"],"->",item["resource"])
         raise SystemExit(1)
 
 if __name__=="__main__": main()
