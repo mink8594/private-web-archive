@@ -128,4 +128,20 @@ class ResourceCoverageTests(unittest.TestCase):
             self.assertEqual(result["cssDocumentCount"],1)
             self.assertEqual(result["javascriptDocumentCount"],1)
 
+    def test_requires_asset_capture_within_referring_page_time_window(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);report=self.make_fixture(root,True)
+            with report.open(encoding="utf-8",newline="") as stream:
+                rows=list(csv.DictReader(stream,delimiter="\t"))
+            rows[1]["timestamp"]="20230831201304"
+            with report.open("w",encoding="utf-8",newline="") as stream:
+                writer=csv.DictWriter(stream,fieldnames=rows[0].keys(),delimiter="\t")
+                writer.writeheader();writer.writerows(rows)
+            strict=MOD.audit(report,root,max_delta_days=0)
+            relaxed=MOD.audit(report,root,max_delta_days=1)
+            self.assertEqual(strict["missingReferenceCount"],1)
+            self.assertFalse(strict["complete"])
+            self.assertEqual(relaxed["missingReferenceCount"],0)
+            self.assertTrue(relaxed["complete"])
+
 if __name__=="__main__":unittest.main(verbosity=2)
