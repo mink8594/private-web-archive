@@ -57,7 +57,7 @@ def build(report_path: Path, payload_dir: Path, output: Path):
             original_type = headers.get("x-archive-orig-content-type") or row.get("content_type") or "application/octet-stream"
             http_headers = [("Content-Type", original_type)]
             original_encoding = headers.get("x-archive-orig-content-encoding")
-            if not original_encoding and body.startswith(b"\\x1f\\x8b") and headers.get("content-encoding", "").lower() == "gzip":
+            if not original_encoding and body.startswith(b"\x1f\x8b") and headers.get("content-encoding", "").lower() == "gzip":
                 original_encoding = "gzip"
             if original_encoding:
                 http_headers.append(("Content-Encoding", original_encoding))
