@@ -8,6 +8,8 @@ on:
       - "replay.html"
       - "compare.html"
       - "scripts/build_archive_catalog.py"
+      - "scripts/audit_wacz_quality.py"
+      - "scripts/test_wacz_quality.py"
       - "scripts/test_archive_catalog.py"
       - "scripts/test_archive_frontend_syntax.py"
       - "README.md"
@@ -36,4 +38,5 @@ jobs:
         run: |
           python3 scripts/test_archive_ui.py
           python3 scripts/test_archive_catalog.py
+          python3 scripts/test_wacz_quality.py
           python3 scripts/test_archive_frontend_syntax.py
