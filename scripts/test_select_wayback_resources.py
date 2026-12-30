@@ -209,6 +209,6 @@ class SelectWaybackResourcesTests(unittest.TestCase):
             item=result["resources"][0]
             self.assertEqual(item["original"],target)
             self.assertEqual(item["capture_original"],source)
-            self.assertEqual(item["captureMethod"],"scheme-alias")
+            self.assertEqual(item["captureMethod"],"host-alias")
 
 if __name__=="__main__":unittest.main(verbosity=2)
