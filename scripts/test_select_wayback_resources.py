@@ -203,7 +203,7 @@ class SelectWaybackResourcesTests(unittest.TestCase):
                 {"page":"https://taniecerotycznygdansk.pl/index.htm","resource":target,"referringTimestamp":"20240304120000"}
             ]}),encoding="utf-8")
             with (root/"pages.tsv").open("w",encoding="utf-8",newline="") as stream:
-                writer=csv.DictWriter(stream,fieldnames=["label","timestamp","original"],delimiter="\\t")
+                writer=csv.DictWriter(stream,fieldnames=["label","timestamp","original"],delimiter="\t")
                 writer.writeheader();writer.writerow({"label":"page-0","timestamp":"20240304120000","original":"https://taniecerotycznygdansk.pl/index.htm"})
             result=MOD.select(root/"cdx.json",root/"coverage.json",root/"pages.tsv",1)
             item=result["resources"][0]
