@@ -29,6 +29,7 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("@media(max-width:1000px)", INDEX)
         self.assertIn("@media(max-width:700px)", INDEX)
         self.assertIn("@media(max-width:540px)", INDEX)
+        self.assertIn("@media(max-width:380px)", INDEX)
         self.assertNotIn(".day{min-height:39px}", INDEX)
         self.assertNotIn(".day{aspect-ratio:1/1;min-width:0;min-height:39px", INDEX)
 
@@ -46,6 +47,8 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("Kopia '+ordinal+' z '+sameDay.length", REPLAY)
         self.assertIn("e.key==='ArrowLeft'", REPLAY)
         self.assertIn("e.key==='ArrowRight'", REPLAY)
+        self.assertIn("flex-wrap:wrap", REPLAY)
+        self.assertIn("height:calc(100vh - 92px)", REPLAY)
 
     def test_timeline_has_accessible_month_controls_and_copy_counts(self):
         self.assertIn("document.createElement('button');el.type='button';el.className='month'", REPLAY)
