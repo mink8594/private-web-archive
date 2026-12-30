@@ -17,13 +17,17 @@
 .month-title{font-size:12px;font-weight:bold;text-align:center;text-transform:capitalize;margin:0 0 5px}
 .month-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
 .weekday{text-align:center;color:var(--muted);font-size:9px;padding:2px 0}
-.day{aspect-ratio:1/1;min-width:0;border:1px solid transparent;border-radius:3px;background:#f1f3f4;color:#9aa0a6;font-size:10px;padding:0}
+.day{position:relative;aspect-ratio:1/1;min-width:0;border:1px solid transparent;border-radius:3px;background:#f1f3f4;color:#9aa0a6;font-size:10px;padding:0}
+.day-count{position:absolute;right:1px;top:0;min-width:9px;padding:0 2px;border-radius:5px;background:#188038;color:#fff;font-size:7px;line-height:10px;font-weight:bold}
+.day.available{padding-top:2px}.day.available:focus-visible{outline:2px solid #1a73e8;outline-offset:1px}
+.day.selected{outline:2px solid #1a73e8;background:#d2e3fc;color:#174ea6}
 .day.available{background:#e6f4ea;color:var(--green);border-color:#c4e3ce;font-weight:bold;cursor:pointer}
 .day.available:hover{background:#d7f0df}.day.selected{outline:2px solid #1a73e8;background:#d2e3fc;color:#174ea6}
 @media(max-width:1000px){.year-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:700px){.year-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:540px){.year-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.month-days{gap:3px}.day{font-size:11px}}
-.legend,.notice,.meta{color:var(--muted);font-size:13px}.legend{display:flex;gap:8px;align-items:center;margin-top:12px}
+.legend,.notice,.meta{color:var(--muted);font-size:13px}
+.legend{flex-wrap:wrap}.day-count-legend{font-size:11px;color:var(--muted)}.legend{display:flex;gap:8px;align-items:center;margin-top:12px}
 .dot{width:11px;height:11px;border-radius:3px;background:#e6f4ea;border:1px solid #c4e3ce}
 .empty{text-align:center;padding:24px 10px;color:var(--muted)}
 .archive-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -39,7 +43,7 @@
 <section class="card">
  <div class="head"><button class="nav" id="prev" aria-label="Poprzedni rok">‹</button><div class="year-title" id="yearTitle">Ładowanie archiwów…</div><button class="nav" id="next" aria-label="Następny rok">›</button></div>
  <div class="year-grid" id="yearGrid"></div>
- <div class="legend"><span class="dot"></span>Dzień z dostępną migawką — kliknij, aby ją otworzyć.</div>
+ <div class="legend"><span class="dot"></span>Dzień z dostępną migawką — kliknij, aby ją otworzyć. <span class="day-count-legend">Mała liczba oznacza liczbę kopii z tego dnia.</span></div>
  <p class="notice">Widok obejmuje cały rok. Strzałkami przechodź między latami; zielone dni oznaczają dostępne migawki. Kliknięcie dnia od razu otwiera archiwum.</p>
  <div id="status" class="status" role="status">Pobieranie listy archiwów…</div>
 </section>
@@ -59,7 +63,7 @@ function render(){
  document.getElementById('prev').disabled=yearIndex===0;
  document.getElementById('next').disabled=yearIndex===years.length-1;
  const byDate=new Map();
- archives.filter(a=>a.date.startsWith(year+'-')).forEach(a=>{if(!byDate.has(a.date))byDate.set(a.date,a);});
+ archives.filter(a=>a.date.startsWith(year+'-')).forEach(a=>{if(!byDate.has(a.date))byDate.set(a.date,[]);byDate.get(a.date).push(a);});
  const weekdays=['Pn','Wt','Śr','Cz','Pt','So','Nd'];
  for(let m=1;m<=12;m++){
   const card=document.createElement('section');card.className='month-card';
@@ -71,10 +75,10 @@ function render(){
   const first=new Date(Date.UTC(Number(year),m-1,1)),count=new Date(Date.UTC(Number(year),m,0)).getUTCDate(),offset=(first.getUTCDay()+6)%7;
   for(let i=0;i<offset;i++)days.append(document.createElement('span'));
   for(let d=1;d<=count;d++){
-   const date=year+'-'+pad(m)+'-'+pad(d),a=byDate.get(date),b=document.createElement('button');
-   b.type='button';b.className='day'+(a?' available':'')+(date===selected?' selected':'');b.textContent=d;b.disabled=!a;
-   b.setAttribute('aria-label',(a?'Otwórz migawkę ':'Brak migawki ')+date);
-   if(a)b.addEventListener('click',()=>choose(a));
+   const date=year+'-'+pad(m)+'-'+pad(d),copies=byDate.get(date)||[],a=copies[0],b=document.createElement('button');
+   b.type='button';b.className='day'+(copies.length?' available':'')+(date===selected?' selected':'');b.textContent=d;b.disabled=!copies.length;
+   b.setAttribute('aria-label',copies.length?'Otwórz najnowszą migawkę z '+date+'. Liczba kopii: '+copies.length:'Brak migawki '+date);
+   if(copies.length){b.title=date+' — '+copies.length+(copies.length===1?' kopia':' kopie/kopii');if(copies.length>1){const badge=document.createElement('span');badge.className='day-count';badge.textContent=copies.length>99?'99+':copies.length;badge.setAttribute('aria-hidden','true');b.append(badge);}b.addEventListener('click',()=>choose(a));}
    days.append(b);
   }
   card.append(days);grid.append(card);
@@ -97,7 +101,9 @@ async function load(){
   archives.sort((a,b)=>b.date.localeCompare(a.date)||version(b.name)-version(a.name)||Number(b.size||0)-Number(a.size||0)||b.name.localeCompare(a.name));
   years=[...new Set(archives.map(a=>a.date.slice(0,4)))].sort();
   yearIndex=Math.max(0,years.length-1);
-  statusEl.textContent=archives.length?'Znaleziono '+archives.length+' migawek.':'Repozytorium nie zawiera jeszcze opublikowanych migawek.';
+  const uniqueDays=new Set(archives.map(a=>a.date)).size;
+  const latest=archives[0]?.date;
+  statusEl.textContent=archives.length?'Znaleziono '+archives.length+' migawek z '+uniqueDays+' dni. Najnowsza migawka: '+latest+'.':'Repozytorium nie zawiera jeszcze opublikowanych migawek.';
   render();
  }catch(e){statusEl.className='status error';statusEl.textContent='Nie udało się pobrać listy archiwów: '+e.message+'. Odśwież stronę za chwilę.';title.textContent='Błąd ładowania';}
 }
