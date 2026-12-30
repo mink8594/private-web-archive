@@ -44,25 +44,36 @@ jobs:
           python scripts/test_resolve_archive_rebase.py
 
       - name: Fetch current CDX metadata (read-only)
+        id: cdx
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/cdx-source"
+          mkdir -p "$RUNNER_TEMP/cdx-source" "$RUNNER_TEMP/wayback-staging"
           URL="https://web.archive.org/cdx/search/cdx?url=taniecerotycznygdansk.pl&matchType=domain&output=json&fl=timestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=50000"
-          curl --silent --show-error --fail --location \
+          status="$(curl --silent --show-error --location \
             --connect-timeout 20 --max-time 120 \
             -A "KopiaStronyResearch/1.0 (read-only CDX metadata)" \
-            "$URL" -o "$RUNNER_TEMP/cdx-source/cdx.json"
-          test -s "$RUNNER_TEMP/cdx-source/cdx.json"
+            -o "$RUNNER_TEMP/cdx-source/cdx.json" -w '%{http_code}' "$URL" || true)"
+          printf '%s\n' "$status" > "$RUNNER_TEMP/wayback-staging/cdx-http-status.txt"
+          if [ "$status" != "200" ] || [ ! -s "$RUNNER_TEMP/cdx-source/cdx.json" ]; then
+            printf '{"available":false,"httpStatus":"%s","reason":"CDX endpoint unavailable; no candidate manifest generated"}\n' "$status" \
+              > "$RUNNER_TEMP/wayback-staging/cdx-fetch-status.json"
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "CDX metadata unavailable (HTTP $status); continuing safe diagnostics."
+            exit 0
+          fi
           python - "$RUNNER_TEMP/cdx-source/cdx.json" <<'PY'
           import json,sys
           data=json.load(open(sys.argv[1],encoding="utf-8"))
-          if not isinstance(data,list) or not data or data[0] != ["timestamp","original","mimetype","statuscode","digest","length"]:
+          expected=["timestamp","original","mimetype","statuscode","digest","length"]
+          if not isinstance(data,list) or not data or data[0] != expected:
               raise SystemExit("Unexpected CDX JSON schema; refusing to build manifest")
           print(f"CDX rows: {len(data)-1}")
           PY
+          echo "available=true" >> "$GITHUB_OUTPUT"
 
       - name: Build candidate manifest (metadata only)
+        if: steps.cdx.outputs.available == 'true'
         run: |
           set -euo pipefail
           python scripts/wayback_staging.py \
