@@ -120,6 +120,7 @@ jobs:
           set -euo pipefail
           OUT="$RUNNER_TEMP/wayback-staging/commoncrawl"
           mkdir -p "$OUT"
+          python -m pip install --disable-pip-version-check requests
           python - "$OUT" <<'PY'
           import base64,hashlib,io,json,sys,time
           from pathlib import Path
@@ -177,7 +178,7 @@ jobs:
                 entry["payloadBytes"]=len(payload)
                 entry["computedDigest"]=digest
                 if target!=url: entry["errors"].append("warc-target-uri-mismatch")
-                if not warc_date or warc_date.replace("-","").replace(":","").replace("T","").replace("Z","")[:14]!=stamp:
+                if not warc_date or datetime.fromisoformat(warc_date.replace("Z","+00:00")).strftime("%Y%m%d%H%M%S")!=stamp:
                   entry["errors"].append("warc-date-mismatch")
                 if digest!=rec.get("digest"): entry["errors"].append("commoncrawl-digest-mismatch")
                 if not entry["errors"]:
