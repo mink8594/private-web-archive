@@ -39,7 +39,7 @@ class BuildWaybackWarcTests(unittest.TestCase):
             )
             digest=base64.b32encode(hashlib.sha1(body).digest()).decode().rstrip("=")
             with (root/"report.tsv").open("w",encoding="utf-8",newline="") as f:
-                w=csv.DictWriter(f,fieldnames=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result","mimetype"],delimiter="\\t")
+                w=csv.DictWriter(f,fieldnames=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result","mimetype"],delimiter="\t")
                 w.writeheader();w.writerow({"label":"root","timestamp":"20240304114339","original":"https://taniecerotycznygdansk.pl/","expected_digest":digest,"http_status":"200","content_type":"text/html","memento_datetime":"Mon, 04 Mar 2024 11:43:39 GMT","mimetype":"text/html"})
             output=root/"compressed.warc.gz"
             MOD.build(root/"report.tsv",root,output)
@@ -58,7 +58,7 @@ class BuildWaybackWarcTests(unittest.TestCase):
             )
             digest=base64.b32encode(hashlib.sha1(body).digest()).decode().rstrip("=")
             with (root/"report.tsv").open("w",encoding="utf-8",newline="") as f:
-                w=csv.DictWriter(f,fieldnames=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result","mimetype"],delimiter="\\t")
+                w=csv.DictWriter(f,fieldnames=["label","timestamp","original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result","mimetype"],delimiter="\t")
                 w.writeheader();w.writerow({"label":"root","timestamp":"20240304114339","original":"https://taniecerotycznygdansk.pl/logo.gif","expected_digest":digest,"http_status":"200","content_type":"image/gif","memento_datetime":"Mon, 04 Mar 2024 11:43:39 GMT","mimetype":"image/gif"})
             output=root/"asset.warc.gz"
             result=MOD.build(root/"report.tsv",root,output)
