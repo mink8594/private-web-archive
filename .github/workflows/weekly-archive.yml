@@ -256,7 +256,9 @@ jobs:
           import json,os,sys
           from pathlib import Path
           archive=Path(sys.argv[1])
-          Path(sys.argv[2]).write_text(json.dumps([{"name":archive.name,"size":archive.stat().st_size}]),encoding="utf-8")
+          date=os.environ["ARCHIVE_DATE"]
+          crawl_id=f"taniecerotycznygdansk-{date}-{os.environ['GITHUB_RUN_NUMBER']}"
+          Path(sys.argv[2]).write_text(json.dumps([{"name":archive.name,"size":archive.stat().st_size,"crawlId":crawl_id}]),encoding="utf-8")
           PY
           python3 scripts/audit_wacz_quality.py --archives "$RUNNER_TEMP" --index "$QUALITY_INDEX" --output "$RUNNER_TEMP/wacz-quality.json"
           python3 - "$RUNNER_TEMP/wacz-quality.json" "$AUDIT" <<'PY'
