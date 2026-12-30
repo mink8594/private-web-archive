@@ -504,10 +504,8 @@ jobs:
               stage=root/day;summary_path=stage/"acquisition-summary.json"
               if not summary_path.is_file():
                   outcome=os.environ.get(step_name,"unknown")
-                  if outcome in {"failure","cancelled","skipped"}:
-                      print(f"{day}: final candidate gate skipped because acquisition step outcome was {outcome}")
-                      continue
-                  failures.append(f"{day}: acquisition summary missing despite successful acquisition step");continue
+                  failures.append(f"{day}: acquisition summary missing (step outcome: {outcome})")
+                  continue
               summary=json.load(open(summary_path,encoding="utf-8"))
               if summary.get("pageCount")!=expected_pages:
                   failures.append(f"{day}: expected {expected_pages} pages, got {summary.get('pageCount')}")
