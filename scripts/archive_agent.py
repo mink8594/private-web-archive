@@ -65,27 +65,43 @@ def verify_published():
     resources={r.get("name"):r for r in manifest.get("resources",[]) if isinstance(r,dict)}
     if not items or not resources:
         raise RuntimeError("archive index or MultiWACZ resource list is empty")
+
+    indexed={}
     for item in items:
         name=item.get("name")
+        if not isinstance(name,str) or Path(name).name != name or not name.endswith(".wacz"):
+            raise RuntimeError(f"invalid archive index entry: {name!r}")
         path=Path("archives")/name
-        r=resources.get(name)
-        if not path.is_file() or not r:
-            raise RuntimeError(f"archive missing from disk or MultiWACZ: {name}")
-        digest=hashlib.sha256(path.read_bytes()).hexdigest()
-        if digest != r.get("hash") or path.stat().st_size != int(r.get("size",-1)):
-            raise RuntimeError(f"hash/size mismatch in MultiWACZ: {name}")
-        if (not isinstance(r.get("crawlId"),str) or not r["crawlId"] or
-            r["crawlId"].startswith("/") or re.match(r"^[A-Za-z]:[\\\\/]",r["crawlId"])):
-            raise RuntimeError(f"crawlId is missing or is a local filesystem path in MultiWACZ: {name}")
+        if not path.is_file():
+            raise RuntimeError(f"indexed archive is missing from disk: {name}")
+        size=path.stat().st_size
+        if size <= 0 or (item.get("size") is not None and size != int(item["size"])):
+            raise RuntimeError(f"indexed archive size mismatch: {name}")
         with zipfile.ZipFile(path) as zf:
             bad=zf.testzip()
             if bad:
                 raise RuntimeError(f"corrupt WACZ {name}: {bad}")
             if "datapackage.json" not in zf.namelist():
                 raise RuntimeError(f"datapackage.json missing in {name}")
+        indexed[name]=path
+
+    # In SAFE REPLAY mode the manifest intentionally contains only the current
+    # standalone WACZ. Historical standalone WACZ files remain indexed and
+    # independently validated; they are not required to be MultiWACZ resources.
+    for name,r in resources.items():
+        path=indexed.get(name)
+        if path is None:
+            raise RuntimeError(f"MultiWACZ resource is not present in archive index: {name}")
+        digest=hashlib.sha256(path.read_bytes()).hexdigest()
+        if digest != r.get("hash") or path.stat().st_size != int(r.get("size",-1)):
+            raise RuntimeError(f"hash/size mismatch in MultiWACZ: {name}")
+        crawl_id=r.get("crawlId")
+        if (not isinstance(crawl_id,str) or not crawl_id or crawl_id.startswith("/") or
+            re.match(r"^[A-Za-z]:[\\\\/]",crawl_id)):
+            raise RuntimeError(f"crawlId is missing or is a local filesystem path in MultiWACZ: {name}")
     if not Path("replay.html").is_file() or not Path("index.html").is_file():
         raise RuntimeError("archive viewer entry points are missing")
-    print(f"Verified {len(items)} indexed WACZ files and {len(resources)} MultiWACZ resources.")
+    print(f"Verified {len(indexed)} indexed standalone WACZ files and {len(resources)} current manifest resources.")
 
 def main():
     s=load()
