@@ -6,7 +6,14 @@ from pathlib import Path
 def build(archives, index_path, quality_path, output_dir):
     index=json.loads(index_path.read_text(encoding="utf-8"))
     quality=json.loads(quality_path.read_text(encoding="utf-8"))
-    indexed={x["name"]:x for x in index if isinstance(x,dict) and x.get("name")}
+    if not isinstance(index,list):
+        raise ValueError("archive index must be a JSON array")
+    indexed={}
+    for item in index:
+        name=item.get("name") if isinstance(item,dict) else None
+        if not isinstance(name,str) or Path(name).name!=name or not name.endswith(".wacz"):
+            raise ValueError(f"invalid archive index entry: {item!r}")
+        indexed[name]=item
     snapshots={x["name"]:x for x in quality.get("snapshots",[]) if x.get("name")}
     hashes={}
     for name in indexed:
@@ -37,11 +44,14 @@ def build(archives, index_path, quality_path, output_dir):
             visiting.add(dep)
             dep_meta=snapshots.get(dep,{})
             child=dep_meta.get("declaredDependencies") or []
-            child_names=[]
+            child_names=set()
             for item in child:
                 child_name=item if isinstance(item,str) else (item.get("filename") or item.get("name") if isinstance(item,dict) else None)
-                if child_name and child_name!=dep: child_names.append(child_name)
-            if not child_names: child_names=list((dep_meta.get("revisitResolution") or {}).get("externalSources") or [])
+                if child_name and child_name!=dep: child_names.add(child_name)
+            child_names.update(
+                child_name for child_name in ((dep_meta.get("revisitResolution") or {}).get("externalSources") or [])
+                if isinstance(child_name,str) and child_name!=dep
+            )
             for child_name in child_names: visit(child_name)
             visiting.remove(dep);visited.add(dep);ordered.append(dep)
         for dep in deps: visit(dep)
@@ -54,15 +64,26 @@ def build(archives, index_path, quality_path, output_dir):
         resource_names=[name]+ordered
         resources=[]
         for resource_name in resource_names:
-            info=indexed[resource_name];path=archives/resource_name
+            path=archives/resource_name
             digest=hashes[resource_name]
+            dep_meta=snapshots.get(resource_name,{})
+            crawl_id=dep_meta.get("crawlId")
+            if not crawl_id:
+                crawl_ids=dep_meta.get("crawlIds") or []
+                crawl_id=next((value for value in crawl_ids if isinstance(value,str) and value.strip()),None)
+            if not isinstance(crawl_id,str) or not crawl_id.strip() or crawl_id.startswith("/") or " " in crawl_id:
+                errors.append("missing-or-invalid-crawl-id:"+resource_name)
+                continue
             resources.append({
                 "name":resource_name,
                 "path":"../"+resource_name,
                 "hash":digest,
                 "size":path.stat().st_size,
-                "crawlId":(snapshots.get(resource_name,{}).get("crawlId") or ((snapshots.get(resource_name,{}).get("crawlIds") or [resource_name.rsplit(".",1)[0]])[0]))
+                "crawlId":crawl_id
             })
+        if errors:
+            print(f"SKIP {name}: {'; '.join(sorted(set(errors)))}")
+            continue
         manifest={
             "profile":"multi-wacz-package",
             "id":"replay-"+name.removesuffix(".wacz"),
