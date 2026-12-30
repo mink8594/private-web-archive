@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Static regression checks for the public archive calendar and replay UI."""
+from pathlib import Path
+import re
+import unittest
+
+ROOT=Path(__file__).resolve().parents[1]
+INDEX=(ROOT/"index.html").read_text(encoding="utf-8")
+REPLAY=(ROOT/"replay.html").read_text(encoding="utf-8")
+README=(ROOT/"README.md").read_text(encoding="utf-8")
+
+class ArchiveUITests(unittest.TestCase):
+    def test_calendar_has_no_removed_address_bar_references(self):
+        self.assertNotIn('id="homeUrl"', INDEX)
+        self.assertNotIn("getElementById('homeUrl')", INDEX)
+        self.assertNotIn("homeGo", INDEX)
+
+    def test_calendar_day_opens_default_grafik_snapshot(self):
+        self.assertIn("https://taniecerotycznygdansk.pl/grafik.htm", INDEX)
+        self.assertIn("window.location.href=replayLink(a,url)", INDEX)
+
+    def test_compact_calendar_layout_is_responsive(self):
+        self.assertIn("grid-template-columns:repeat(6,minmax(0,1fr))", INDEX)
+        self.assertIn("@media(max-width:1000px)", INDEX)
+        self.assertIn("@media(max-width:700px)", INDEX)
+        self.assertIn("@media(max-width:540px)", INDEX)
+        self.assertNotRegex(INDEX, r"@media\(max-width:600px\)[^}]*\.day\{[^}]*min-height:39px")
+
+    def test_replay_has_calendar_return_link_and_full_viewport(self):
+        self.assertIn('id="archiveHome"', REPLAY)
+        self.assertIn('id="viewerHost"', REPLAY)
+        self.assertIn("height:calc(100vh - 71px)", REPLAY)
+
+    def test_timeline_has_one_marker_per_archived_copy(self):
+        self.assertIn("monthItems.forEach(()=>{const bar=document.createElement('span');bar.className='month-copy';el.append(bar);});", REPLAY)
+        self.assertIn("monthItems.length+' '", REPLAY)
+
+    def test_readme_matches_removed_home_address_bar(self):
+        self.assertNotIn("Strona główna ma pasek adresu i przycisk Go", README)
+        self.assertNotIn("Po kliknięciu Go na stronie głównej", README)
+
+if __name__=="__main__":
+    unittest.main(verbosity=2)
