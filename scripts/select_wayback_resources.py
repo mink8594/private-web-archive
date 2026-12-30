@@ -156,14 +156,15 @@ def select(cdx_path:Path,coverage_path:Path,pages_report:Path,max_delta_days:int
                     capture_parts=urlsplit(best["captureOriginal"])
                     if best["revisit"]:
                         capture_method="revisit"
-                    elif target_parts.hostname!=capture_parts.hostname and target_parts.scheme!=capture_parts.scheme:
-                        capture_method="scheme+host-alias"
-                    elif target_parts.hostname!=capture_parts.hostname:
-                        capture_method="host-alias"
-                    elif target_parts.scheme!=capture_parts.scheme:
-                        capture_method="scheme-alias"
                     else:
-                        capture_method="exact"
+                        alias_kinds=[]
+                        if target_parts.scheme!=capture_parts.scheme:
+                            alias_kinds.append("scheme")
+                        if target_parts.hostname!=capture_parts.hostname:
+                            alias_kinds.append("host")
+                        if target_parts.path!=capture_parts.path:
+                            alias_kinds.append("extension-case")
+                        capture_method="+".join(alias_kinds)+"-alias" if alias_kinds else "exact"
                     chosen[key]={
                         "timestamp":best["timestamp"],
                         "original":url,
