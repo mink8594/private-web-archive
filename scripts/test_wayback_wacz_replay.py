@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Browser smoke test for an isolated WACZ using the project's ReplayWeb.page UI."""
 from __future__ import annotations
-import argparse, json, re, shutil, socket, subprocess, sys, tempfile, time, zipfile
+import argparse, csv, json, re, shutil, socket, subprocess, sys, tempfile, time, zipfile
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 from playwright.sync_api import sync_playwright
@@ -11,7 +11,8 @@ def read_pages(wacz: Path):
         rows=[json.loads(line) for line in archive.read("pages/pages.jsonl").decode("utf-8").splitlines() if line.strip()]
     return [row["url"] for row in rows if isinstance(row,dict) and isinstance(row.get("url"),str)]
 
-def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target_url: str|None=None, expected_text: str|None=None, allow_missing_resources: bool=False):
+def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target_url: str|None=None, expected_text: str|None=None, allow_missing_resources: bool=False, expected_error_urls: set[str]|None=None):
+    expected_error_urls=expected_error_urls or set()
     pages=read_pages(wacz)
     if not pages:
         raise SystemExit("WACZ has no indexed HTML pages")
@@ -98,6 +99,8 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
             server.terminate()
             try:server.wait(timeout=5)
             except subprocess.TimeoutExpired:server.kill()
+        expected_resource_failures=[x for x in resource_failures if x["url"] in expected_error_urls]
+        unexpected_resource_failures=[x for x in resource_failures if x["url"] not in expected_error_urls]
         result={
             "loaded":bool(rendered_text),
             "targetUrl":target,
@@ -109,7 +112,8 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
             "viewerStatus":status,
             "pageErrors":page_errors[:30],
             "localHttpFailures":local_http_failures[:30],
-            "archivedResourceFailures":resource_failures[:30],
+            "archivedResourceFailures":unexpected_resource_failures[:30],
+            "expectedOriginErrors":expected_resource_failures[:30],
             "externalResourceFailures":external_resource_failures[:30],
         }
         output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
@@ -122,11 +126,11 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
             raise SystemExit("Replay UI incorrectly reports an indexed page as missing")
         if local_http_failures:
             raise SystemExit("ReplayWeb.page runtime or archive API returned local HTTP errors")
-        if resource_failures and not allow_missing_resources:
-            raise SystemExit("Replay contains missing/error responses for same-origin archived resources")
+        if unexpected_resource_failures and not allow_missing_resources:
+            raise SystemExit("Replay contains unexpected missing/error responses for same-origin archived resources")
         return result
 
-def run_all(wacz:Path,replay_html:Path,replay_assets:Path,output:Path,preferred_target:str|None=None,expected_text:str|None=None,allow_missing_resources:bool=False):
+def run_all(wacz:Path,replay_html:Path,replay_assets:Path,output:Path,preferred_target:str|None=None,expected_text:str|None=None,allow_missing_resources:bool=False,expected_error_urls:set[str]|None=None):
     pages=read_pages(wacz)
     targets=([preferred_target] if preferred_target in pages else [])+[url for url in pages if url!=preferred_target]
     results=[]
@@ -134,7 +138,7 @@ def run_all(wacz:Path,replay_html:Path,replay_assets:Path,output:Path,preferred_
         suffix=urlsplit(target).path.strip("/").replace("/","-") or "root"
         page_output=output.with_name(f"{output.stem}-{suffix}.json")
         expected=expected_text if target==preferred_target else None
-        results.append(run(wacz,replay_html,replay_assets,page_output,target,expected,allow_missing_resources))
+        results.append(run(wacz,replay_html,replay_assets,page_output,target,expected,allow_missing_resources,expected_error_urls))
     aggregate={"pageCount":len(results),"allLoaded":all(x["loaded"] for x in results),"results":results}
     output.write_text(json.dumps(aggregate,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(aggregate,ensure_ascii=False))
@@ -152,11 +156,21 @@ def main():
     parser.add_argument("--expected-text")
     parser.add_argument("--allow-missing-resources",action="store_true")
     parser.add_argument("--single-page",action="store_true")
+    parser.add_argument("--report",type=Path)
     args=parser.parse_args()
+    expected_errors=set()
+    if args.report:
+        with args.report.open(encoding="utf-8",newline="") as stream:
+            for row in csv.DictReader(stream,delimiter="\\t"):
+                try:
+                    if int(row.get("http_status","0"))>=400:
+                        expected_errors.add(row["original"])
+                except (TypeError,ValueError,KeyError):
+                    raise SystemExit("Invalid report row while loading expected origin HTTP errors")
     if args.single_page:
-        run(args.wacz,args.replay_html,args.replay_assets,args.output,args.target_url,args.expected_text,args.allow_missing_resources)
+        run(args.wacz,args.replay_html,args.replay_assets,args.output,args.target_url,args.expected_text,args.allow_missing_resources,expected_errors)
     else:
-        run_all(args.wacz,args.replay_html,args.replay_assets,args.output,args.target_url,args.expected_text,args.allow_missing_resources)
+        run_all(args.wacz,args.replay_html,args.replay_assets,args.output,args.target_url,args.expected_text,args.allow_missing_resources,expected_errors)
 
 if __name__=="__main__":
     main()
