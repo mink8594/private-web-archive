@@ -43,7 +43,7 @@ def validate(report_path: Path, payload_dir: Path):
             if "x-archive-redirect-reason:" in headers:
                 errors.append("wayback-fallback-redirect")
             import re
-            origin_status = re.search(r"(?im)^x-archive-orig-status:\\s*(\\d{3})", headers)
+            origin_status = re.search(r"(?im)^x-archive-orig-status:\s*(\d{3})", headers)
             if origin_status and origin_status.group(1) != status:
                 errors.append("origin-status-mismatch")
             elif status != "200" and not origin_status:
