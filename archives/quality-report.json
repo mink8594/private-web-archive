@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-30T13:40:15Z",
+  "generatedAt": "2026-12-30T13:43:13Z",
   "snapshotCount": 12,
   "healthyCount": 12,
   "warningCount": 12,
@@ -298,6 +298,7 @@
       "cdxjFiles": 0,
       "errors": [],
       "warnings": [
+        "fewer-http-responses-than-page-records",
         "missing-cdxj"
       ],
       "extraPagesFile": true,
