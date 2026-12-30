@@ -151,6 +151,7 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
         print(json.dumps(result,ensure_ascii=False))
         result["passed"]=(
             result["loaded"]
+            and bool(frame_title)
             and viewer_url==target
             and "nie występuje" not in status.casefold()
             and not local_http_failures
