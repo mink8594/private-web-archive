@@ -152,7 +152,7 @@ jobs:
             --summary "$STAGE/warc-summary.json" \
             --pages-output "$STAGE/pages.jsonl"
           python -m pip install --disable-pip-version-check "setuptools<81" "wacz>=0.4,<0.5"
-          wacz create --pages "$STAGE/pages.jsonl" --copy-pages \
+          wacz create --pages "$STAGE/pages.jsonl" \
             --title "Wayback verified-payload proof (not a complete snapshot)" \
             --desc "Two exact CDX-verified pages only; isolated packaging test, not for publication." \
             -o "$STAGE/proof.wacz" "$STAGE/proof.warc.gz"
