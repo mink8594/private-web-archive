@@ -62,13 +62,15 @@ replay-web-page{display:block;width:100%;height:100%;min-height:0}
   if(!items.length)throw new Error('Katalog nie zawiera metadanych stron WACZ');
   const l=params.get('left'),r=params.get('right');fill(left,l);fill(right,r||items[0].name);
   if(left.value===right.value&&items.length>1)right.value=items[1].name;
-  update();left.onchange=update;right.onchange=update;
+  update();left.onchange=()=>{update();remember();};right.onchange=()=>{update();remember();};
   document.getElementById('go').onclick=()=>{update();};
   document.getElementById('pageSelect').onchange=()=>{if(document.getElementById('pageSelect').value){url.value=document.getElementById('pageSelect').value;update();}};
   document.getElementById('swap').onclick=()=>{const v=left.value;left.value=right.value;right.value=v;update();};
-  const rememberedLeft=localStorage.getItem('archive-compare-left'),rememberedRight=localStorage.getItem('archive-compare-right');
+  let rememberedLeft='',rememberedRight='',rememberedUrl='';try{rememberedLeft=localStorage.getItem('archive-compare-left')||'';rememberedRight=localStorage.getItem('archive-compare-right')||'';rememberedUrl=localStorage.getItem('archive-compare-url')||'';}catch(e){}
   if(!l&&rememberedLeft&&items.some(x=>x.name===rememberedLeft))left.value=rememberedLeft;
   if(!r&&rememberedRight&&items.some(x=>x.name===rememberedRight))right.value=rememberedRight;
+  if(!params.get('url')&&rememberedUrl.startsWith(site))url.value=rememberedUrl;
+  update();
   const remember=()=>{try{localStorage.setItem('archive-compare-left',left.value);localStorage.setItem('archive-compare-right',right.value);localStorage.setItem('archive-compare-url',url.value);}catch(e){}};
   left.addEventListener('change',remember);right.addEventListener('change',remember);
   document.getElementById('viewMode').onclick=()=>{const slider=!main.classList.contains('slider-mode');main.classList.toggle('slider-mode',slider);document.getElementById('viewMode').textContent=slider?'Dwie kolumny':'Suwak';revealLabel.hidden=!slider;};
