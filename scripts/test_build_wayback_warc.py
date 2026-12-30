@@ -9,7 +9,7 @@ class BuildWaybackWarcTests(unittest.TestCase):
     def make_payload(self,root,redirect=False):
         body=b"<html><title>Fixture</title></html>"
         (root/"root.body").write_bytes(body)
-        hdr="HTTP/2 200 OK\r\ncontent-type: text/html\r\nx-archive-orig-content-type: text/html; charset=windows-1250\r\nx-archive-orig-date: Mon, 04 Mar 2024 11:43:39 GMT\r\n\r\n"
+        hdr="HTTP/2 200 OK\r\ncontent-type: text/html\r\nx-archive-orig-content-type: text/html; charset=windows-1250\r\nx-archive-orig-status: 200 OK\r\nmemento-datetime: Mon, 04 Mar 2024 11:43:39 GMT\r\nx-archive-orig-date: Mon, 04 Mar 2024 11:43:39 GMT\r\n\r\n"
         if redirect: hdr="HTTP/2 302 Found\r\nx-archive-redirect-reason: found capture\r\n\r\n"+hdr
         (root/"root.headers").write_text(hdr,encoding="latin-1")
         digest=base64.b32encode(hashlib.sha1(body).digest()).decode().rstrip("=")
@@ -34,7 +34,7 @@ class BuildWaybackWarcTests(unittest.TestCase):
             body=gzip.compress(b"<html>compressed</html>")
             (root/"root.body").write_bytes(body)
             (root/"root.headers").write_text(
-                "HTTP/2 200 OK\r\ncontent-type: text/html\r\ncontent-encoding: gzip\r\nx-archive-orig-content-type: text/html\r\n\r\n",
+                "HTTP/2 200 OK\r\ncontent-type: text/html\r\ncontent-encoding: gzip\r\nx-archive-orig-content-type: text/html\r\nx-archive-orig-status: 200 OK\r\nmemento-datetime: Mon, 04 Mar 2024 11:43:39 GMT\r\n\r\n",
                 encoding="latin-1",
             )
             digest=base64.b32encode(hashlib.sha1(body).digest()).decode().rstrip("=")
@@ -53,7 +53,7 @@ class BuildWaybackWarcTests(unittest.TestCase):
             body=b"GIF89a fixture bytes"
             (root/"root.body").write_bytes(body)
             (root/"root.headers").write_text(
-                "HTTP/2 200 OK\r\ncontent-type: image/gif\r\nx-archive-orig-content-type: image/gif\r\n\r\n",
+                "HTTP/2 200 OK\r\ncontent-type: image/gif\r\nx-archive-orig-content-type: image/gif\r\nx-archive-orig-status: 200 OK\r\nmemento-datetime: Mon, 04 Mar 2024 11:43:39 GMT\r\n\r\n",
                 encoding="latin-1",
             )
             digest=base64.b32encode(hashlib.sha1(body).digest()).decode().rstrip("=")
@@ -74,7 +74,7 @@ class BuildWaybackWarcTests(unittest.TestCase):
             body=b"<html><title>Not Found</title></html>"
             (root/"root.body").write_bytes(body)
             (root/"root.headers").write_text(
-                "HTTP/2 404 Not Found\r\ncontent-type: text/html\r\n\r\n",
+                "HTTP/2 200 OK\r\ncontent-type: text/html\r\nx-archive-orig-content-type: text/html\r\nx-archive-orig-status: 404 Not Found\r\nmemento-datetime: Mon, 04 Mar 2024 11:43:39 GMT\r\n\r\n",
                 encoding="latin-1",
             )
             digest=base64.b32encode(hashlib.sha1(body).digest()).decode().rstrip("=")
