@@ -105,7 +105,11 @@ def inspect(path):
                     result["packageId"]=package.get("id")
                     result["crawlId"]=package.get("crawlId")
                     if result["crawlId"]:
-                        result["crawlIds"]=[result["crawlId"]]
+                        if not valid_crawl_id(result["crawlId"]):
+                            result["errors"].append("invalid-datapackage-crawlId")
+                            result["crawlId"]=None
+                        else:
+                            result["crawlIds"]=[result["crawlId"]]
                     relation=package.get("relation") or {}
                     requires=relation.get("requires",[]) if isinstance(relation,dict) else []
                     result["declaredDependencies"]=requires if isinstance(requires,list) else []
