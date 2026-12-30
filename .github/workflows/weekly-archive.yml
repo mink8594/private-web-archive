@@ -110,7 +110,8 @@ jobs:
           python3 scripts/test_archive_agent.py
           python3 scripts/test_resolve_archive_rebase.py
           python3 scripts/test_archive_ui.py
-          python3 -m py_compile scripts/resolve_archive_rebase.py
+          python3 scripts/test_verify_wacz_page_coverage.py
+          python3 -m py_compile scripts/resolve_archive_rebase.py scripts/verify_wacz_page_coverage.py
 
       - name: Check website and create WACZ
         id: capture
@@ -204,8 +205,20 @@ jobs:
               --collection "taniecerotycznygdansk-$DATE"
             sleep 10
           done
-          # Missing pages are reported but do not block publication.
+          # Fail closed: unresolved pages must not become a published snapshot.
           python3 scripts/audit_archive.py "$COLLECTION" --output "$AUDIT" --retry-list "$RETRY_LIST"
+          python3 - "$AUDIT" <<'PY'
+          import json,sys
+          report=json.load(open(sys.argv[1],encoding="utf-8"))
+          missing=report.get("retryable_missing_count",0)
+          if missing or not report.get("complete"):
+              for item in report.get("unresolved",[]):
+                  print("UNRESOLVED PAGE:",item.get("url"),"—",item.get("reason"))
+              raise SystemExit(f"Refusing publication: {missing} retryable page(s) remain after bounded retries.")
+          if report.get("permanent_skip_count",0):
+              print(f"WARNING: {report['permanent_skip_count']} permanent exclusions are documented; they were not retried.")
+          print(f"Page audit passed: {report['captured_count']} captured pages; no retryable omissions.")
+          PY
           cp "$AUDIT" "$RUNNER_TEMP/page-audit-$DATE.json"
           echo "audit_discovered=$(python3 -c 'import json;print(json.load(open("page-audit.json"))["discovered_count"])')" >> "$GITHUB_OUTPUT"
           echo "audit_unresolved=$(python3 -c 'import json;print(json.load(open("page-audit.json"))["retryable_missing_count"])')" >> "$GITHUB_OUTPUT"
@@ -232,6 +245,7 @@ jobs:
               raise SystemExit(f"WACZ size outside safe GitHub limit: {size} bytes")
           print(f"Validated WACZ: {size} bytes")
           PY
+          python3 scripts/verify_wacz_page_coverage.py "$TARGET" --audit "$AUDIT"
           echo "path=$TARGET" >> "$GITHUB_OUTPUT"
           echo "date=$DATE" >> "$GITHUB_OUTPUT"
           echo "size=$(stat -c%s "$TARGET")" >> "$GITHUB_OUTPUT"
