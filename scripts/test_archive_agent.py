@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Regression tests for standalone archive recovery verification."""
+import importlib.util
+import json
+import os
+import tempfile
+import zipfile
+from pathlib import Path
+
+os.environ.setdefault("GITHUB_REPOSITORY", "mink8594/private-web-archive")
+spec = importlib.util.spec_from_file_location("archive_agent", Path(__file__).with_name("archive_agent.py"))
+agent = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(agent)
+
+
+def make_wacz(path):
+    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("datapackage.json", json.dumps({"profile": "data-package"}))
+
+
+def test_standalone_manifest_can_coexist_with_older_indexed_archives():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        archives = root / "archives"
+        archives.mkdir()
+        old = archives / "old-standalone.wacz"
+        current = archives / "current-standalone.wacz"
+        make_wacz(old)
+        make_wacz(current)
+        import hashlib
+        manifest = {
+            "resources": [{
+                "name": current.name,
+                "path": "./" + current.name,
+                "hash": hashlib.sha256(current.read_bytes()).hexdigest(),
+                "size": current.stat().st_size,
+                "crawlId": "current-crawl-123"
+            }]
+        }
+        (archives / "index.json").write_text(json.dumps([
+            {"date": "2026-12-29", "name": old.name, "size": old.stat().st_size},
+            {"date": "2026-12-30", "name": current.name, "size": current.stat().st_size}
+        ]))
+        (archives / "multiwacz.json").write_text(json.dumps(manifest))
+        (root / "replay.html").write_text("ok")
+        (root / "index.html").write_text("ok")
+        previous = Path.cwd()
+        try:
+            os.chdir(root)
+            agent.verify_published()
+        finally:
+            os.chdir(previous)
+
+
+def test_missing_indexed_archive_fails():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        archives = root / "archives"
+        archives.mkdir()
+        current = archives / "current-standalone.wacz"
+        make_wacz(current)
+        (archives / "index.json").write_text(json.dumps([
+            {"name": "missing-old.wacz", "size": 1},
+            {"name": current.name, "size": current.stat().st_size}
+        ]))
+        (archives / "multiwacz.json").write_text(json.dumps({
+            "resources": [{
+                "name": current.name,
+                "hash": "0" * 64,
+                "size": current.stat().st_size,
+                "crawlId": "current-crawl-123"
+            }]
+        }))
+        (root / "replay.html").write_text("ok")
+        (root / "index.html").write_text("ok")
+        previous = Path.cwd()
+        try:
+            os.chdir(root)
+            try:
+                agent.verify_published()
+            except RuntimeError as exc:
+                assert "indexed archive is missing from disk" in str(exc)
+            else:
+                raise AssertionError("Expected missing indexed archive to fail verification")
+        finally:
+            os.chdir(previous)
+
+
+if __name__ == "__main__":
+    test_standalone_manifest_can_coexist_with_older_indexed_archives()
+    print("PASS: standalone manifest may contain only the current archive")
+    test_missing_indexed_archive_fails()
+    print("PASS: missing indexed WACZ fails verification")
