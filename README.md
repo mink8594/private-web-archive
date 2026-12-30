@@ -130,3 +130,13 @@ Agent nie usuwa archiwów ani zależności revisit. Nie wykonuje automatycznych,
 - Historia wyszukiwanej podstrony pokazuje oddzielne wpisy dla każdej migawki z rzeczywistym czasem przechwycenia.
 - Porównywarka pokazuje adresy dodane i nieobecne w migawce B. Wspólne adresy można porównać wizualnie w widoku dwóch kolumn lub suwakiem; samo występowanie adresu w obu kopiach nie dowodzi identyczności treści.
 - Audyt WACZ jest uruchamiany przed publikacją katalogu. Każdy błąd integralności blokuje odświeżenie katalogu, zamiast publikować mylący status zdrowej kopii.
+
+
+### Porównanie zawartości i indeksów WACZ (30.12.2026)
+
+- Audyt rozpoznaje indeksy WACZ w katalogu `indexes/` z rozszerzeniami `.cdx`, `.cdxj`, `.cdx.gz`, `.cdxj.gz` oraz `.idx`. Indeks skompresowany jest rozpakowywany i sprawdzany pod kątem wpisów CDXJ; sama obecność pliku nie wystarcza.
+- Raport jakości zapisuje SHA-256 treści odpowiedzi HTTP przechwyconych w WARC, z pominięciem nagłówków transportowych HTTP. Katalog migawki udostępnia te odciski porównywarce.
+- Dla stron, dla których Browsertrix zapisał pole tekstowe `text` w metadanych stron, katalog wylicza osobny SHA-256 wyekstrahowanego tekstu.
+- Porównywarka rozróżnia: nowe/usunięte adresy podstron, zmiany tekstu stron oraz zmiany bajtowej zawartości zasobów (HTML, obrazy, CSS, JS i inne odpowiedzi HTTP). Hash bajtów wskazuje zmianę odpowiedzi, ale nie rozstrzyga, czy jest ona istotna wizualnie.
+- Brak odpowiedzi HTTP dla strony wymienionej w `pages.jsonl` jest ostrzeżeniem wymagającym kontroli, a nie automatycznym dowodem uszkodzenia archiwum. W szczególności migawka z 2026-12-29 ma tylko dwie odpowiedzi HTTP przy 16 adresach w metadanych; wymaga odrębnego sprawdzenia odtwarzania.
+- W publikacji ścieżka katalogu Browsertrix jest przekazywana z kroku przechwytywania jako rzeczywiście wykryta ścieżka. Nie wolno zakładać stałej nazwy `collection/` ani `collections/`.
