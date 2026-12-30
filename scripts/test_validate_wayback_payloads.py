@@ -42,6 +42,8 @@ class PayloadValidationTests(unittest.TestCase):
             with report.open(encoding="utf-8",newline="") as stream:
                 rows=list(csv.DictReader(stream,delimiter="\t"))
             rows[0]["http_status"]="404"
+            rows[0]["timestamp"]="20230830201316"
+            rows[0]["memento_datetime"]="Wed, 30 Aug 2023 20:13:16 GMT"
             with report.open("w",encoding="utf-8",newline="") as stream:
                 writer=csv.DictWriter(stream,fieldnames=rows[0].keys(),delimiter="\t")
                 writer.writeheader();writer.writerows(rows)
