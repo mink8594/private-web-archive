@@ -32,7 +32,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: wayback-staging-validation-${{ github.run_id }}
+  group: wayback-staging-validation-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -43,7 +43,7 @@ jobs:
       - name: Checkout isolated research branch
         uses: actions/checkout@v4
         with:
-          ref: research/wayback-staging-20261230
+          ref: ${{ github.sha }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
