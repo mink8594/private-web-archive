@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import base64,csv,hashlib,importlib.util,json,tempfile,unittest
+import base64,csv,hashlib,importlib.util,io,json,tempfile,unittest,urllib.error
 from pathlib import Path
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
@@ -59,6 +59,48 @@ class AcquireWaybackDayTests(unittest.TestCase):
                 rows=list(csv.DictReader(stream,delimiter="\t"))
             self.assertEqual({row["original"] for row in rows},{page_url,css_url,image_url})
             self.assertEqual(result["missingReferenceCount"],0)
+
+    def test_accepts_exact_historical_origin_404_returned_as_transport_404(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);body=b"historical not found body"
+            digest=base64.b32encode(hashlib.sha1(body).digest()).decode("ascii").rstrip("=")
+            headers={
+                "Memento-Datetime":"Wed, 30 Aug 2023 20:13:16 GMT",
+                "X-Archive-Orig-Status":"404 Not Found",
+                "X-Archive-Orig-Content-Type":"text/html",
+                "Content-Type":"text/html",
+            }
+            url=MOD.capture_url("20230830201316","http://www.taniecerotycznygdansk.pl/button3.jpg")
+            error=urllib.error.HTTPError(url,404,"Not Found",headers,io.BytesIO(body))
+            row={"label":"origin-404","timestamp":"20230830201316",
+                 "original":"http://www.taniecerotycznygdansk.pl/button3.jpg",
+                 "expected_digest":digest,"http_status":"404","mimetype":"text/html"}
+            with patch("urllib.request.urlopen",side_effect=error):
+                result=MOD.acquire_one(row,root,delay=0,timeout=5,retries=0)
+            self.assertEqual(result["result"],"ok")
+            self.assertIsNone(result["retrievalError"])
+            self.assertEqual(result["transportStatus"],404)
+            self.assertEqual(result["originStatus"],"404")
+            self.assertEqual((root/"origin-404.body").read_bytes(),body)
+            self.assertIn("X-Archive-Orig-Status: 404 Not Found",(root/"origin-404.headers").read_text(encoding="latin-1"))
+
+    def test_rejects_transport_404_when_archived_origin_status_is_200(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);body=b"not the requested capture"
+            digest=base64.b32encode(hashlib.sha1(body).digest()).decode("ascii").rstrip("=")
+            headers={
+                "Memento-Datetime":"Wed, 30 Aug 2023 20:13:16 GMT",
+                "X-Archive-Orig-Status":"200 OK",
+                "X-Archive-Orig-Content-Type":"text/html",
+            }
+            url=MOD.capture_url("20230830201316","http://www.taniecerotycznygdansk.pl/button3.jpg")
+            error=urllib.error.HTTPError(url,404,"Not Found",headers,io.BytesIO(body))
+            row={"label":"wrong-404","timestamp":"20230830201316",
+                 "original":"http://www.taniecerotycznygdansk.pl/button3.jpg",
+                 "expected_digest":digest,"http_status":"404","mimetype":"text/html"}
+            with patch("urllib.request.urlopen",side_effect=error):
+                result=MOD.acquire_one(row,root,delay=0,timeout=5,retries=0)
+            self.assertEqual(result["result"],"rejected")
 
     def test_builds_http_header_dump_and_exact_capture_url(self):
         class Headers(dict):
