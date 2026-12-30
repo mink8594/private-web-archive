@@ -290,10 +290,10 @@ jobs:
           import csv,sys
           path=sys.argv[1]
           with open(path,encoding="utf-8",newline="") as src:
-            rows=list(csv.DictReader(src,delimiter="\\t"))
+            rows=list(csv.DictReader(src,delimiter="\t"))
           fields=list(rows[0].keys())+["mimetype"]
           with open(path,"w",encoding="utf-8",newline="") as dst:
-            writer=csv.DictWriter(dst,fieldnames=fields,delimiter="\\t")
+            writer=csv.DictWriter(dst,fieldnames=fields,delimiter="\t")
             writer.writeheader()
             for row in rows:
               row["mimetype"]="text/html"
