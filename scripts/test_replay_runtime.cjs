@@ -9,6 +9,7 @@ const { chromium } = require("playwright");
 const base = (process.env.ARCHIVE_SITE_URL || "https://mink8594.github.io/private-web-archive/").replace(/\/?$/, "/");
 const output = process.env.ARCHIVE_SCREENSHOT_DIR || process.env.RUNNER_TEMP || "/tmp";
 const requests = [];
+const deliveryChecks = [];
 const results = [];
 
 function preferredUrl(snapshot) {
@@ -75,10 +76,16 @@ async function verifyReplay(browser, snapshot, archivedUrl, label, expectedNames
   const frames = await waitForReplayContent(page, label);
   assert.deepEqual(errors, [], label + ": błędy JavaScript");
   const seen = requests.slice(before);
+  // ReplayWeb.page may legitimately reuse its own browser cache between WACZ
+  // views, so verify byte-range delivery independently for every exact file.
   for (const name of expectedNames) {
     const expectedUrl = new URL("./archives/" + encodeURIComponent(name), base).href;
-    assert.ok(seen.some(x => x.url === expectedUrl && x.status === 206),
-      label + ": brak poprawnego HTTP 206 dla " + name + "; requests=" + JSON.stringify(seen));
+    const range = await page.request.get(expectedUrl, { headers: { Range: "bytes=0-1023" }, timeout: 60000 });
+    const contentRange = range.headers()["content-range"] || "";
+    assert.equal(range.status(), 206, label + ": serwer nie obsługuje HTTP Range dla " + name + " (status " + range.status() + ")");
+    assert.ok(contentRange.startsWith("bytes 0-1023/"), label + ": nieprawidłowy Content-Range dla " + name + ": " + contentRange);
+    deliveryChecks.push({ label, name, status: range.status(), contentRange });
+    await range.body();
   }
   const safe = label.replace(/[^a-z0-9-]/gi, "-");
   await page.screenshot({ path: path.join(output, safe + ".png"), fullPage: true });
@@ -169,7 +176,7 @@ async function verifyComparison(browser, leftSnapshot, rightSnapshot, archivedUr
       dependencySnapshot: dependencySnapshot.name,
       dependencySource: dependencyName,
       rangeResponses: requests.filter(x => x.status === 206).length,
-      totalWaczRequests: requests.length
+      totalWaczRequests: requests.length,\n      verifiedRangeFiles: deliveryChecks.length,\n      rangeFiles: deliveryChecks
     }, null, 2));
   } finally {
     await browser.close();
