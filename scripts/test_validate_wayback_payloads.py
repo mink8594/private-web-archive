@@ -79,6 +79,24 @@ class PayloadValidationTests(unittest.TestCase):
             self.assertEqual(result["verifiedCount"],1)
             self.assertEqual(result["rejectedCount"],0)
 
+    def test_accepts_cdx_404_transport_without_origin_status_header(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);report=self.make_case(root,body=b"historical not found body")
+            (root/"root.headers").write_text(
+                "HTTP/2 404 Not Found\r\nContent-Type: text/html\r\nMemento-Datetime: Wed, 30 Aug 2023 20:13:16 GMT\r\n",
+                encoding="latin-1",
+            )
+            with report.open(encoding="utf-8",newline="") as stream:
+                rows=list(csv.DictReader(stream,delimiter="\t"))
+            rows[0]["http_status"]="404";rows[0]["timestamp"]="20230830201316"
+            rows[0]["memento_datetime"]="Wed, 30 Aug 2023 20:13:16 GMT"
+            with report.open("w",encoding="utf-8",newline="") as stream:
+                writer=csv.DictWriter(stream,fieldnames=rows[0].keys(),delimiter="\t")
+                writer.writeheader();writer.writerows(rows)
+            result=MOD.validate(report,root)
+            self.assertEqual(result["verifiedCount"],1)
+            self.assertEqual(result["rejectedCount"],0)
+
     def test_rejects_transport_404_when_cdx_expected_origin_200(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);report=self.make_case(root)
