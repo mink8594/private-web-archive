@@ -15,8 +15,9 @@ def validate(report_path: Path, payload_dir: Path):
         label = row.get("label", "")
         body_path = payload_dir / f"{label}.body"
         headers_path = payload_dir / f"{label}.headers"
-        if row.get("http_status") != "200":
-            errors.append("http-status-not-200")
+        status = str(row.get("http_status", ""))
+        if status not in {"200", "404"}:
+            errors.append("unsupported-origin-http-status")
         if not row.get("content_type", "").strip():
             errors.append("missing-content-type")
         if not body_path.is_file() or body_path.stat().st_size == 0:
@@ -41,6 +42,12 @@ def validate(report_path: Path, payload_dir: Path):
             headers = headers_path.read_text(encoding="latin-1", errors="replace").lower()
             if "x-archive-redirect-reason:" in headers:
                 errors.append("wayback-fallback-redirect")
+            import re
+            origin_status = re.search(r"(?im)^x-archive-orig-status:\\s*(\\d{3})", headers)
+            if origin_status and origin_status.group(1) != status:
+                errors.append("origin-status-mismatch")
+            elif status != "200" and not origin_status:
+                errors.append("missing-origin-status")
         else:
             errors.append("missing-response-headers")
         results.append({
