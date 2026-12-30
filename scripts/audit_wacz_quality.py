@@ -40,6 +40,19 @@ def parse_warc_responses(payload):
         pos=body_end
     return found
 
+def valid_cdxj(raw):
+    """Require at least one syntactically valid CDXJ entry."""
+    entries=0
+    for line in raw.decode("utf-8-sig","replace").splitlines():
+        if not line.strip(): continue
+        parts=line.split(" ",2)
+        if len(parts)!=3: return False
+        try: payload=json.loads(parts[2])
+        except Exception: return False
+        if not isinstance(payload,dict): return False
+        entries+=1
+    return entries>0
+
 def inspect(path):
     result={"name":path.name,"exists":path.is_file(),"zipValid":False,"crcValid":False,
             "packageValid":False,"pagesFile":False,"pageRecords":0,"uniquePages":0,
@@ -107,7 +120,7 @@ def inspect(path):
                 try:
                     raw=zf.read(index_name)
                     if index_name.lower().endswith(".gz"): raw=gzip.decompress(raw)
-                    if raw.strip():
+                    if valid_cdxj(raw):
                         index_valid=True
                         break
                 except Exception:
