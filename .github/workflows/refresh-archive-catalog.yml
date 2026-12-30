@@ -19,6 +19,7 @@ on:
       - "scripts/verify_wacz_page_coverage.py"
       - "scripts/test_verify_wacz_page_coverage.py"
       - ".github/workflows/weekly-archive.yml"
+      - ".github/workflows/refresh-archive-catalog.yml"
   workflow_dispatch:
   schedule:
     - cron: "15 2 * * *"
