@@ -45,9 +45,10 @@ def select(cdx_path:Path,coverage_path:Path,pages_report:Path,max_delta_days:int
         try:
             parsed=urlsplit(url)
             port=parsed.port
+            hostname=parsed.hostname
         except (TypeError,ValueError):
             unresolved.append({"url":url,"reason":"invalid-url"});continue
-        if parsed.scheme not in {"http","https"} or parsed.hostname not in HOSTS or parsed.username or parsed.password or port:
+        if parsed.scheme not in {"http","https"} or hostname not in HOSTS or parsed.username or parsed.password or port:
             unresolved.append({"url":url,"reason":"out-of-scope-url"});continue
         candidates=[]
         for row in cdx["records"]:
@@ -61,9 +62,10 @@ def select(cdx_path:Path,coverage_path:Path,pages_report:Path,max_delta_days:int
             unresolved.append({"url":url,"reason":"no-cdx-captures","referringPages":sorted(referring_pages)});continue
         for page in sorted(referring_pages):
           page_stamps=referring_page_times[page]
-          if not page_stamps or None in page_stamps:
+          valid_page_stamps={stamp for stamp in page_stamps if stamp is not None}
+          if not valid_page_stamps:
             unresolved.append({"url":url,"reason":"missing-referring-page-time","page":page});continue
-          for page_time in sorted(page_stamps):
+          for page_time in sorted(valid_page_stamps):
             eligible=[]
             for stamp,row in candidates:
                 delta=abs((stamp-page_time).total_seconds())
