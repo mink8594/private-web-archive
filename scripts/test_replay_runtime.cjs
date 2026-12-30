@@ -232,12 +232,12 @@ async function verifyComparison(browser, leftSnapshot, rightSnapshot, archivedUr
     }
 
     const comparisonLeft = dependencySource || representative;
-    const comparisonCandidate = dependencySnapshot
-      ? snapshots.find(x => x.date === dependencySource.date &&
-          x.name !== dependencySource.name && x.name !== dependencySnapshot.name &&
-          !(x.replayDependencies || []).length)
-      : snapshots.find(x => x.name !== comparisonLeft.name && x.name !== latest.name &&
-          !(x.replayDependencies || []).length);
+    const comparisonUrl = preferredUrl(comparisonLeft);
+    const comparisonCandidate = snapshots.find(x =>
+      x.name !== comparisonLeft.name && x.name !== dependencySnapshot?.name &&
+      x.name !== latest.name && !(x.replayDependencies || []).length &&
+      (x.pages || []).includes(comparisonUrl) &&
+      (!dependencySnapshot || x.date === dependencySource.date));
     assert.ok(comparisonCandidate, "Brak drugiej niezależnej migawki do porównania historycznego");
     await verifyComparison(browser, comparisonLeft, comparisonCandidate, preferredUrl(comparisonLeft));
 
