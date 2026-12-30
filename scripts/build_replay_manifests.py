@@ -61,7 +61,7 @@ def build(archives, index_path, quality_path, output_dir):
                 "path":"../"+resource_name,
                 "hash":digest,
                 "size":path.stat().st_size,
-                "crawlId":(snapshots.get(resource_name,{ }).get("crawlId") or resource_name.rsplit(".",1)[0])
+                "crawlId":(snapshots.get(resource_name,{}).get("crawlId") or ((snapshots.get(resource_name,{}).get("crawlIds") or [resource_name.rsplit(".",1)[0]])[0]))
             })
         manifest={
             "profile":"multi-wacz-package",
