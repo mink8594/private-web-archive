@@ -69,11 +69,12 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("setAttribute('aria-label'", REPLAY)
         self.assertIn("subset.length?", REPLAY)
 
-    def test_timeline_has_one_marker_per_archived_copy(self):
-        self.assertIn("month-copy", REPLAY)
-        self.assertIn("subset.forEach", REPLAY)
-        self.assertIn("grid-template-columns:repeat(12,minmax(0,1fr))", REPLAY)
-        self.assertIn("subset.length?", REPLAY)
+    def test_timeline_markers_open_individual_snapshots(self):
+        self.assertIn("className='month-copy'", REPLAY)
+        self.assertIn("bar.addEventListener('click',()=>openAt(items.indexOf(x),pageUrl()))", REPLAY)
+        self.assertIn("Otwórz migawkę:", REPLAY)
+        self.assertIn("subset.slice().sort", REPLAY)
+        self.assertIn("month-bars", REPLAY)
 
     def test_replay_page_history_compare_and_dark_mode(self):
         self.assertIn("catalog.json", REPLAY)
