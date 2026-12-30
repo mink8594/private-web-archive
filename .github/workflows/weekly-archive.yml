@@ -6,6 +6,9 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/weekly-archive.yml"
+      - "scripts/**"
+      - "index.html"
+      - "replay.html"
   schedule:
     # Hourly scheduler: weekly run plus exponential retries after failures.
     - cron: "*/15 * * * *"
@@ -104,6 +107,10 @@ jobs:
         # The cache restore step is named so its hit status can gate the initial import.
       # Attempt-state changes are committed together with the archive on success,
       # or with retry metadata on failure. Avoid an early push racing the recovery agent.
+
+      - name: Validate archive audit regression tests
+        if: steps.gate.outputs.run == 'true'
+        run: python3 scripts/test_archive_audit.py
 
       - name: Check website and create WACZ
         id: capture
