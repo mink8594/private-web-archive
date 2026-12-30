@@ -6,6 +6,8 @@ from pathlib import Path
 def build(archives, index_path, quality_path, output_dir):
     index=json.loads(index_path.read_text(encoding="utf-8"))
     quality=json.loads(quality_path.read_text(encoding="utf-8"))
+    if not isinstance(quality,dict) or not isinstance(quality.get("snapshots"),list):
+        raise ValueError("quality report must contain a snapshots array")
     if not isinstance(index,list):
         raise ValueError("archive index must be a JSON array")
     indexed={}
@@ -14,7 +16,12 @@ def build(archives, index_path, quality_path, output_dir):
         if not isinstance(name,str) or Path(name).name!=name or not name.endswith(".wacz"):
             raise ValueError(f"invalid archive index entry: {item!r}")
         indexed[name]=item
-    snapshots={x["name"]:x for x in quality.get("snapshots",[]) if x.get("name")}
+    snapshots={}
+    for item in quality["snapshots"]:
+        name=item.get("name") if isinstance(item,dict) else None
+        if not isinstance(name,str) or Path(name).name!=name or not name.endswith(".wacz") or name not in indexed:
+            raise ValueError(f"invalid or unindexed quality snapshot: {item!r}")
+        snapshots[name]=item
     hashes={}
     for name in indexed:
         path=archives/name
@@ -59,7 +66,6 @@ def build(archives, index_path, quality_path, output_dir):
             for child_name in sorted(child_names): visit(child_name)
             visiting.remove(dep);visited.add(dep);ordered.append(dep)
         for dep in deps: visit(dep)
-        if not deps: continue
         if (meta.get("revisitResolution") or {}).get("unresolvedCount",0):
             errors.append("unresolved-revisit-records:"+str(meta["revisitResolution"]["unresolvedCount"]))
         if errors:
