@@ -30,7 +30,7 @@ def select(cdx_path:Path,coverage_path:Path,pages_report:Path,max_delta_days:int
     missing=coverage.get("missingReferences")
     if not isinstance(missing,list): raise ValueError("Coverage report has no missingReferences list")
     with pages_report.open(encoding="utf-8",newline="") as stream:
-        page_rows=list(csv.DictReader(stream,delimiter="\\t"))
+        page_rows=list(csv.DictReader(stream,delimiter="\t"))
     page_times={}
     for row in page_rows:
         stamp=parse_stamp(row.get("timestamp",""))
@@ -188,11 +188,11 @@ def main():
     args.output.parent.mkdir(parents=True,exist_ok=True)
     fields=["label","timestamp","original","capture_original","expected_digest","http_status","mimetype","captureMethod","nearestDeltaSeconds","referringPages","referringTimestamps"]
     with args.output.open("w",encoding="utf-8",newline="") as stream:
-        writer=csv.DictWriter(stream,fieldnames=fields,delimiter="\\t")
+        writer=csv.DictWriter(stream,fieldnames=fields,delimiter="\t")
         writer.writeheader()
         for row in result["resources"]:
             writer.writerow({**row,"referringPages":";".join(row["referringPages"]),"referringTimestamps":";".join(row["referringTimestamps"])})
-    args.summary.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    args.summary.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"Resources selected: {result['selectedResourceCount']}; unresolved page/resource pairs: {result['unresolvedCount']}; max date delta: {args.max_delta_days} days")
 
 if __name__=="__main__":main()
