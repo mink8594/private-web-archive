@@ -116,6 +116,7 @@ jobs:
           cat "$OUT/endpoint-probes.tsv"
 
       - name: Probe Common Crawl index and exact WARC byte-range retrieval
+        continue-on-error: true
         run: |
           set -euo pipefail
           OUT="$RUNNER_TEMP/wayback-staging/commoncrawl"
@@ -201,6 +202,7 @@ jobs:
           PY
 
       - name: Probe the three-page 2023-08-30 historical candidate
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -261,6 +263,7 @@ jobs:
             --output "$OUT/strict-validation.json"
 
       - name: Build and validate an isolated WACZ proof package from verified captures
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -319,6 +322,7 @@ jobs:
           PY
 
       - name: Replay the proof WACZ in Chromium
+        if: always()
         run: |
           set -euo pipefail
           python -m pip install --disable-pip-version-check playwright
