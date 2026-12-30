@@ -63,6 +63,25 @@ class WaczQualityTests(unittest.TestCase):
         self.assertEqual(len(rows),1)
         self.assertEqual(rows[0]["recordType"],"revisit")
         self.assertEqual(rows[0]["refersTo"],"<urn:uuid:source-record>")
+    def test_resource_hashes_ignore_redirect_and_error_responses(self):
+        def record(kind,url,status,body=b""):
+            http=(f"HTTP/1.1 {status} Fixture\\r\\nContent-Type: text/html\\r\\n\\r\\n".encode()+body)
+            header=(b"WARC/1.1\\r\\nWARC-Type: response\\r\\nWARC-Target-URI: "+url.encode()+
+                    b"\\r\\nWARC-Date: 2026-12-30T10:00:00Z\\r\\nContent-Length: "+
+                    str(len(http)).encode()+b"\\r\\n\\r\\n")
+            return header+http+b"\\r\\n\\r\\n"
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"responses.wacz"
+            with zipfile.ZipFile(p,"w") as z:
+                z.writestr("datapackage.json",json.dumps({"profile":"data-package"}))
+                z.writestr("pages/pages.jsonl",json.dumps({"url":"https://taniecerotycznygdansk.pl/grafik.htm"}))
+                payload=record("response","https://taniecerotycznygdansk.pl/redirect",302)+record("response","https://taniecerotycznygdansk.pl/missing.png",404,b"missing")
+                z.writestr("archive/data.warc.gz",gzip.compress(payload))
+            result=MOD.inspect(p)
+            self.assertEqual(result["httpStatusCounts"],{"302":1,"404":1})
+            self.assertEqual(result["httpErrorResponses"],1)
+            self.assertEqual(result["resourceHashes"],{})
+
     def test_missing_archive_is_not_reported_as_healthy(self):
         with tempfile.TemporaryDirectory() as d:
             r=MOD.inspect(Path(d)/"missing.wacz")
