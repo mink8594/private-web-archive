@@ -244,17 +244,19 @@ async function verifyComparison(browser, leftSnapshot, rightSnapshot, archivedUr
     const missing = [...allSnapshots].filter(name => !results.some(x => x.archive === name));
     assert.deepEqual(missing, [], "Nie sprawdzono wszystkich WACZ: " + missing.join(", "));
     const expectedPageRanges = pageReplaySnapshots.reduce((count, snapshot) =>
-      count + (snapshot.pages || []).length * (1 + (snapshot.replayDependencies || []).length), 0);
+      count + new Set(snapshot.pages || []).size * (1 + (snapshot.replayDependencies || []).length), 0);
     const expectedSnapshotRanges = snapshots.reduce((count, snapshot) =>
       count + 1 + (snapshot.replayDependencies || []).length, 0);
-    assert.equal(deliveryChecks.length, expectedSnapshotRanges + expectedPageRanges + 2,
+    const expectedComparisonRanges = 2 + (comparisonLeft.replayDependencies || []).length +
+      (comparisonCandidate.replayDependencies || []).length;
+    assert.equal(deliveryChecks.length, expectedSnapshotRanges + expectedPageRanges + expectedComparisonRanges,
       "Nie sprawdzono wszystkich plików WACZ przez HTTP Range");
     console.log("REPLAY RUNTIME SUMMARY:", JSON.stringify({
       indexedSnapshots: snapshots.length,
       verifiedSnapshots: new Set(results.map(x => x.archive)).size,
       replaySessions: results.length,
-      representativePagesPerSnapshot: [latest.name, dependencySnapshot.name].map(name => ({
-        name, verified: results.filter(x => x.archive === name).length
+      representativePagesPerSnapshot: pageReplaySnapshots.map(snapshot => ({
+        name: snapshot.name, verified: results.filter(x => x.archive === snapshot.name).length
       })),
       dependencySnapshot: dependencySnapshot?.name || null,
       dependencySource: dependencyName,
