@@ -32,7 +32,7 @@
 .primary{background:#1a73e8;color:#fff}.secondary{border:1px solid var(--line);color:#174ea6;background:#fff}
 .notice{line-height:1.5;margin:13px 0 0}.status{padding:12px 14px;border-radius:8px;background:#eef3fd;color:#174ea6;margin:12px 0}
 .status.error{background:#fce8e6;color:#b3261e}
-@media(max-width:600px){.wrap{margin:14px auto;padding:0 9px}.card{padding:12px}.calendar{gap:4px}.day{min-height:39px}.years{gap:4px}}
+@media(max-width:600px){.wrap{margin:14px auto;padding:0 9px}.card{padding:12px}}
 </style></head>
 <body><main class="wrap">
 <div class="brand-line"><h1>Archiwum strony</h1><p class="sub">taniecerotycznygdansk.pl · cotygodniowe migawki strony</p></div>
@@ -82,9 +82,9 @@ function render(){
 }
 function choose(a){
  selected=a.date;
- const requestedUrl=document.getElementById('homeUrl').value.trim();
- let url=requestedUrl;
- if(url&&!/^https?:\/\//i.test(url))url='https://taniecerotycznygdansk.pl/'+url.replace(/^\/+/, '');
+ // The redundant address bar was intentionally removed from the calendar.
+ // Open the site's main calendar page in the selected standalone snapshot.
+ const url='https://taniecerotycznygdansk.pl/grafik.htm';
  window.location.href=replayLink(a,url);
 }
 async function load(){
