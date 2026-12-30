@@ -112,7 +112,7 @@ def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=
 
     all_resource_rows=[]
     acquired_keys=set()
-    unresolved_by_key={}
+    latest_unresolved=[]
     selection_rounds=[]
     final_validation=page_validation
     final_coverage=page_coverage
@@ -134,14 +134,17 @@ def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=
             batch.append(row)
             acquired_keys.add(identity)
 
-        for item in selection.get("unresolved",[]):
-            key=json.dumps(item,sort_keys=True,ensure_ascii=False)
-            unresolved_by_key[key]=item
+        round_unresolved=list(selection.get("unresolved",[]))
+        round_unresolved.extend(
+            item for item in selection.get("unresolved",[])
+            if item.get("reason")=="resource-cap-exceeded"
+        )
+        latest_unresolved=round_unresolved
         selection_rounds.append({
             "round":round_index+1,
             "candidateCount":len(selection.get("resources",[])),
             "newResourceCount":len(batch),
-            "unresolvedCount":len(selection.get("unresolved",[])),
+            "unresolvedCount":len(round_unresolved),
         })
         if not batch:
             break
@@ -153,8 +156,9 @@ def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=
         final_coverage=audit(report,output_dir,max_delta_days)
         current_coverage_path=output_dir/"resource-coverage-current.json"
         current_coverage_path.write_text(json.dumps(final_coverage,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-        if final_validation["rejectedCount"] or final_coverage["complete"]:
-            break
+        # A rejected payload must not prevent acquisition of newly discovered
+        # dependencies in later rounds. Its failure remains visible in the
+        # strict validation report and makes the candidate non-buildable.
 
     all_rows=page_rows+all_resource_rows
     write_report(report,all_rows)
@@ -163,6 +167,34 @@ def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=
     (output_dir/"strict-validation.json").write_text(json.dumps(final_validation,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     (output_dir/"resource-coverage.json").write_text(json.dumps(final_coverage,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
+    # Re-evaluate unresolved references against the final coverage report.
+    # Do not carry stale issues forward from earlier rounds: a CSS/JS dependency
+    # may become resolvable after its referring resource has been acquired.
+    final_selection=select_resources(
+        cdx_path,output_dir/"resource-coverage.json",report,max_delta_days
+    )
+    unresolved=list(final_selection.get("unresolved",[]))
+    selected_final=final_selection.get("resources",[])
+    for item in selected_final:
+        identity=(item["timestamp"],item["original"],item["expected_digest"],item["http_status"])
+        if identity not in acquired_keys:
+            reason="resource-cap-exceeded" if len(all_resource_rows)>=max_resources else "acquisition-round-limit"
+            unresolved.append({
+                "url":item["original"],"reason":reason,
+                "referringPages":item.get("referringPages",[]),
+            })
+    for payload in final_validation.get("payloads",[]):
+        if not payload.get("verified",False):
+            unresolved.append({
+                "url":payload.get("original",""),
+                "reason":"acquisition-failed",
+                "timestamp":payload.get("timestamp"),
+                "errors":payload.get("errors",[]),
+            })
+    # Stable de-duplication keeps the summary deterministic.
+    unresolved_by_key={}
+    for item in unresolved:
+        unresolved_by_key[json.dumps(item,sort_keys=True,ensure_ascii=False)]=item
     unresolved=list(unresolved_by_key.values())
     selection_summary={
         "schemaVersion":3,
