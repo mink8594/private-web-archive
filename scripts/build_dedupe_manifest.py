@@ -44,11 +44,21 @@ def main():
             if "datapackage.json" not in zf.namelist():
                 raise SystemExit(f"datapackage.json missing: {name}")
             package = json.loads(zf.read("datapackage.json"))
-        if package.get("profile") == "multi-wacz-package" or isinstance(package.get("resources"), list):
+        if package.get("profile") == "multi-wacz-package":
             raise SystemExit(f"Nested MultiWACZ is not accepted as a crawl WACZ: {name}")
+        # Browsertrix WACZ datapackages normally contain a resources array for
+        # their WARC files; that alone does NOT make the package MultiWACZ.
         crawl_id = package.get("id") or package.get("crawlId")
         if not isinstance(crawl_id, str) or not crawl_id.strip():
-            raise SystemExit(f"Authoritative crawl ID missing from datapackage.json: {name}")
+            # Historical workflow runs supplied this exact --crawlId pattern.
+            # The -source-N name was created from release archive-...-N.
+            stem = name[:-5]
+            if stem.endswith(tuple(f"-source-{n}" for n in range(1, 1000))):
+                stem = stem.rsplit("-source-", 1)[0] + "-" + stem.rsplit("-source-", 1)[1]
+            if stem.startswith("taniecerotycznygdansk-") and len(stem.split("-")) >= 4:
+                crawl_id = stem
+            else:
+                raise SystemExit(f"Cannot safely derive crawl ID for {name}; datapackage.json has none")
         if crawl_id in crawl_ids and crawl_ids[crawl_id] != name:
             raise SystemExit(f"Duplicate crawl ID {crawl_id!r}: {crawl_ids[crawl_id]} and {name}")
         crawl_ids[crawl_id] = name
