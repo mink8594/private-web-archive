@@ -105,9 +105,15 @@ def merge_retry(base, incoming):
             continue
         failure_time = parse_event_time(state.get("last_error_at")) or parse_event_time(state.get("retry_after"))
         failure_states.append((failure_time, state))
+    epoch = parse_event_time("1970-01-01", date_only=True)
     latest_failure = max(
         failure_states,
-        key=lambda pair: pair[0] or parse_event_time(pair[1].get("last_success_date"), date_only=True) or parse_event_time("1970-01-01", date_only=True),
+        key=lambda pair: (
+            pair[0] or epoch,
+            int(pair[1].get("retry_count", 0) or 0),
+            bool(pair[1].get("retry_exhausted")),
+            parse_event_time(pair[1].get("retry_after")) or epoch,
+        ),
         default=None,
     )
 
