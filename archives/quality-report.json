@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-30T13:34:56Z",
+  "generatedAt": "2026-12-30T13:37:04Z",
   "snapshotCount": 12,
   "healthyCount": 12,
   "warningCount": 12,
@@ -17,13 +17,20 @@
       "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
-      "httpResponses": 0,
-      "httpErrorResponses": 0,
-      "httpStatusCounts": {},
-      "failedResourceUrls": [],
+      "httpResponses": 95,
+      "httpErrorResponses": 1,
+      "httpStatusCounts": {
+        "200": 92,
+        "404": 1,
+        "302": 2
+      },
+      "failedResourceUrls": [
+        "https://taniecerotycznygdansk.pl/favicon.ico"
+      ],
       "cdxjFiles": 0,
       "errors": [],
       "warnings": [
+        "http-error-responses:1",
         "missing-cdxj"
       ],
       "extraPagesFile": true,
@@ -40,13 +47,20 @@
       "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
-      "httpResponses": 0,
-      "httpErrorResponses": 0,
-      "httpStatusCounts": {},
-      "failedResourceUrls": [],
+      "httpResponses": 95,
+      "httpErrorResponses": 1,
+      "httpStatusCounts": {
+        "200": 92,
+        "404": 1,
+        "302": 2
+      },
+      "failedResourceUrls": [
+        "https://taniecerotycznygdansk.pl/favicon.ico"
+      ],
       "cdxjFiles": 0,
       "errors": [],
       "warnings": [
+        "http-error-responses:1",
         "missing-cdxj"
       ],
       "extraPagesFile": true,
@@ -63,13 +77,20 @@
       "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
-      "httpResponses": 0,
-      "httpErrorResponses": 0,
-      "httpStatusCounts": {},
-      "failedResourceUrls": [],
+      "httpResponses": 95,
+      "httpErrorResponses": 1,
+      "httpStatusCounts": {
+        "200": 92,
+        "404": 1,
+        "302": 2
+      },
+      "failedResourceUrls": [
+        "https://taniecerotycznygdansk.pl/favicon.ico"
+      ],
       "cdxjFiles": 0,
       "errors": [],
       "warnings": [
+        "http-error-responses:1",
         "missing-cdxj"
       ],
       "extraPagesFile": true,
@@ -86,13 +107,20 @@
       "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
-      "httpResponses": 0,
-      "httpErrorResponses": 0,
-      "httpStatusCounts": {},
-      "failedResourceUrls": [],
+      "httpResponses": 95,
+      "httpErrorResponses": 1,
+      "httpStatusCounts": {
+        "200": 92,
+        "404": 1,
+        "302": 2
+      },
+      "failedResourceUrls": [
+        "https://taniecerotycznygdansk.pl/favicon.ico"
+      ],
       "cdxjFiles": 0,
       "errors": [],
       "warnings": [
+        "http-error-responses:1",
         "missing-cdxj"
       ],
       "extraPagesFile": true,
@@ -109,13 +137,20 @@
       "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
-      "httpResponses": 0,
-      "httpErrorResponses": 0,
-      "httpStatusCounts": {},
-      "failedResourceUrls": [],
+      "httpResponses": 95,
+      "httpErrorResponses": 1,
+      "httpStatusCounts": {
+        "200": 92,
+        "404": 1,
+        "302": 2
+      },
+      "failedResourceUrls": [
+        "https://taniecerotycznygdansk.pl/favicon.ico"
+      ],
       "cdxjFiles": 0,
       "errors": [],
       "warnings": [
+        "http-error-responses:1",
         "missing-cdxj"
       ],
       "extraPagesFile": true,
@@ -132,13 +167,20 @@
       "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
-      "httpResponses": 0,
-      "httpErrorResponses": 0,
-      "httpStatusCounts": {},
-      "failedResourceUrls": [],
+      "httpResponses": 95,
+      "httpErrorResponses": 1,
+      "httpStatusCounts": {
+        "200": 92,
+        "404": 1,
+        "302": 2
+      },
+      "failedResourceUrls": [
+        "https://taniecerotycznygdansk.pl/favicon.ico"
+      ],
       "cdxjFiles": 0,
       "errors": [],
       "warnings": [
+        "http-error-responses:1",
         "missing-cdxj"
       ],
       "extraPagesFile": true,
@@ -155,13 +197,20 @@
       "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
-      "httpResponses": 0,
-      "httpErrorResponses": 0,
-      "httpStatusCounts": {},
-      "failedResourceUrls": [],
+      "httpResponses": 95,
+      "httpErrorResponses": 1,
+      "httpStatusCounts": {
+        "200": 92,
+        "404": 1,
+        "302": 2
+      },
+      "failedResourceUrls": [
+        "https://taniecerotycznygdansk.pl/favicon.ico"
+      ],
       "cdxjFiles": 0,
       "errors": [],
       "warnings": [
+        "http-error-responses:1",
         "missing-cdxj"
       ],
       "extraPagesFile": true,
@@ -178,13 +227,20 @@
       "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
-      "httpResponses": 0,
-      "httpErrorResponses": 0,
-      "httpStatusCounts": {},
-      "failedResourceUrls": [],
+      "httpResponses": 95,
+      "httpErrorResponses": 1,
+      "httpStatusCounts": {
+        "200": 92,
+        "404": 1,
+        "302": 2
+      },
+      "failedResourceUrls": [
+        "https://taniecerotycznygdansk.pl/favicon.ico"
+      ],
       "cdxjFiles": 0,
       "errors": [],
       "warnings": [
+        "http-error-responses:1",
         "missing-cdxj"
       ],
       "extraPagesFile": true,
@@ -201,13 +257,22 @@
       "uniquePages": 16,
       "warcFiles": 3,
       "warcGzipValid": true,
-      "httpResponses": 0,
-      "httpErrorResponses": 0,
-      "httpStatusCounts": {},
-      "failedResourceUrls": [],
+      "httpResponses": 285,
+      "httpErrorResponses": 3,
+      "httpStatusCounts": {
+        "200": 276,
+        "404": 3,
+        "302": 6
+      },
+      "failedResourceUrls": [
+        "https://taniecerotycznygdansk.pl/favicon.ico",
+        "https://taniecerotycznygdansk.pl/favicon.ico",
+        "https://taniecerotycznygdansk.pl/favicon.ico"
+      ],
       "cdxjFiles": 0,
       "errors": [],
       "warnings": [
+        "http-error-responses:3",
         "missing-cdxj"
       ],
       "extraPagesFile": true,
@@ -224,9 +289,11 @@
       "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
-      "httpResponses": 0,
+      "httpResponses": 2,
       "httpErrorResponses": 0,
-      "httpStatusCounts": {},
+      "httpStatusCounts": {
+        "302": 2
+      },
       "failedResourceUrls": [],
       "cdxjFiles": 0,
       "errors": [],
@@ -247,13 +314,23 @@
       "uniquePages": 18,
       "warcFiles": 1,
       "warcGzipValid": true,
-      "httpResponses": 0,
-      "httpErrorResponses": 0,
-      "httpStatusCounts": {},
-      "failedResourceUrls": [],
+      "httpResponses": 117,
+      "httpErrorResponses": 2,
+      "httpStatusCounts": {
+        "200": 110,
+        "204": 1,
+        "404": 2,
+        "301": 2,
+        "302": 2
+      },
+      "failedResourceUrls": [
+        "https://taniecerotycznygdansk.pl/button3.jpg",
+        "https://taniecerotycznygdansk.pl/favicon.ico"
+      ],
       "cdxjFiles": 0,
       "errors": [],
       "warnings": [
+        "http-error-responses:2",
         "missing-cdxj"
       ],
       "extraPagesFile": true,
@@ -270,13 +347,20 @@
       "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
-      "httpResponses": 0,
-      "httpErrorResponses": 0,
-      "httpStatusCounts": {},
-      "failedResourceUrls": [],
+      "httpResponses": 95,
+      "httpErrorResponses": 1,
+      "httpStatusCounts": {
+        "200": 92,
+        "404": 1,
+        "302": 2
+      },
+      "failedResourceUrls": [
+        "https://taniecerotycznygdansk.pl/favicon.ico"
+      ],
       "cdxjFiles": 0,
       "errors": [],
       "warnings": [
+        "http-error-responses:1",
         "missing-cdxj"
       ],
       "extraPagesFile": true,
