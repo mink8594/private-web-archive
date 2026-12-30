@@ -61,6 +61,34 @@ class PayloadValidationTests(unittest.TestCase):
             self.assertEqual(result["verifiedCount"],1)
             self.assertEqual(result["rejectedCount"],0)
 
+    def test_accepts_exact_origin_404_returned_as_transport_404(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);report=self.make_case(root,body=b"historical not found body")
+            (root/"root.headers").write_text(
+                "HTTP/2 404 Not Found\r\nContent-Type: text/html\r\nX-Archive-Orig-Content-Type: text/html\r\nX-Archive-Orig-Status: 404 Not Found\r\nMemento-Datetime: Wed, 30 Aug 2023 20:13:16 GMT\r\n",
+                encoding="latin-1",
+            )
+            with report.open(encoding="utf-8",newline="") as stream:
+                rows=list(csv.DictReader(stream,delimiter="\t"))
+            rows[0]["http_status"]="404";rows[0]["timestamp"]="20230830201316"
+            rows[0]["memento_datetime"]="Wed, 30 Aug 2023 20:13:16 GMT"
+            with report.open("w",encoding="utf-8",newline="") as stream:
+                writer=csv.DictWriter(stream,fieldnames=rows[0].keys(),delimiter="\t")
+                writer.writeheader();writer.writerows(rows)
+            result=MOD.validate(report,root)
+            self.assertEqual(result["verifiedCount"],1)
+            self.assertEqual(result["rejectedCount"],0)
+
+    def test_rejects_transport_404_when_cdx_expected_origin_200(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);report=self.make_case(root)
+            (root/"root.headers").write_text(
+                "HTTP/2 404 Not Found\r\nContent-Type: text/html\r\nX-Archive-Orig-Content-Type: text/html\r\nX-Archive-Orig-Status: 200 OK\r\nMemento-Datetime: Mon, 04 Mar 2024 11:43:39 GMT\r\n",
+                encoding="latin-1",
+            )
+            result=MOD.validate(report,root)
+            self.assertIn("transport-origin-status-mismatch",result["payloads"][0]["errors"])
+
     def test_rejects_path_traversal_label_without_reading_outside_payload_dir(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);report=self.make_case(root)
