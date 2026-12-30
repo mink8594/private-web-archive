@@ -24,7 +24,8 @@ Workflow: `.github/workflows/weekly-archive.yml`.
 7. Po dwóch dodatkowych rundach ponownie audytuje kolekcję. Jeśli pozostają nierozwiązane adresy wewnętrzne, blokuje publikację zamiast oznaczać częściową migawkę jako udaną. Stałe wykluczenia (np. robots.txt) pozostają jawnie opisane w raporcie.
 8. Weryfikuje, czy zbiór URL-i w indeksie stron WACZ jest dokładnie zgodny ze zbiorem audytowanych stron oraz czy każda z nich ma rekord odpowiedzi/revisit w WARC.
 9. Uruchamia audyt jakości WACZ: ZIP/CRC, datapackage, indeks CDXJ, strumienie WARC gzip i zależności revisit. Dopiero po przejściu wszystkich bramek publikuje plik, aktualizuje indeks i tworzy GitHub Release.
-10. Porównuje pokrycie z poprzednią migawką i monitoruje sumaryczny rozmiar opublikowanych plików WACZ.
+10. Po udanym zapisie jawnie uruchamia workflow odświeżający katalog i wdrażający GitHub Pages (nie polega na zdarzeniu `push` wywołanym przez `GITHUB_TOKEN`).
+11. Porównuje pokrycie z poprzednią migawką i monitoruje sumaryczny rozmiar opublikowanych plików WACZ.
 
 Harmonogram: sobota 01:00 UTC (02:00 w Polsce zimą, 03:00 latem). Workflow można uruchomić ręcznie w zakładce Actions.
 
