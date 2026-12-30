@@ -2,6 +2,13 @@ name: Cross-snapshot dedupe preflight
 
 on:
   workflow_dispatch:
+  push:
+    branches: [feature/cross-snapshot-dedupe-preflight]
+    paths:
+      - ".github/workflows/dedupe-preflight.yml"
+      - "scripts/build_dedupe_manifest.py"
+      - "archives/index.json"
+      - "archives/*.wacz"
 
 permissions:
   contents: read
