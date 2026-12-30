@@ -74,7 +74,8 @@ def main():
         print("No unmerged files.")
         return
     unknown = [p for p in unmerged if p not in KNOWN and not (
-        p.startswith("archives/audits/archive-health-") and p.endswith(".json")
+        (p.startswith("archives/audits/archive-health-") or
+         p.startswith("archives/audits/page-audit-")) and p.endswith(".json")
     )]
     if unknown:
         raise SystemExit("Unknown rebase conflicts; refusing automatic resolution: " + ", ".join(unknown))
