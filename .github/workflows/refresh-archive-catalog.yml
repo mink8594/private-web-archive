@@ -1,0 +1,77 @@
+name: Refresh WACZ metadata catalogue
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "archives/catalog.json"
+      - "scripts/build_archive_catalog.py"
+      - "scripts/test_archive_catalog.py"
+      - ".github/workflows/refresh-archive-catalog.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "15 2 * * *"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  refresh-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build catalogue from every standalone WACZ
+        run: python3 scripts/build_archive_catalog.py
+      - name: Validate catalogue extraction
+        run: python3 scripts/test_archive_catalog.py
+      - name: Commit refreshed catalogue
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- archives/catalog.json; then
+            echo "Catalogue is already current."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add archives/catalog.json
+            git commit -m "Refresh WACZ metadata catalogue"
+            for attempt in 1 2 3 4 5; do
+              if git push origin HEAD:main; then
+                break
+              fi
+              if [ "$attempt" -eq 5 ]; then
+                echo "Catalogue push failed after five attempts."
+                exit 1
+              fi
+              git fetch origin main
+              git rebase origin/main
+              sleep "$((attempt * 2))"
+            done
+          fi
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Build static site
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./_site
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
