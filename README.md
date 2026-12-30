@@ -121,3 +121,12 @@ Agent nie usuwa archiwów ani zależności revisit. Nie wykonuje automatycznych,
 - Pomoc kontekstowa opisuje skróty klawiaturowe.
 - Porównywarka oferuje widok dwóch kolumn i suwak odsłaniający wersję B na wersji A. Zapamiętuje wybrane migawki, adres, motyw i ustawienia widoku.
 - Audyt dzienny jest prezentowany jako informacja o dniu, a nie gwarancja kompletności każdej kopii z osobna.
+
+
+### Audyt integralności i porównanie historyczne
+
+- `scripts/audit_wacz_quality.py` wykonuje tylko odczyt: sprawdza obecność pliku, strukturę ZIP, CRC wszystkich wpisów, `datapackage.json`, `pages/pages.jsonl`, strumienie WARC gzip oraz indeksy CDXJ. Wynik zapisuje do `archives/quality-report.json`; skrypt nie modyfikuje ani nie usuwa WACZ.
+- Katalog `archives/catalog.json` przenosi status integralności do metadanych każdej migawki. Interfejs rozróżnia kontrolę techniczną konkretnego pliku od audytu pokrycia podstron z całego dnia.
+- Historia wyszukiwanej podstrony pokazuje oddzielne wpisy dla każdej migawki z rzeczywistym czasem przechwycenia.
+- Porównywarka pokazuje adresy dodane i nieobecne w migawce B. Wspólne adresy można porównać wizualnie w widoku dwóch kolumn lub suwakiem; samo występowanie adresu w obu kopiach nie dowodzi identyczności treści.
+- Audyt WACZ jest uruchamiany przed publikacją katalogu. Każdy błąd integralności blokuje odświeżenie katalogu, zamiast publikować mylący status zdrowej kopii.
