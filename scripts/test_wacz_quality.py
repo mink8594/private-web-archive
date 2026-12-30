@@ -36,6 +36,8 @@ class WaczQualityTests(unittest.TestCase):
             self.assertTrue(r["extraPagesFile"])
             self.assertTrue(r["indexValid"])
             self.assertEqual(r["crawlId"],"fixture-crawl-id")
+            self.assertEqual(r["crawlIds"],["fixture-crawl-id"])
+            self.assertEqual(r["crawlIdSource"],"crawlIds-file")
             self.assertEqual(len(r["resourceHashes"]),2)
     def test_applies_explicit_index_crawl_id_when_wacz_has_no_crawl_id_file(self):
         with tempfile.TemporaryDirectory() as d:
@@ -44,7 +46,9 @@ class WaczQualityTests(unittest.TestCase):
             self.assertIsNone(result["crawlId"])
             MOD.apply_index_crawl_id(result,{"crawlId":"taniecerotycznygdansk-2026-12-30-91"})
             self.assertEqual(result["crawlId"],"taniecerotycznygdansk-2026-12-30-91")
-            self.assertEqual(result["crawlIds"],["taniecerotycznygdansk-2026-12-30-91"])
+            self.assertEqual(result["indexedCrawlId"],"taniecerotycznygdansk-2026-12-30-91")
+            self.assertEqual(result["crawlIdSource"],"archive-index")
+            self.assertEqual(result["crawlIds"],[])
 
     def test_rejects_index_crawl_id_that_conflicts_with_wacz_crawl_ids(self):
         with tempfile.TemporaryDirectory() as d:
