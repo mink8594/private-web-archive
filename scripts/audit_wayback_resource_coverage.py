@@ -59,8 +59,11 @@ def decode_payload(row,payload_dir):
 def document_kind(row):
     mimetype=(row.get("mimetype") or "").lower()
     content_type=(row.get("content_type") or "").lower()
-    suffix=Path(urlsplit(row.get("original","")).path.lower()).suffix
     if row.get("http_status")!="200": return None
+    try:
+        suffix=Path(urlsplit(row.get("original","")).path.lower()).suffix
+    except (TypeError,ValueError):
+        return None
     if mimetype=="text/html" or content_type.startswith("text/html"):
         return "html" if suffix not in NON_DOCUMENT_SUFFIXES else None
     if mimetype=="text/css" or content_type.startswith("text/css") or suffix==".css": return "css"
