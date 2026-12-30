@@ -54,9 +54,7 @@ def build(report_path: Path, payload_dir: Path, output: Path):
             capture_dt = datetime.strptime(ts, "%Y%m%d%H%M%S").replace(tzinfo=timezone.utc)
             warc_date = capture_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
             original = row["original"]
-            original_type = headers.get("x-archive-orig-content-type", "text/html")
-            if not original_type.lower().startswith("text/html"):
-                raise ValueError(f"Unexpected original MIME type for {original}: {original_type}")
+            original_type = headers.get("x-archive-orig-content-type") or row.get("content_type") or "application/octet-stream"
             http_headers = [("Content-Type", original_type), ("Content-Length", str(len(body)))]
             for source, target in (
                 ("x-archive-orig-date", "Date"),
@@ -81,9 +79,11 @@ def build(report_path: Path, payload_dir: Path, output: Path):
                 "url": original,
                 "timestamp": ts,
                 "payloadBytes": len(body),
+                "mimetype": row.get("mimetype"),
                 "cdxDigest": row["expected_digest"],
             })
-            pages.append({"url": original, "ts": warc_date})
+            if row.get("mimetype") == "text/html" or original_type.lower().startswith("text/html"):
+                pages.append({"url": original, "ts": warc_date})
     return {"recordCount": len(summary), "warcBytes": output.stat().st_size, "records": summary, "pages": pages}
 
 def main():
