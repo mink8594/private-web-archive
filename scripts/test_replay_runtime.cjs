@@ -197,17 +197,18 @@ async function verifyComparison(browser, leftSnapshot, rightSnapshot, archivedUr
   assert.ok(snapshots.length >= 2, "Katalog musi zawierać co najmniej dwie migawki");
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
   try {
-    const dependencySnapshot = snapshots.find(x => (x.replayDependencies || []).length > 0) || null;
+    const latest = snapshots[0];
+    const dependencySnapshot = snapshots.find(x => x.name !== latest.name && (x.replayDependencies || []).length > 0) || null;
     const dependencyName = dependencySnapshot?.replayDependencies?.[0] || null;
     const dependencySource = dependencyName ? snapshots.find(x => x.name === dependencyName) : null;
     if (dependencySnapshot && !dependencySource) {
       throw new Error("Migawka wskazuje nieistniejące źródło revisit: " + dependencyName);
     }
-    const latest = snapshots[0];
     const standalonePeer = snapshots.find(x => x.name !== latest.name && !(x.replayDependencies || []).length);
     const representative = dependencySnapshot || standalonePeer;
     assert.ok(representative, "Katalog nie zawiera drugiej migawki do weryfikacji");
     const allSnapshots = new Set(snapshots.map(x => x.name));
+    if (!dependencySnapshot) console.log("SAFE REPLAY: no verified revisit dependency; testing standalone fallback for all snapshots.");
 
     // Every indexed WACZ is opened in Chromium. A verified dependency manifest
     // must fetch every exact source; otherwise standalone fallback is tested.
@@ -260,6 +261,7 @@ async function verifyComparison(browser, leftSnapshot, rightSnapshot, archivedUr
       })),
       dependencySnapshot: dependencySnapshot?.name || null,
       dependencySource: dependencyName,
+      replayMode: dependencySnapshot ? "verified-multiwacz" : "standalone-fallback-no-verified-revisit-source",
       rangeResponses: requests.filter(x => x.status === 206).length,
       totalWaczRequests: requests.length,
       verifiedRangeFiles: deliveryChecks.length,
