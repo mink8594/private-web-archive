@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-30T13:55:16Z",
+  "generatedAt": "2026-12-30T13:57:49Z",
   "snapshotCount": 12,
   "healthyCount": 0,
   "warningCount": 12,
@@ -17,6 +17,172 @@
       "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
+      "warcRecordTypes": {
+        "warcinfo": 1,
+        "response": 95,
+        "request": 121,
+        "resource": 16,
+        "revisit": 26
+      },
+      "revisitRecords": 26,
+      "revisitReferences": [
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T11:27:49.923Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T11:27:49.923Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kayla.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T11:27:50.465Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T11:27:49.923Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T11:27:49.923Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T11:27:49.923Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T11:27:49.923Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/peepshow_pliki/image001.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T11:27:50.465Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T11:27:49.923Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T11:27:49.923Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/co_to_jest_peep_show_pliki",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T11:27:50.465Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T11:27:49.923Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T11:27:49.923Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T11:27:49.923Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T11:27:49.923Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amelia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T11:28:08.476Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kira_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T11:28:08.476Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T11:28:08.476Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-30T11:28:27.022Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T11:28:08.476Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-30T11:28:27.022Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T11:27:49.923Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T11:27:49.923Z"
+        },
+        {
+          "url": "https://m20.targeo.pl/i/cache/mapshot/17/11/03/Gdansk_Wielkie_Mlyny_7_41138704.png",
+          "refersTo": "",
+          "refersToTarget": "https://m50.targeo.pl/i/cache/mapshot/17/11/03/Gdansk_Wielkie_Mlyny_7_41138704.png",
+          "refersToDate": "2026-12-30T11:28:20.609Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T11:27:49.923Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T11:27:49.923Z"
+        }
+      ],
       "httpResponses": 95,
       "httpErrorResponses": 1,
       "httpStatusCounts": {
@@ -130,7 +296,8 @@
       "indexValid": true,
       "errors": [],
       "warnings": [
-        "http-error-responses:1"
+        "http-error-responses:1",
+        "revisit-records-require-source-resolution:26"
       ],
       "extraPagesFile": true,
       "status": "healthy-with-warnings"
@@ -146,6 +313,172 @@
       "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
+      "warcRecordTypes": {
+        "warcinfo": 1,
+        "response": 95,
+        "request": 121,
+        "resource": 16,
+        "revisit": 26
+      },
+      "revisitRecords": 26,
+      "revisitReferences": [
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T10:31:52.620Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T10:31:52.620Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T10:31:52.620Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T10:31:52.620Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kayla.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T10:31:53.041Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T10:31:52.620Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T10:31:52.620Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T10:31:52.620Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T10:31:52.620Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/peepshow_pliki/image001.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T10:31:53.041Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T10:31:52.620Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T10:31:52.620Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/co_to_jest_peep_show_pliki",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T10:31:53.041Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T10:31:52.620Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T10:31:52.620Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amelia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T10:32:12.184Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T10:32:12.184Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-30T10:32:24.461Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kira_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T10:32:12.184Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T10:32:12.184Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-30T10:32:24.461Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T10:31:52.620Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T10:31:52.620Z"
+        },
+        {
+          "url": "https://m20.targeo.pl/i/cache/mapshot/17/11/03/Gdansk_Wielkie_Mlyny_7_41138704.png",
+          "refersTo": "",
+          "refersToTarget": "https://m50.targeo.pl/i/cache/mapshot/17/11/03/Gdansk_Wielkie_Mlyny_7_41138704.png",
+          "refersToDate": "2026-12-30T10:32:09.036Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T10:31:52.620Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T10:31:52.620Z"
+        }
+      ],
       "httpResponses": 95,
       "httpErrorResponses": 1,
       "httpStatusCounts": {
@@ -259,7 +592,8 @@
       "indexValid": true,
       "errors": [],
       "warnings": [
-        "http-error-responses:1"
+        "http-error-responses:1",
+        "revisit-records-require-source-resolution:26"
       ],
       "extraPagesFile": true,
       "status": "healthy-with-warnings"
@@ -275,6 +609,172 @@
       "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
+      "warcRecordTypes": {
+        "warcinfo": 1,
+        "response": 95,
+        "request": 121,
+        "resource": 16,
+        "revisit": 26
+      },
+      "revisitRecords": 26,
+      "revisitReferences": [
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:25:53.696Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:25:53.697Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:25:53.696Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:25:53.697Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/peepshow_pliki/image001.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T09:25:54.675Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:25:53.696Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:25:53.697Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/co_to_jest_peep_show_pliki",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T09:25:54.675Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kayla.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T09:25:54.675Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:25:53.696Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:25:53.697Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:25:53.696Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:25:53.697Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:25:53.697Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:25:53.696Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amelia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:26:05.118Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:26:05.118Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:26:28.066Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kira_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:26:05.118Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:26:05.118Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:26:28.066Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:25:53.696Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:25:53.697Z"
+        },
+        {
+          "url": "https://m50.targeo.pl/i/cache/mapshot/17/11/03/Gdansk_Wielkie_Mlyny_7_41138704.png",
+          "refersTo": "",
+          "refersToTarget": "https://m20.targeo.pl/i/cache/mapshot/17/11/03/Gdansk_Wielkie_Mlyny_7_41138704.png",
+          "refersToDate": "2026-12-30T09:26:21.337Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:25:53.696Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:25:53.697Z"
+        }
+      ],
       "httpResponses": 95,
       "httpErrorResponses": 1,
       "httpStatusCounts": {
@@ -388,7 +888,8 @@
       "indexValid": true,
       "errors": [],
       "warnings": [
-        "http-error-responses:1"
+        "http-error-responses:1",
+        "revisit-records-require-source-resolution:26"
       ],
       "extraPagesFile": true,
       "status": "healthy-with-warnings"
@@ -404,6 +905,172 @@
       "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
+      "warcRecordTypes": {
+        "warcinfo": 1,
+        "response": 95,
+        "request": 121,
+        "resource": 16,
+        "revisit": 26
+      },
+      "revisitRecords": 26,
+      "revisitReferences": [
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:23:10.649Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:23:10.649Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:23:10.649Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:23:10.649Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/peepshow_pliki/image001.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T09:23:11.264Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/co_to_jest_peep_show_pliki",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T09:23:11.264Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kayla.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T09:23:11.264Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:23:10.649Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:23:10.649Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:23:10.649Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:23:10.649Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:23:10.649Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:23:10.649Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:23:10.649Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:23:10.649Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amelia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:23:21.173Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:23:21.173Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:23:42.241Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kira_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:23:21.173Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:23:21.173Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:23:42.241Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:23:10.649Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:23:10.649Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:23:10.649Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:23:10.649Z"
+        },
+        {
+          "url": "https://m40.targeo.pl/i/cache/mapshot/17/11/03/Gdansk_Wielkie_Mlyny_7_41138704.png",
+          "refersTo": "",
+          "refersToTarget": "https://m50.targeo.pl/i/cache/mapshot/17/11/03/Gdansk_Wielkie_Mlyny_7_41138704.png",
+          "refersToDate": "2026-12-30T09:23:32.468Z"
+        }
+      ],
       "httpResponses": 95,
       "httpErrorResponses": 1,
       "httpStatusCounts": {
@@ -517,7 +1184,8 @@
       "indexValid": true,
       "errors": [],
       "warnings": [
-        "http-error-responses:1"
+        "http-error-responses:1",
+        "revisit-records-require-source-resolution:26"
       ],
       "extraPagesFile": true,
       "status": "healthy-with-warnings"
@@ -533,6 +1201,166 @@
       "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
+      "warcRecordTypes": {
+        "warcinfo": 1,
+        "response": 95,
+        "request": 120,
+        "resource": 16,
+        "revisit": 25
+      },
+      "revisitRecords": 25,
+      "revisitReferences": [
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:13:28.970Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:13:28.970Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kayla.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T09:13:29.527Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:13:28.970Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:13:28.970Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:13:28.970Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:13:28.970Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/peepshow_pliki/image001.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T09:13:29.527Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:13:28.970Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:13:28.970Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/co_to_jest_peep_show_pliki",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T09:13:29.527Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:13:28.970Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:13:28.970Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:13:28.970Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:13:28.970Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amelia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:13:44.117Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:13:44.117Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:14:01.306Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kira_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:13:44.117Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:13:44.117Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:14:01.306Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:13:28.970Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:13:28.970Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:13:28.970Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:13:28.970Z"
+        }
+      ],
       "httpResponses": 95,
       "httpErrorResponses": 1,
       "httpStatusCounts": {
@@ -646,7 +1474,8 @@
       "indexValid": true,
       "errors": [],
       "warnings": [
-        "http-error-responses:1"
+        "http-error-responses:1",
+        "revisit-records-require-source-resolution:25"
       ],
       "extraPagesFile": true,
       "status": "healthy-with-warnings"
@@ -662,6 +1491,166 @@
       "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
+      "warcRecordTypes": {
+        "warcinfo": 1,
+        "response": 95,
+        "request": 120,
+        "resource": 16,
+        "revisit": 25
+      },
+      "revisitRecords": 25,
+      "revisitReferences": [
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:05:09.233Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:05:09.233Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:05:09.233Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:05:09.233Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kayla.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T09:05:09.678Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:05:09.233Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:05:09.233Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:05:09.233Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:05:09.233Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/peepshow_pliki/image001.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T09:05:09.678Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:05:09.233Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:05:09.233Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:05:09.233Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:05:09.233Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/co_to_jest_peep_show_pliki",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T09:05:09.678Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amelia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:05:28.118Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:05:28.118Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:05:40.317Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kira_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:05:28.118Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:05:28.118Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:05:40.317Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:05:09.233Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:05:09.233Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:05:09.233Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:05:09.233Z"
+        }
+      ],
       "httpResponses": 95,
       "httpErrorResponses": 1,
       "httpStatusCounts": {
@@ -775,7 +1764,8 @@
       "indexValid": true,
       "errors": [],
       "warnings": [
-        "http-error-responses:1"
+        "http-error-responses:1",
+        "revisit-records-require-source-resolution:25"
       ],
       "extraPagesFile": true,
       "status": "healthy-with-warnings"
@@ -791,6 +1781,166 @@
       "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
+      "warcRecordTypes": {
+        "warcinfo": 1,
+        "response": 95,
+        "request": 120,
+        "resource": 16,
+        "revisit": 25
+      },
+      "revisitRecords": 25,
+      "revisitReferences": [
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:01:07.779Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:01:07.779Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:01:07.779Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:01:07.779Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/peepshow_pliki/image001.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T09:01:08.505Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/co_to_jest_peep_show_pliki",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T09:01:08.505Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kayla.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T09:01:08.505Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:01:07.779Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:01:07.779Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:01:07.779Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:01:07.779Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:01:07.779Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:01:07.779Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:01:07.779Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:01:07.779Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amelia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:01:18.444Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:01:18.444Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:01:40.221Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kira_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:01:18.444Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:01:18.444Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:01:40.221Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:01:07.779Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:01:07.779Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T09:01:07.779Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T09:01:07.779Z"
+        }
+      ],
       "httpResponses": 95,
       "httpErrorResponses": 1,
       "httpStatusCounts": {
@@ -904,7 +2054,8 @@
       "indexValid": true,
       "errors": [],
       "warnings": [
-        "http-error-responses:1"
+        "http-error-responses:1",
+        "revisit-records-require-source-resolution:25"
       ],
       "extraPagesFile": true,
       "status": "healthy-with-warnings"
@@ -920,6 +2071,166 @@
       "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
+      "warcRecordTypes": {
+        "warcinfo": 1,
+        "response": 95,
+        "request": 120,
+        "resource": 16,
+        "revisit": 25
+      },
+      "revisitRecords": 25,
+      "revisitReferences": [
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:52:29.956Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:52:29.956Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:52:29.956Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:52:29.956Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kayla.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T08:52:30.446Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:52:29.956Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:52:29.956Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:52:29.956Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:52:29.956Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/peepshow_pliki/image001.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T08:52:30.446Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:52:29.956Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:52:29.956Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/co_to_jest_peep_show_pliki",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T08:52:30.446Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:52:29.956Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:52:29.956Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amelia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:52:49.243Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:52:49.243Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:53:01.564Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kira_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:52:49.243Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:52:49.243Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:53:01.564Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:52:29.956Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:52:29.956Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:52:29.956Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:52:29.956Z"
+        }
+      ],
       "httpResponses": 95,
       "httpErrorResponses": 1,
       "httpStatusCounts": {
@@ -1033,7 +2344,8 @@
       "indexValid": true,
       "errors": [],
       "warnings": [
-        "http-error-responses:1"
+        "http-error-responses:1",
+        "revisit-records-require-source-resolution:25"
       ],
       "extraPagesFile": true,
       "status": "healthy-with-warnings"
@@ -1049,6 +2361,472 @@
       "uniquePages": 16,
       "warcFiles": 3,
       "warcGzipValid": true,
+      "warcRecordTypes": {
+        "warcinfo": 3,
+        "response": 285,
+        "request": 361,
+        "resource": 48,
+        "revisit": 76
+      },
+      "revisitRecords": 76,
+      "revisitReferences": [
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:25:38.782Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:25:38.782Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kayla.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T08:25:39.259Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:25:38.782Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:25:38.782Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:25:38.782Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:25:38.782Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:25:38.782Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:25:38.782Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/peepshow_pliki/image001.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T08:25:39.259Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:25:38.782Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:25:38.782Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/co_to_jest_peep_show_pliki",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T08:25:39.259Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:25:38.782Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:25:38.782Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amelia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:25:58.250Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:25:58.250Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:26:10.546Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kira_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:25:58.250Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:25:58.250Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:26:10.546Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:25:38.782Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:25:38.782Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:25:38.782Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:25:38.782Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:26:40.363Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:26:40.363Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:26:40.363Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:26:40.363Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:26:40.363Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:26:40.363Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:26:40.363Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:26:40.363Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kayla.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T08:26:40.462Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:26:40.363Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:26:40.363Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/peepshow_pliki/image001.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T08:26:40.462Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:26:40.363Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:26:40.363Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/co_to_jest_peep_show_pliki",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T08:26:40.462Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:26:40.363Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:26:40.363Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:26:40.363Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:26:40.363Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amelia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:27:00.111Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:27:15.389Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:27:00.111Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kira_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:27:00.111Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:27:00.111Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:27:15.389Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:27:44.466Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:27:44.466Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:27:44.466Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:27:44.466Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:27:44.466Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:27:44.466Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/peepshow_pliki/image001.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T08:27:44.592Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:27:44.466Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:27:44.466Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:27:44.466Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:27:44.466Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kayla.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T08:27:44.592Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:27:44.466Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:27:44.466Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/co_to_jest_peep_show_pliki",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-30T08:27:44.592Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:27:44.466Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:27:44.466Z"
+        },
+        {
+          "url": "https://m50.targeo.pl/i/cache/mapshot/17/11/03/Gdansk_Wielkie_Mlyny_7_41138704.png",
+          "refersTo": "",
+          "refersToTarget": "https://m20.targeo.pl/i/cache/mapshot/17/11/03/Gdansk_Wielkie_Mlyny_7_41138704.png",
+          "refersToDate": "2026-12-30T08:28:08.410Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:27:44.466Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:27:44.466Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amelia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:27:57.483Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:27:57.483Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:28:19.874Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kira_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:27:57.483Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-30T08:27:57.483Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-30T08:28:19.874Z"
+        }
+      ],
       "httpResponses": 285,
       "httpErrorResponses": 3,
       "httpStatusCounts": {
@@ -1167,7 +2945,8 @@
       "indexValid": true,
       "errors": [],
       "warnings": [
-        "http-error-responses:3"
+        "http-error-responses:3",
+        "revisit-records-require-source-resolution:76"
       ],
       "extraPagesFile": true,
       "status": "healthy-with-warnings"
@@ -1183,6 +2962,730 @@
       "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
+      "warcRecordTypes": {
+        "warcinfo": 1,
+        "revisit": 119,
+        "request": 121,
+        "resource": 16,
+        "response": 2
+      },
+      "revisitRecords": 119,
+      "revisitReferences": [
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglowna.htm",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna.htm",
+          "refersToDate": "2026-12-29T20:07:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/swiecacy_rozowy_motylek_1_.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/swiecacy_rozowy_motylek_1_.gif",
+          "refersToDate": "2026-12-29T20:07:17.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:07:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/girl_alla6.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/girl_alla6.jpg",
+          "refersToDate": "2026-12-29T20:07:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/pic01.png",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/pic01.png",
+          "refersToDate": "2026-12-29T20:07:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/brytanii.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/brytanii.gif",
+          "refersToDate": "2026-12-29T20:07:17.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/images.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/images.gif",
+          "refersToDate": "2026-12-29T20:07:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/pink135.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/pink135.jpg",
+          "refersToDate": "2026-12-29T20:07:17.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/button3.jpg",
+          "refersToDate": "2026-12-29T20:07:18.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik.htm",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/grafik.htm",
+          "refersToDate": "2026-12-29T20:07:32.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:07:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/co_to_jest_peep_show_pliki",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/button3.jpg",
+          "refersToDate": "2026-12-29T20:07:18.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria.htm",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/galeria.htm",
+          "refersToDate": "2026-12-29T20:07:41.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kayla.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/button3.jpg",
+          "refersToDate": "2026-12-29T20:07:18.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:07:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amel11.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amel11.jpg",
+          "refersToDate": "2026-12-29T20:07:42.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/rita2.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/rita2.jpg",
+          "refersToDate": "2026-12-29T20:07:42.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ana.jpg",
+          "refersToDate": "2026-12-29T20:07:42.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amel3.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amel3.jpg",
+          "refersToDate": "2026-12-29T20:07:42.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/polaa1.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/polaa1.jpg",
+          "refersToDate": "2026-12-29T20:07:42.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/rita.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/rita.jpg",
+          "refersToDate": "2026-12-29T20:07:42.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/polla4.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/polla4.jpg",
+          "refersToDate": "2026-12-29T20:07:42.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kira1.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/kira1.jpg",
+          "refersToDate": "2026-12-29T20:07:42.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/leyla2.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/leyla2.jpg",
+          "refersToDate": "2026-12-29T20:07:42.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/leyla9.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/leyla9.jpg",
+          "refersToDate": "2026-12-29T20:07:42.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ella11.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ella11.jpg",
+          "refersToDate": "2026-12-29T20:07:42.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ella9.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ella9.jpg",
+          "refersToDate": "2026-12-29T20:07:42.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kama1.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/kama1.jpg",
+          "refersToDate": "2026-12-29T20:07:42.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kama.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/kama.jpg",
+          "refersToDate": "2026-12-29T20:07:42.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kira4.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/kira4.jpg",
+          "refersToDate": "2026-12-29T20:07:42.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/elen3.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/elen3.jpg",
+          "refersToDate": "2026-12-29T20:07:42.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/elen2.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/elen2.jpg",
+          "refersToDate": "2026-12-29T20:07:42.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksen.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ksen.jpg",
+          "refersToDate": "2026-12-29T20:07:42.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksen2.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ksen2.jpg",
+          "refersToDate": "2026-12-29T20:07:42.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt.htm",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/kontakt.htm",
+          "refersToDate": "2026-12-29T20:07:46.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/Zrzut%20ekranu%20(12).jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/Zrzut%20ekranu%20(12).jpg",
+          "refersToDate": "2026-12-29T20:07:46.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:07:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:20.000Z"
+        },
+        {
+          "url": "https://m40.targeo.pl/i/cache/mapshot/17/11/03/Gdansk_Wielkie_Mlyny_7_41138704.png",
+          "refersTo": "",
+          "refersToTarget": "https://m50.targeo.pl/i/cache/mapshot/17/11/03/Gdansk_Wielkie_Mlyny_7_41138704.png",
+          "refersToDate": "2026-12-29T20:07:47.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze.htm",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/masaze.htm",
+          "refersToDate": "2026-12-29T20:07:36.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:07:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/peepshow.htm",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow.htm",
+          "refersToDate": "2026-12-29T20:07:50.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/peepshow_pliki/image001.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/button3.jpg",
+          "refersToDate": "2026-12-29T20:07:18.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:50.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng.htm",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglownaeng.htm",
+          "refersToDate": "2026-12-29T20:07:29.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:07:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny.htm",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/tantryczny.htm",
+          "refersToDate": "2026-12-29T20:07:53.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:07:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amelia.htm",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia.htm",
+          "refersToDate": "2026-12-29T20:08:04.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amelia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:50.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:08:04.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amel9.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amel9.jpg",
+          "refersToDate": "2026-12-29T20:08:04.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amel8.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amel8.jpg",
+          "refersToDate": "2026-12-29T20:08:04.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amel6.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amel6.jpg",
+          "refersToDate": "2026-12-29T20:08:04.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amel5.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amel5.jpg",
+          "refersToDate": "2026-12-29T20:08:04.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amel4.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amel4.jpg",
+          "refersToDate": "2026-12-29T20:08:04.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amel2.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amel2.jpg",
+          "refersToDate": "2026-12-29T20:08:04.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amel1.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amel1.jpg",
+          "refersToDate": "2026-12-29T20:08:04.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/gwiazdy33.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/gwiazdy33.gif",
+          "refersToDate": "2026-12-29T20:08:04.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amel22.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amel22.jpg",
+          "refersToDate": "2026-12-29T20:08:04.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amel7.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amel7.jpg",
+          "refersToDate": "2026-12-29T20:08:04.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana.htm",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ana.htm",
+          "refersToDate": "2026-12-29T20:08:08.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana8.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ana8.jpg",
+          "refersToDate": "2026-12-29T20:08:08.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana4.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ana4.jpg",
+          "refersToDate": "2026-12-29T20:08:08.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana6.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ana6.jpg",
+          "refersToDate": "2026-12-29T20:08:08.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana2.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ana2.jpg",
+          "refersToDate": "2026-12-29T20:08:08.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana3.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ana3.jpg",
+          "refersToDate": "2026-12-29T20:08:08.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana1.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ana1.jpg",
+          "refersToDate": "2026-12-29T20:08:08.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana9.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ana9.jpg",
+          "refersToDate": "2026-12-29T20:08:08.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:50.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:08:04.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kira.htm",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/kira.htm",
+          "refersToDate": "2026-12-29T20:08:12.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kira_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:50.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kira_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/kira_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:08:12.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kira5.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/kira5.jpg",
+          "refersToDate": "2026-12-29T20:08:12.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kira3.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/kira3.jpg",
+          "refersToDate": "2026-12-29T20:08:12.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kira2.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/kira2.jpg",
+          "refersToDate": "2026-12-29T20:08:12.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kira.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/kira.jpg",
+          "refersToDate": "2026-12-29T20:08:12.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia.htm",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ksenia.htm",
+          "refersToDate": "2026-12-29T20:08:19.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:50.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:08:04.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksen6.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ksen6.jpg",
+          "refersToDate": "2026-12-29T20:08:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksen11.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ksen11.jpg",
+          "refersToDate": "2026-12-29T20:08:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksen5.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ksen5.jpg",
+          "refersToDate": "2026-12-29T20:08:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksen9.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ksen9.jpg",
+          "refersToDate": "2026-12-29T20:08:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksen8.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ksen8.jpg",
+          "refersToDate": "2026-12-29T20:08:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksen7.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ksen7.jpg",
+          "refersToDate": "2026-12-29T20:08:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksen1.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ksen1.jpg",
+          "refersToDate": "2026-12-29T20:08:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksen22.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ksen22.jpg",
+          "refersToDate": "2026-12-29T20:08:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksen4.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ksen4.jpg",
+          "refersToDate": "2026-12-29T20:08:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksen3.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ksen3.jpg",
+          "refersToDate": "2026-12-29T20:08:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksena8.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ksena8.jpg",
+          "refersToDate": "2026-12-29T20:08:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksena3.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ksena3.jpg",
+          "refersToDate": "2026-12-29T20:08:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksena6.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ksena6.jpg",
+          "refersToDate": "2026-12-29T20:08:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksena4.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ksena4.jpg",
+          "refersToDate": "2026-12-29T20:08:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksena2.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ksena2.jpg",
+          "refersToDate": "2026-12-29T20:08:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksena1.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ksena1.jpg",
+          "refersToDate": "2026-12-29T20:08:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksena7.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ksena7.jpg",
+          "refersToDate": "2026-12-29T20:08:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksena.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/ksena.jpg",
+          "refersToDate": "2026-12-29T20:08:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/rita.htm",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/rita.htm",
+          "refersToDate": "2026-12-29T20:08:16.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/rita_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/rita_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:08:16.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/rita_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/rita_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:08:16.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/rita4.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/rita4.jpg",
+          "refersToDate": "2026-12-29T20:08:16.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/rita3.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/rita3.jpg",
+          "refersToDate": "2026-12-29T20:08:16.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/rita1.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/rita1.jpg",
+          "refersToDate": "2026-12-29T20:08:16.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/rita5.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/rita5.jpg",
+          "refersToDate": "2026-12-29T20:08:16.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng.htm",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/kontakteng.htm",
+          "refersToDate": "2026-12-29T20:07:57.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:07:20.000Z"
+        },
+        {
+          "url": "https://m50.targeo.pl/i/cache/mapshot/17/11/03/Gdansk_Wielkie_Mlyny_7_41138704.png",
+          "refersTo": "",
+          "refersToTarget": "https://m50.targeo.pl/i/cache/mapshot/17/11/03/Gdansk_Wielkie_Mlyny_7_41138704.png",
+          "refersToDate": "2026-12-29T20:07:47.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng.htm",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/masazeeng.htm",
+          "refersToDate": "2026-12-29T20:08:01.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:20.000Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:07:20.000Z"
+        }
+      ],
       "httpResponses": 2,
       "httpErrorResponses": 0,
       "httpStatusCounts": {
@@ -1199,6 +3702,7 @@
       "indexValid": true,
       "errors": [],
       "warnings": [
+        "revisit-records-require-source-resolution:119",
         "fewer-http-responses-than-page-records"
       ],
       "extraPagesFile": true,
@@ -1215,6 +3719,208 @@
       "uniquePages": 18,
       "warcFiles": 1,
       "warcGzipValid": true,
+      "warcRecordTypes": {
+        "warcinfo": 1,
+        "response": 117,
+        "request": 149,
+        "revisit": 32,
+        "resource": 18
+      },
+      "revisitRecords": 32,
+      "revisitReferences": [
+        {
+          "url": "https://www.worldtravelserver.com/travel/?id=5548533&rnd=0.9538280198453498",
+          "refersTo": "",
+          "refersToTarget": "https://www.worldtravelserver.com/travel/?id=5548533&rnd=0.6798809537282182",
+          "refersToDate": "2026-12-29T20:07:17.151Z"
+        },
+        {
+          "url": "https://www.worldtravelserver.com/travel/?id=5548533&rnd=0.276128151827996",
+          "refersTo": "",
+          "refersToTarget": "https://www.worldtravelserver.com/travel/?id=5548533&rnd=0.6798809537282182",
+          "refersToDate": "2026-12-29T20:07:17.151Z"
+        },
+        {
+          "url": "https://www.google.com/pagead/1p-user-list/11418152997/?random=1798574846228&cv=11&fst=1798574400000&fmt=3&bg=ffffff&guid=ON&async=1&en=gtag.config&gtm=45be6cg1v9171501359za208zd9171501359xecxf1&gcd=13l3l3l3l1l1&dma=0&tag_exp=115938466~115938468~119404696~120213116~120385423~123322201~125040403~125040411&u_w=1680&u_h=1050&url=https%3A%2F%2Ftaniecerotycznygdansk.pl%2F&rcb=5&frm=0&tiba=MASSAGE%20GDANSK%2CEROTIC%20MASSAGE%2CMASA%C5%BB%20GDA%C5%83SK%2CMASA%C5%BB%20EROTYCZNY%20GDANSK&hn=www.googleadservices.com&npa=0&pscdl=noapi&auid=114760119.1798574837&uaa=&uab=&uafvl=&uamb=0&uam=&uap=&uapv=&uaw=0&data=event%3Dgtag.config&ept=9&is_vtc=1&cid=CAQS4QEAogo4dTwDDwd0bwAmwQARB-fZAXv_MZ6pxmaDC-DUQbHlRDajEYqx6BIdkLaztMe1_PA7K4d1ubs34fGi8uc9M4jgtznpb3nbgNKUjrUMOZ3O969J010AT3dk_cAReDzDpr0KIU_xzQ9OEdo9AcThwWm_daNMUjOMfIiIjBSc18YOuh4GoUzufQL57db8PEwLZ8Ia0fd-NWzMhsWYrBFaMLkbDHzhI0mTmkSmED0h8Gyhs3i4-xtM7TnUIFIXAHz-K0LThGOXTxiiHtoQrY3ZXMbtac6Rp_0l4pNSxNhzbq8&random=950373760&rmt_tld=0&ipr=y",
+          "refersTo": "",
+          "refersToTarget": "https://www.google.com/pagead/1p-user-list/11418152997/?random=1798574837210&cv=11&fst=1798574400000&fmt=3&bg=ffffff&guid=ON&async=1&en=gtag.config&gtm=45be6cg1v9171501359za208zd9171501359xecxf1&gcd=13l3l3l3l1l1&dma=0&tag_exp=115938466~115938468~120213116~120385422~123322201~124896444~125040403~125040411&u_w=1680&u_h=1050&url=https%3A%2F%2Ftaniecerotycznygdansk.pl%2F&rcb=8&frm=0&tiba=MASSAGE%20GDANSK%2CEROTIC%20MASSAGE%2CMASA%C5%BB%20GDA%C5%83SK%2CMASA%C5%BB%20EROTYCZNY%20GDANSK&hn=www.googleadservices.com&npa=0&pscdl=noapi&auid=114760119.1798574837&uaa=&uab=&uafvl=&uamb=0&uam=&uap=&uapv=&uaw=0&data=event%3Dgtag.config&ept=9&is_vtc=1&cid=CAQS0wEAogo4dcC9O9ZHAJkFBu0Mwwm875jyrVC8XT_JclX4YnADoWFJSm8gJkd0DtWFqkuIBdSvhKBlG_Oob5sDQ2xpPtC141gORUZmux8uDMrY2U2vG8eXVNL7xnHmqN1HRcgU7gWCCO-CVnZDSzih57RWj1kEKN_9rMi0oT686UdtxT1UymR_vClmu_UcLBmv3LgLc_rm7Pb3MNdX6JUThWjHLGt2pTafMo6RI0xWWNjteXc2iEWY3sOVyxvYLxVSgD1c3BUvDtcFgrLMLRb-JyQt9zno&random=795649422&rmt_tld=0&ipr=y",
+          "refersToDate": "2026-12-29T20:07:17.312Z"
+        },
+        {
+          "url": "https://www.worldtravelserver.com/travel/?id=5548533&rnd=0.9163133927135688",
+          "refersTo": "",
+          "refersToTarget": "https://www.worldtravelserver.com/travel/?id=5548533&rnd=0.6798809537282182",
+          "refersToDate": "2026-12-29T20:07:17.151Z"
+        },
+        {
+          "url": "https://www.worldtravelserver.com/travel/?id=5548533&rnd=0.3311660936007774",
+          "refersTo": "",
+          "refersToTarget": "https://www.worldtravelserver.com/travel/?id=5548533&rnd=0.6798809537282182",
+          "refersToDate": "2026-12-29T20:07:17.151Z"
+        },
+        {
+          "url": "https://www.worldtravelserver.com/travel/?id=5548533&rnd=0.0027430410125974802",
+          "refersTo": "",
+          "refersToTarget": "https://www.worldtravelserver.com/travel/?id=5548533&rnd=0.6798809537282182",
+          "refersToDate": "2026-12-29T20:07:17.151Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:20.960Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:07:20.960Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:20.960Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:07:20.960Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:20.960Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:07:20.960Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/co_to_jest_peep_show_pliki",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/button3.jpg",
+          "refersToDate": "2026-12-29T20:07:18.185Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kayla.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/button3.jpg",
+          "refersToDate": "2026-12-29T20:07:18.185Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:20.960Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:07:20.960Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:20.960Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:07:20.960Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/peepshow_pliki/image001.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/button3.jpg",
+          "refersToDate": "2026-12-29T20:07:18.185Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:20.960Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:07:20.960Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:20.960Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:07:20.960Z"
+        },
+        {
+          "url": "https://m20.targeo.pl/i/cache/mapshot/17/11/03/Gdansk_Wielkie_Mlyny_7_41138704.png",
+          "refersTo": "",
+          "refersToTarget": "https://m50.targeo.pl/i/cache/mapshot/17/11/03/Gdansk_Wielkie_Mlyny_7_41138704.png",
+          "refersToDate": "2026-12-29T20:07:47.573Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:20.960Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:07:20.960Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amelia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:50.553Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:50.553Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:08:04.645Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kira_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:50.553Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-29T20:07:50.553Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-29T20:08:04.645Z"
+        }
+      ],
       "httpResponses": 117,
       "httpErrorResponses": 2,
       "httpStatusCounts": {
@@ -1353,7 +4059,8 @@
       "indexValid": true,
       "errors": [],
       "warnings": [
-        "http-error-responses:2"
+        "http-error-responses:2",
+        "revisit-records-require-source-resolution:32"
       ],
       "extraPagesFile": true,
       "status": "healthy-with-warnings"
@@ -1369,6 +4076,166 @@
       "uniquePages": 16,
       "warcFiles": 1,
       "warcGzipValid": true,
+      "warcRecordTypes": {
+        "warcinfo": 1,
+        "response": 95,
+        "request": 120,
+        "resource": 16,
+        "revisit": 25
+      },
+      "revisitRecords": 25,
+      "revisitReferences": [
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T22:18:42.907Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/grafik_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T22:18:42.907Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kayla.jpg",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-29T22:18:43.432Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T22:18:42.907Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/galeria_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T22:18:42.907Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T22:18:42.907Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masaze_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T22:18:42.907Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/peepshow_pliki/image001.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-29T22:18:43.432Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T22:18:42.907Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/tantryczny_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T22:18:42.907Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/co_to_jest_peep_show_pliki",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/favicon.ico",
+          "refersToDate": "2026-12-29T22:18:43.432Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T22:18:42.907Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakt_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T22:18:42.907Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T22:18:42.907Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/stronaglownaeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T22:18:42.907Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/amelia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-29T22:18:57.628Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-29T22:19:14.576Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ana_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-29T22:18:57.628Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kira_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-29T22:18:57.628Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/peepshow_pliki/image002.gif",
+          "refersToDate": "2026-12-29T22:18:57.628Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/ksenia_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/amelia_pliki/image004.gif",
+          "refersToDate": "2026-12-29T22:19:14.576Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T22:18:42.907Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/kontakteng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T22:18:42.907Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image002.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image002.gif",
+          "refersToDate": "2026-12-29T22:18:42.907Z"
+        },
+        {
+          "url": "https://taniecerotycznygdansk.pl/masazeeng_pliki/image004.gif",
+          "refersTo": "",
+          "refersToTarget": "https://taniecerotycznygdansk.pl/stronaglowna_pliki/image004.gif",
+          "refersToDate": "2026-12-29T22:18:42.907Z"
+        }
+      ],
       "httpResponses": 95,
       "httpErrorResponses": 1,
       "httpStatusCounts": {
@@ -1482,7 +4349,8 @@
       "indexValid": true,
       "errors": [],
       "warnings": [
-        "http-error-responses:1"
+        "http-error-responses:1",
+        "revisit-records-require-source-resolution:25"
       ],
       "extraPagesFile": true,
       "status": "healthy-with-warnings"
