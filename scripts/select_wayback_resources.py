@@ -144,6 +144,18 @@ def select(cdx_path:Path,coverage_path:Path,pages_report:Path,max_delta_days:int
                 delta,_,_,_,stamp,best=min(eligible,key=lambda item:item[:5])
                 key=(url,best["timestamp"],best["expected_digest"],best["http_status"])
                 if key not in chosen:
+                    target_parts=urlsplit(url)
+                    capture_parts=urlsplit(best["captureOriginal"])
+                    if best["revisit"]:
+                        capture_method="revisit"
+                    elif target_parts.hostname!=capture_parts.hostname and target_parts.scheme!=capture_parts.scheme:
+                        capture_method="scheme+host-alias"
+                    elif target_parts.hostname!=capture_parts.hostname:
+                        capture_method="host-alias"
+                    elif target_parts.scheme!=capture_parts.scheme:
+                        capture_method="scheme-alias"
+                    else:
+                        capture_method="exact"
                     chosen[key]={
                         "timestamp":best["timestamp"],
                         "original":url,
@@ -151,9 +163,7 @@ def select(cdx_path:Path,coverage_path:Path,pages_report:Path,max_delta_days:int
                         "expected_digest":best["expected_digest"],
                         "http_status":best["http_status"],
                         "mimetype":best["mimetype"],
-                        "captureMethod":"revisit" if best["revisit"] else (
-                            "scheme-alias" if best["schemePenalty"] else "exact"
-                        ),
+                        "captureMethod":capture_method,
                         "nearestDeltaSeconds":int(delta),
                         "referringPages":set(),
                         "referringTimestamps":set(),
