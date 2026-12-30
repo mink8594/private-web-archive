@@ -11,9 +11,7 @@ class ResourceCoverageTests(unittest.TestCase):
         compressed=gzip.compress(html)
         (root/"page.body").write_bytes(compressed)
         (root/"page.headers").write_text("HTTP/2 200 OK\r\ncontent-encoding: gzip\r\n\r\n")
-        rows=[
-          {"label":"page","timestamp":"20230830201303","original":"https://taniecerotycznygdansk.pl/index.htm","expected_digest":"x","http_status":"200","content_type":"text/html","bytes":str(len(compressed)),"sha256":"x","memento_datetime":"Wed, 30 Aug 2023 20:13:03 GMT","result":"ok","mimetype":"text/html"}
-        ]
+        rows=[{"label":"page","timestamp":"20230830201303","original":"https://taniecerotycznygdansk.pl/index.htm","expected_digest":"x","http_status":"200","content_type":"text/html","bytes":str(len(compressed)),"sha256":"x","memento_datetime":"Wed, 30 Aug 2023 20:13:03 GMT","result":"ok","mimetype":"text/html"}]
         if include_image:
             (root/"image.body").write_bytes(b"GIF89a")
             (root/"image.headers").write_text("HTTP/2 200 OK\r\ncontent-type: image/gif\r\n\r\n")
@@ -23,18 +21,19 @@ class ResourceCoverageTests(unittest.TestCase):
             writer=csv.DictWriter(stream,fieldnames=rows[0].keys(),delimiter="\t")
             writer.writeheader();writer.writerows(rows)
         return report
+
     def test_detects_missing_same_origin_resource_and_ignores_links(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);report=self.make_fixture(root,False)
             result=MOD.audit(report,root)
             self.assertEqual(result["missingReferenceCount"],1)
             self.assertTrue(result["missingReferences"][0]["resource"].endswith("/logo.gif"))
+
     def test_detects_images_preloaded_from_inline_event_handlers(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);report=self.make_fixture(root,True)
             body=b"<html><body onload=\"FP_preloadImgs('button3.jpg')\"></body></html>"
-            compressed=gzip.compress(body)
-            (root/"page.body").write_bytes(compressed)
+            (root/"page.body").write_bytes(gzip.compress(body))
             result=MOD.audit(report,root)
             self.assertEqual(result["missingReferenceCount"],1)
             self.assertTrue(result["missingReferences"][0]["resource"].endswith("/button3.jpg"))
@@ -49,16 +48,15 @@ class ResourceCoverageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);report=self.make_fixture(root,False)
             body=b"<html><body onload=\"FP_preloadImgs('button3.jpg')\"></body></html>"
-            compressed=gzip.compress(body)
-            (root/"page.body").write_bytes(compressed)
+            (root/"page.body").write_bytes(gzip.compress(body))
             (root/"notfound.body").write_bytes(b"historical 404 response")
-            (root/"notfound.headers").write_text("HTTP/2 200 OK\\r\\nX-Archive-Orig-Status: 404 Not Found\\r\\n")
+            (root/"notfound.headers").write_text("HTTP/2 200 OK\r\nX-Archive-Orig-Status: 404 Not Found\r\n")
             with report.open(encoding="utf-8",newline="") as stream:
-                rows=list(csv.DictReader(stream,delimiter="\\t"))
+                rows=list(csv.DictReader(stream,delimiter="\t"))
             row=dict(rows[0]);row.update({"label":"notfound","timestamp":"20230830201316","original":"https://taniecerotycznygdansk.pl/button3.jpg","http_status":"404","content_type":"text/html","mimetype":"text/html"})
             rows.append(row)
             with report.open("w",encoding="utf-8",newline="") as stream:
-                writer=csv.DictWriter(stream,fieldnames=rows[0].keys(),delimiter="\\t")
+                writer=csv.DictWriter(stream,fieldnames=rows[0].keys(),delimiter="\t")
                 writer.writeheader();writer.writerows(rows)
             result=MOD.audit(report,root)
             self.assertTrue(result["complete"])
