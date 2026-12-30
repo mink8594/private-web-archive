@@ -300,7 +300,7 @@ jobs:
 
       - name: Acquire and audit all 2024-03-04 HTML pages and nearest historical resources
         id: acquire2024
-        timeout-minutes: 30
+        timeout-minutes: 20
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -315,8 +315,8 @@ jobs:
             --output-dir "$STAGE" \
             --max-delta-days 3650 \
             --delay 1.5 \
-            --timeout 30 \
-            --retries 1 \
+            --timeout 15 \
+            --retries 0 \
             --max-resources 250 \
             --github-output "$GITHUB_OUTPUT"
           python - "$STAGE/acquisition-summary.json" <<'PY'
@@ -411,8 +411,8 @@ jobs:
             --output-dir "$STAGE" \
             --max-delta-days 3650 \
             --delay 1.5 \
-            --timeout 30 \
-            --retries 1 \
+            --timeout 15 \
+            --retries 0 \
             --max-resources 100 \
             --github-output "$GITHUB_OUTPUT"
           python - "$STAGE/acquisition-summary.json" <<'PY'
