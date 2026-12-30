@@ -31,6 +31,7 @@ async function verifyReplay(browser, file, archivedUrl, label) {
     shadowText: (el.shadowRoot?.textContent || "").slice(0, 1000)
   }));
   assert.ok(component.source, label + ": brak źródła replay");
+  if (label === "multiwacz-with-dependency") assert.ok(component.source.includes("/archives/replay-manifests/"), "Migawka zależna nie używa manifestu MultiWACZ: " + component.source);
   assert.ok(component.url === archivedUrl, label + ": nie ustawiono żądanego adresu");
   const frameData = [];
   for (const frame of page.frames()) {
