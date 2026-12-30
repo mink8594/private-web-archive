@@ -43,6 +43,7 @@ jobs:
           python -m unittest scripts.test_wayback_staging -v
           python -m py_compile scripts/validate_wayback_payloads.py scripts/test_validate_wayback_payloads.py
           python -m unittest scripts.test_validate_wayback_payloads -v
+          python -m pip install --disable-pip-version-check warcio
           python -m py_compile scripts/build_wayback_warc.py scripts/test_build_wayback_warc.py
           python -m unittest scripts.test_build_wayback_warc -v
           python scripts/test_wacz_quality.py
