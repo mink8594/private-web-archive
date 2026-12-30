@@ -177,7 +177,7 @@ def main():
         save(s)
         paths=[str(STATE)]
         if changed: paths.append(str(WORKFLOW))
-        git_commit(paths,"Agent: repair known archive failure" if changed else "Agent: record archive failure and schedule bounded retry")
+        git_commit(paths,"Agent: repair known archive failure" if changed else "Agent: record archive failure; weekly workflow owns retry")
         if changed:
             subprocess.run(["gh","workflow","run","weekly-archive.yml","--repo",REPO,"--ref","main"],check=True)
             s["last_dispatch_at"]=NOW.isoformat()
