@@ -13,8 +13,11 @@ permissions:
   actions: write
   issues: write
 
+# Share the archive publication lock with weekly-archive.yml.
+# The recovery agent writes archives/agent-state.json and may dispatch retries;
+# it must never commit concurrently with WACZ/index publication.
 concurrency:
-  group: archive-recovery-agent
+  group: weekly-website-archive
   cancel-in-progress: false
 
 jobs:
