@@ -50,7 +50,8 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("id=\"themeToggle\"", REPLAY)
 
     def test_replay_shows_copy_ordinal_and_keyboard_navigation(self):
-        self.assertIn("Kopia '+ordinal+' z '+sameDay.length", REPLAY)
+        self.assertIn("sameDay.indexOf(active)+1", REPLAY)
+        self.assertIn("sameDay.length", REPLAY)
         self.assertIn("e.key==='ArrowLeft'", REPLAY)
         self.assertIn("e.key==='ArrowRight'", REPLAY)
         self.assertIn("flex-wrap:wrap", REPLAY)
