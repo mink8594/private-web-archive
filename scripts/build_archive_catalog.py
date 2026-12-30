@@ -54,7 +54,7 @@ def main():
     snapshots=[]
     for item in items:
         name=item.get("name","")
-        if not re.fullmatch(r"taniecerotycznygdansk-\\d{4}-\\d{2}-\\d{2}(?:-[a-zA-Z0-9-]+)?\\.wacz",name):
+        if not re.fullmatch(r"taniecerotycznygdansk-[0-9]{4}-[0-9]{2}-[0-9]{2}(?:-[a-zA-Z0-9-]+)?[.]wacz",name):
             continue
         path=ARCHIVES/name
         urls=set()
@@ -101,7 +101,7 @@ def main():
         "snapshots":snapshots
     }
     target=ARCHIVES/"catalog.json"
-    target.write_text(json.dumps(output,ensure_ascii=False,separators=(",",":"))+"\\n",encoding="utf-8")
+    target.write_text(json.dumps(output,ensure_ascii=False,separators=(",",":"))+chr(10),encoding="utf-8")
     print(f"Catalogue: {len(snapshots)} snapshots; timestamps={sum(bool(x['capturedAt']) for x in snapshots)}; page metadata={sum(x['metadataAvailable'] for x in snapshots)}")
 if __name__=="__main__":
     main()
