@@ -28,10 +28,16 @@ def validate(report_path: Path, payload_dir: Path):
         if safe_label:
             seen_labels.add(label)
         original=row.get("original","")
+        capture_original=row.get("capture_original") or original
         try:
             parsed=urlsplit(original)
+            capture_parsed=urlsplit(capture_original)
             if parsed.scheme not in {"http","https"} or parsed.hostname not in ALLOWED_HOSTS or parsed.username or parsed.password or parsed.port:
                 errors.append("out-of-scope-original-url")
+            if capture_parsed.scheme not in {"http","https"} or capture_parsed.hostname not in ALLOWED_HOSTS or capture_parsed.username or capture_parsed.password or capture_parsed.port:
+                errors.append("out-of-scope-capture-original-url")
+            if (parsed.hostname,parsed.path,parsed.query,parsed.fragment)!=(capture_parsed.hostname,capture_parsed.path,capture_parsed.query,capture_parsed.fragment):
+                errors.append("capture-original-not-scheme-alias")
         except (TypeError,ValueError):
             errors.append("invalid-original-url")
         timestamp=row.get("timestamp","")
