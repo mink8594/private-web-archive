@@ -104,6 +104,64 @@ jobs:
           probe raw_capture "https://web.archive.org/web/20240304114339id_/https://taniecerotycznygdansk.pl/"
           cat "$OUT/endpoint-probes.tsv"
 
+      - name: Retrieve three representative raw page payloads at a conservative rate
+        if: steps.cdx.outputs.available == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/wayback-staging/raw-pages"
+          mkdir -p "$OUT"
+          python - "$RUNNER_TEMP/cdx-source/cdx.json" "$OUT/targets.tsv" <<'PY'
+          import json,sys
+          from urllib.parse import urlsplit
+          rows=json.load(open(sys.argv[1],encoding="utf-8"))[1:]
+          wanted={"/":None,"/grafik.htm":None,"/galeria.htm":None}
+          for row in rows:
+              r=dict(zip(["timestamp","original","mimetype","statuscode","digest","length"],row))
+              if r["timestamp"].startswith("20240304") and r["mimetype"]=="text/html" and r["statuscode"]=="200":
+                  path=urlsplit(r["original"]).path or "/"
+                  if path in wanted and wanted[path] is None:
+                      wanted[path]=r
+          with open(sys.argv[2],"w",encoding="utf-8") as out:
+              for path,row in wanted.items():
+                  if row:
+                      out.write("\t".join([path.strip("/") or "root",row["timestamp"],row["original"],row["digest"]])+"\n")
+          if any(v is None for v in wanted.values()):
+              raise SystemExit("Missing one or more expected 2024-03-04 representative CDX records")
+          PY
+          printf 'label\ttimestamp\toriginal\thttp_status\tcontent_type\tbytes\tsha256\tmemento_datetime\tresult\n' > "$OUT/report.tsv"
+          first=true
+          while IFS=$'\t' read -r label ts original digest; do
+            [ -n "$label" ] || continue
+            if [ "$first" != true ]; then sleep 10; fi
+            first=false
+            url="https://web.archive.org/web/"$ts"id_/"$original
+            code="$(curl --silent --show-error --location --connect-timeout 20 --max-time 90 \
+              -A "KopiaStronyResearch/1.0 (read-only historical payload retrieval)" \
+              -D "$OUT/$label.headers" -o "$OUT/$label.body" \
+              -w '%{http_code}' "$url" || true)"
+            ctype="$(awk 'BEGIN{IGNORECASE=1} /^content-type:/ {sub(/\r$/,""); sub(/^[^:]*:[[:space:]]*/,""); value=$0} END{print value}' "$OUT/$label.headers")"
+            memento="$(awk 'BEGIN{IGNORECASE=1} /^memento-datetime:/ {sub(/\r$/,""); sub(/^[^:]*:[[:space:]]*/,""); value=$0} END{print value}' "$OUT/$label.headers")"
+            bytes="$(wc -c < "$OUT/$label.body" 2>/dev/null || echo 0)"
+            sha="$(sha256sum "$OUT/$label.body" 2>/dev/null | cut -d' ' -f1 || true)"
+            result="ok"
+            if [ "$code" != "200" ] || [ "$bytes" -lt 500 ] || [[ "$ctype" != text/html* ]] || [ -z "$memento" ]; then
+              result="rejected"
+            fi
+            printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$label" "$ts" "$original" "$code" "$ctype" "$bytes" "$sha" "$memento" "$result" >> "$OUT/report.tsv"
+            if [ "$result" != "ok" ]; then
+              echo "Stopping immediately after unsuccessful/limited response ($code) for $label."
+              break
+            fi
+          done < "$OUT/targets.tsv"
+          cat "$OUT/report.tsv"
+          python - "$OUT/report.tsv" <<'PY'
+          import csv,sys
+          rows=list(csv.DictReader(open(sys.argv[1],encoding="utf-8"),delimiter="\t"))
+          if len(rows)!=3 or any(r["result"]!="ok" for r in rows):
+              raise SystemExit("Not all representative raw page payloads passed validation")
+          PY
+
       - name: Upload staging manifest and endpoint evidence
         if: always()
         uses: actions/upload-artifact@v4
