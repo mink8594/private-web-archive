@@ -30,7 +30,8 @@ class PayloadValidationTests(unittest.TestCase):
     def test_rejects_digest_mismatch_even_when_http_200(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);report=self.make_case(root,body=b"different body")
-            rows=list(csv.DictReader(report.open(),delimiter="\t"))
+            with report.open(encoding="utf-8",newline="") as stream:
+                rows=list(csv.DictReader(stream,delimiter="\t"))
             rows[0]["expected_digest"]="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
             with report.open("w",encoding="utf-8",newline="") as f:
                 w=csv.DictWriter(f,fieldnames=rows[0].keys(),delimiter="\t");w.writeheader();w.writerows(rows)
