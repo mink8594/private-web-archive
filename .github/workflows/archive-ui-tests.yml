@@ -9,6 +9,7 @@ on:
       - "compare.html"
       - "scripts/build_archive_catalog.py"
       - "scripts/test_archive_catalog.py"
+      - "scripts/test_archive_frontend_syntax.py"
       - "README.md"
       - "scripts/test_archive_ui.py"
       - ".github/workflows/archive-ui-tests.yml"
@@ -35,3 +36,4 @@ jobs:
         run: |
           python3 scripts/test_archive_ui.py
           python3 scripts/test_archive_catalog.py
+          python3 scripts/test_archive_frontend_syntax.py
