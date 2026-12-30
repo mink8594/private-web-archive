@@ -101,6 +101,7 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("e.key==='Home'", REPLAY)
         self.assertIn("tb.localeCompare(ta)", REPLAY)
         self.assertIn("b.name.match(/-(\\d+)\\.wacz$/)", REPLAY)
+        self.assertIn("a.name.match(/-(\\d+)\\.wacz$/)", REPLAY)
 
     def test_compare_has_shared_page_picker_and_swap(self):
         self.assertIn('id="pageSelect"', COMPARE)
