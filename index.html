@@ -38,7 +38,6 @@
 .notice{line-height:1.5;margin:13px 0 0}.status{padding:12px 14px;border-radius:8px;background:#eef3fd;color:#174ea6;margin:12px 0}
 .status.error{background:#fce8e6;color:#b3261e}
 body.dark{color-scheme:dark;--ink:#edf1f7;--muted:#aab4c2;--line:#394352;--bg:#20252d}body.dark .card,body.dark .month-card{background:#171b22;border-color:#394352}body.dark .day{background:#29313d;color:#aab4c2}body.dark .day.available{background:#173c2a;color:#8ee0a8;border-color:#2d6542}body.dark .day.selected{background:#253d61;color:#c5d9ff}body.dark .nav,body.dark .secondary,body.dark .head-tools select,body.dark .head-tools button{background:#171b22;color:#d4e2ff;border-color:#394352}body.dark .status{background:#293547;color:#c5d9ff}body.dark .dot{background:#173c2a;border-color:#2d6542}
-dialog{border:1px solid var(--line);border-radius:12px;max-width:min(440px,calc(100vw - 28px));width:100%;padding:16px;background:#fff;color:#202124;box-shadow:0 12px 40px #0003}dialog::backdrop{background:#10182888}.snapshot-options{display:grid;gap:7px;max-height:55vh;overflow:auto}.snapshot-option{padding:9px;border:1px solid #d5dbe2;border-radius:7px;background:#f8fafc;text-align:left;cursor:pointer}.snapshot-option:hover{background:#eaf0f8}.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.dialog-close{border:0;background:transparent;font-size:20px}
 @media(max-width:600px){.wrap{margin:14px auto;padding:0 9px}.card{padding:12px}}
 </style></head>
 <body><main class="wrap">
@@ -49,7 +48,6 @@ dialog{border:1px solid var(--line);border-radius:12px;max-width:min(440px,calc(
  <div class="legend"><span class="dot"></span>Dzień z dostępną migawką — kliknij, aby ją otworzyć. <span class="day-count-legend">Mała liczba oznacza liczbę kopii z tego dnia.</span></div>
  <p class="notice">Widok obejmuje cały rok. Strzałkami przechodź między latami; zielone dni oznaczają dostępne migawki. Kliknięcie dnia od razu otwiera archiwum.</p>
  <div id="status" class="status" role="status">Pobieranie listy archiwów…</div>
-<dialog id="snapshotDialog"><div class="dialog-head"><strong id="snapshotDialogTitle">Wybierz migawkę</strong><button class="dialog-close" id="snapshotDialogClose" aria-label="Zamknij">×</button></div><div class="snapshot-options" id="snapshotOptions"></div></dialog>
 </section>
 <section class="card" id="details"><div class="empty">Kliknij zielony dzień w kalendarzu, aby od razu otworzyć tę migawkę w odtwarzaczu.</div></section>
 <p class="notice">Odtwarzanie odbywa się w ReplayWeb.page. Strzałki w odtwarzaczu przełączają migawki z zachowaniem adresu aktualnej podstrony.</p>
@@ -93,10 +91,12 @@ function render(){
 function choose(a){
  selected=a.date;
  const copies=archives.filter(x=>x.date===a.date);
- const dialog=document.getElementById('snapshotDialog'),options=document.getElementById('snapshotOptions');
- const time=x=>{const m=catalog.find(v=>v.name===x.name);if(!m||!m.capturedAt)return 'godzina nieustalona';return new Intl.DateTimeFormat('pl-PL',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/Warsaw'}).format(new Date(m.capturedAt));};
- if(copies.length>1){options.replaceChildren();document.getElementById('snapshotDialogTitle').textContent='Migawki z '+a.date+' ('+copies.length+')';copies.forEach(x=>{const b=document.createElement('button');b.className='snapshot-option';b.textContent=time(x)+' · '+(catalog.find(v=>v.name===x.name)?.pageCount||'—')+' podstron';b.addEventListener('click',()=>{dialog.close();window.location.href=replayLink(x,'https://taniecerotycznygdansk.pl/grafik.htm');});options.append(b);});dialog.showModal();return;}
- window.location.href=replayLink(a,'https://taniecerotycznygdansk.pl/grafik.htm');
+ const latest=copies.slice().sort((x,y)=>{
+  const tx=catalog.find(m=>m.name===x.name)?.capturedAt||'';
+  const ty=catalog.find(m=>m.name===y.name)?.capturedAt||'';
+  return ty.localeCompare(tx)||y.name.localeCompare(x.name);
+ })[0]||a;
+ window.location.href=replayLink(latest,'https://taniecerotycznygdansk.pl/grafik.htm');
 }
 async function load(){
  try{
@@ -117,7 +117,6 @@ async function load(){
 document.getElementById('prev').addEventListener('click',()=>{if(yearIndex>0){yearIndex--;render();}});
 document.getElementById('next').addEventListener('click',()=>{if(yearIndex<years.length-1){yearIndex++;render();}});
 document.getElementById('copyFilter').addEventListener('change',e=>{minCopies=Number(e.target.value)||1;render();});
-document.getElementById('snapshotDialogClose').addEventListener('click',()=>document.getElementById('snapshotDialog').close());
 const setTheme=dark=>{document.body.classList.toggle('dark',dark);document.getElementById('themeToggle').textContent=dark?'☀':'☾';};try{setTheme(localStorage.getItem('archive-theme')==='dark');}catch(e){}document.getElementById('themeToggle').addEventListener('click',()=>{const d=!document.body.classList.contains('dark');setTheme(d);try{localStorage.setItem('archive-theme',d?'dark':'light');}catch(e){}});
 load();
 </script></body></html>
