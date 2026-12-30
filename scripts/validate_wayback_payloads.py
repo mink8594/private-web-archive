@@ -11,6 +11,18 @@ ALLOWED_HOSTS={"taniecerotycznygdansk.pl","www.taniecerotycznygdansk.pl"}
 DIGEST_RE=re.compile(r"^[A-Z2-7]{32}$")
 LABEL_RE=re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,100}$")
 TIMESTAMP_RE=re.compile(r"^\d{14}$")
+def is_extension_case_alias(target_path:str,capture_path:str)->bool:
+    if target_path==capture_path:
+        return True
+    target_match=re.search(r"(\\.[A-Za-z0-9]+)$",target_path)
+    capture_match=re.search(r"(\\.[A-Za-z0-9]+)$",capture_path)
+    if not target_match or not capture_match:
+        return False
+    return (
+        target_path[:-len(target_match.group(1))]==capture_path[:-len(capture_match.group(1))]
+        and target_match.group(1).lower()==capture_match.group(1).lower()
+    )
+
 
 def validate(report_path: Path, payload_dir: Path):
     with report_path.open(encoding="utf-8", newline="") as stream:
@@ -38,8 +50,9 @@ def validate(report_path: Path, payload_dir: Path):
                 errors.append("out-of-scope-capture-original-url")
             target_host=(parsed.hostname or "").removeprefix("www.")
             capture_host=(capture_parsed.hostname or "").removeprefix("www.")
-            if (target_host,parsed.path,parsed.query,parsed.fragment)!=(capture_host,capture_parsed.path,capture_parsed.query,capture_parsed.fragment):
-                errors.append("capture-original-not-domain-alias")
+            if (target_host!=capture_host or not is_extension_case_alias(parsed.path,capture_parsed.path)
+                or parsed.query!=capture_parsed.query or parsed.fragment!=capture_parsed.fragment):
+                errors.append("capture-original-not-domain-or-extension-alias")
         except (TypeError,ValueError):
             errors.append("invalid-original-url")
         timestamp=row.get("timestamp","")
