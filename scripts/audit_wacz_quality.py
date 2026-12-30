@@ -131,7 +131,7 @@ def inspect(path):
                 code=str(row["status"]);result["httpStatusCounts"][code]=result["httpStatusCounts"].get(code,0)+1
                 if row["url"] and row.get("warcDate"):
                     result["responseRecordKeys"].append({"url":row["url"],"date":row["warcDate"]})
-                if row["url"] and row.get("sha256"):
+                if 200 <= row["status"] < 300 and row["url"] and row.get("sha256"):
                     result["resourceHashes"][row["url"]]=row["sha256"]
                 if row["status"]>=400:
                     result["httpErrorResponses"]+=1
