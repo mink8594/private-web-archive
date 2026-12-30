@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 HOSTS={"taniecerotycznygdansk.pl","www.taniecerotycznygdansk.pl"}
+NON_DOCUMENT_SUFFIXES={".jpg",".jpeg",".png",".gif",".webp",".svg",".ico",".css",".js",".xml",".json",".pdf",".woff",".woff2",".ttf",".eot",".mp4",".mp3",".zip",".swf"}
 
 def select(cdx_path:Path,day:str):
     if not re.fullmatch(r"\d{8}",day): raise ValueError("day must be YYYYMMDD")
@@ -18,6 +19,8 @@ def select(cdx_path:Path,day:str):
     for row in data["records"]:
         ts=row.get("timestamp","");url=row.get("original","")
         if not ts.startswith(day) or row.get("statuscode")!="200" or row.get("mimetype")!="text/html":
+            continue
+        if Path(urlsplit(url).path.lower()).suffix in NON_DOCUMENT_SUFFIXES:
             continue
         try:
             parsed=urlsplit(url)
