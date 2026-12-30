@@ -21,9 +21,10 @@ Workflow: `.github/workflows/weekly-archive.yml`.
 4. Audytuje `pages/pages.jsonl`, `pages/extraPages.jsonl` oraz `reports/skippedPages.jsonl`. Nie wymaga pola `filename` — uznaje poprawny wpis strony na podstawie jej metadanych przechwycenia. Braki są ponawiane maksymalnie w dwóch dodatkowych rundach, każdorazowo wyłącznie dla brakujących adresów.
 5. Zapisuje raport kontroli w `archives/audits/page-audit-YYYY-MM-DD.json`, zawierający listę odkrytych adresów, liczbę pominięć i przyczyny.
 6. Sprawdza ZIP, CRC, obecność `datapackage.json`, rozmiar i sumę SHA-256.
-7. Publikuje WACZ nawet wtedy, gdy po ponowieniach pozostaną braki. Raport oznacza wtedy migawkę jako niekompletną i wymienia nierozwiązane adresy.
-8. Porównuje pokrycie z poprzednią migawką i monitoruje sumaryczny rozmiar opublikowanych plików WACZ.
-9. Publikuje WACZ w katalogu `archives/`, aktualizuje `archives/index.json` i tworzy GitHub Release.
+7. Po dwóch dodatkowych rundach ponownie audytuje kolekcję. Jeśli pozostają nierozwiązane adresy wewnętrzne, blokuje publikację zamiast oznaczać częściową migawkę jako udaną. Stałe wykluczenia (np. robots.txt) pozostają jawnie opisane w raporcie.
+8. Weryfikuje, czy zbiór URL-i w indeksie stron WACZ jest dokładnie zgodny ze zbiorem audytowanych stron oraz czy każda z nich ma rekord odpowiedzi/revisit w WARC.
+9. Uruchamia audyt jakości WACZ: ZIP/CRC, datapackage, indeks CDXJ, strumienie WARC gzip i zależności revisit. Dopiero po przejściu wszystkich bramek publikuje plik, aktualizuje indeks i tworzy GitHub Release.
+10. Porównuje pokrycie z poprzednią migawką i monitoruje sumaryczny rozmiar opublikowanych plików WACZ.
 
 Harmonogram: sobota 01:00 UTC (02:00 w Polsce zimą, 03:00 latem). Workflow można uruchomić ręcznie w zakładce Actions.
 
@@ -34,6 +35,8 @@ Harmonogram: sobota 01:00 UTC (02:00 w Polsce zimą, 03:00 latem). Workflow moż
 - Parametry Redis i Actions Cache pozostają w pliku workflow wyłącznie jako nieaktywna infrastruktura przygotowana do przyszłych testów. Kroki odtwarzania, uruchamiania, zasilania i zapisywania indeksu mają warunek `if: false`.
 - Crawler nie dostaje argumentów deduplikacji między archiwami. Powtarzające się obrazy, strony i inne odpowiedzi są zapisywane ponownie w każdej migawce.
 - Każda nowa migawka powinna być odtwarzalna samodzielnie; replay otwiera bezpośrednio wybrany plik WACZ.
+- Nowe wpisy w `archives/index.json` zapisują dokładny `crawlId` przekazany jawnie do Browsertrix CLI. Identyfikator nie jest zgadywany z nazwy pliku ani z `datapackage.id`.
+- Starsze WACZ-y bez wiarygodnego identyfikatora pozostają bez zależności MultiWACZ. Generator usuwa nieaktualny manifest, jeśli nie może zweryfikować źródłowych crawl ID; odtwarzacz pokazuje wtedy ostrzeżenie o możliwych brakujących zasobach revisit.
 - `archives/multiwacz.json` jest obecnie manifestem pojedynczego bieżącego archiwum, a nie zestawem zależności historycznych.
 - Starsze archiwa pozostają zachowane. Nie wolno ich usuwać ani przebudowywać bez uprzedniej kontroli zależności i testu odtwarzania.
 
@@ -63,9 +66,9 @@ Biblioteka ReplayWeb.page jest przypięta do wersji 2.6.0.
 
 ## Weryfikacja i utrzymanie
 
-Jeśli audyt wykryje pominięte adresy wewnętrzne, workflow automatycznie uruchamia maksymalnie dwie dodatkowe rundy Browsertrix, przekazując crawlerowi wyłącznie listę brakujących URL-i (bez ponownego skanowania całej witryny). Każda runda korzysta z tej samej kolekcji. Nie ponawiamy adresów odrzuconych przez `robots.txt`, przekierowanych poza zakres ani duplikatów.
+Jeśli audyt wykryje pominięte adresy wewnętrzne, workflow automatycznie uruchamia maksymalnie dwie dodatkowe rundy Browsertrix, przekazując crawlerowi wyłącznie listę brakujących URL-i (bez ponownego skanowania całej witryny). Każda runda korzysta z tej samej kolekcji. Nie ponawiamy adresów odrzuconych przez `robots.txt`, przekierowanych poza zakres ani duplikatów. Po wyczerpaniu rund każdy nierozwiązany adres blokuje publikację.
 
-Każda próba kończy się audytem pokrycia. „Kompletne” oznacza: oba adresy startowe są obecne, a raport pominiętych stron nie zawiera nierozwiązanych adresów wewnętrznych. Duplikaty i wykluczenia stałe są raportowane osobno. Jeśli audyt wykryje braki, ale WACZ jest poprawny technicznie, archiwum i tak zostanie opublikowane — niekompletność będzie jawnie wskazana w `archives/audits/page-audit-YYYY-MM-DD.json`. Audyt nie dowodzi istnienia stron, do których crawler nie dotarł (np. ukrytych za formularzem, logowaniem lub skryptem bez linków).
+Każda próba kończy się audytem pokrycia. „Kompletne” oznacza: oba adresy startowe są obecne, raport pominiętych stron nie zawiera nierozwiązanych adresów wewnętrznych, a indeks stron WACZ dokładnie odpowiada audytowanej kolekcji. Dodatkowo każdy audytowany URL strony musi mieć rekord odpowiedzi/revisit w WARC. Duplikaty i wykluczenia stałe są raportowane osobno. Jeśli po ponowieniach pozostaną nierozwiązane adresy, WACZ nie jest publikowany; stan i lista braków trafiają do logów, a workflow planuje ograniczone ponowienie. Audyt nie dowodzi istnienia stron, do których crawler nie dotarł (np. ukrytych za formularzem, logowaniem lub skryptem bez linków).
 
 Po każdej zmianie workflow należy sprawdzić:
 - wynik uruchomienia GitHub Actions;
@@ -89,7 +92,7 @@ Repozytorium jest publiczne. Nie wolno umieszczać w nim haseł, tokenów, danyc
 
 ## Ponawianie nieudanego backupu
 
-Workflow sprawdza harmonogram co 15 minut, dzięki czemu ponowienie następuje blisko wyznaczonego terminu. Po nieudanej próbie (w tym niedostępności adresów startowych) zapisuje termin kolejnej próby z opóźnieniem 1, 2, 4, 8, 16, a następnie maksymalnie 24 godziny. Stan jest przechowywany w `archives/retry-state.json`; po udanym backupie licznik i termin ponowienia są resetowane. Godzinowy harmonogram nie uruchamia crawlów bez potrzeby — poza sobotnim terminem wykonuje jedynie kontrolę stanu.
+Workflow sprawdza harmonogram co 15 minut, dzięki czemu ponowienie następuje blisko wyznaczonego terminu. Po nieudanej próbie przechwytywania lub publikacji zapisuje termin kolejnej próby z opóźnieniem 1, 2, 4 i 8 godzin. Po czterech ponowieniach zatrzymuje automatyczne próby i wymaga ręcznej kontroli. Stan jest przechowywany w `archives/retry-state.json`; po udanym backupie licznik i termin ponowienia są resetowane. Błędy niezwiązane z przechwytywaniem lub publikacją (np. awaria późniejszego wdrożenia strony) nie uruchamiają ponownego crawlowania. Godzinowy harmonogram nie uruchamia crawlów bez potrzeby — poza sobotnim terminem wykonuje jedynie kontrolę stanu.
 
 
 ## Audyt zmian i rozmiaru
@@ -107,10 +110,11 @@ Workflow `.github/workflows/archive-agent.yml` uruchamia się po zakończeniu `W
 - wykonuje wyłącznie jawnie zdefiniowane, bezpieczne poprawki znanych usterek;
 - zapisuje stan, ostatni błąd i historię prób w `archives/agent-state.json`;
 - po bezpiecznej poprawce jawnie uruchamia kolejną próbę archiwizacji;
-- dla błędu nierozpoznanego planuje ograniczone ponowienie z rosnącym opóźnieniem;
-- po sukcesie sprawdza obecność i integralność każdego WACZ z `archives/index.json`, a osobno weryfikuje hash, rozmiar i crawl ID zasobów wskazanych przez bieżący `archives/multiwacz.json`. W trybie standalone manifest może celowo zawierać tylko bieżącą migawkę; starsze WACZ są sprawdzane jako samodzielne pliki, nie jako zasoby tego manifestu.
+- nie tworzy drugiej, szybszej kolejki ponowień dla błędów crawlowania — ten harmonogram należy do `weekly-archive.yml`;
+- po sukcesie sprawdza obecność i integralność każdego WACZ z `archives/index.json`, a osobno weryfikuje hash, rozmiar i crawl ID zasobów wskazanych przez bieżący `archives/multiwacz.json`;
+- jeśli weryfikacja publikacji nie przejdzie, używa tego samego ograniczonego harmonogramu 1/2/4/8 godzin; W trybie standalone manifest może celowo zawierać tylko bieżącą migawkę; starsze WACZ są sprawdzane jako samodzielne pliki, nie jako zasoby tego manifestu.
 
-Agent nie usuwa archiwów ani zależności revisit. Nie wykonuje automatycznych, spekulacyjnych zmian kodu dla nieznanych błędów — w takim przypadku zapisuje diagnostykę i zatrzymuje się po limicie prób, aby nie wprowadzać ryzykownych zmian. Weryfikacja plików i metadanych nie zastępuje testu odtwarzania w prawdziwej przeglądarce ReplayWeb.page.
+Agent nie usuwa archiwów ani zależności revisit. Nie wykonuje automatycznych, spekulacyjnych zmian kodu dla nieznanych błędów — w takim przypadku zapisuje diagnostykę i zatrzymuje się po limicie prób, aby nie wprowadzać ryzykownych zmian. Weryfikacja plików i metadanych nie zastępuje testu odtwarzania w prawdziwej przeglądarce ReplayWeb.page. Test przeglądarkowy sprawdza wszystkie indeksowane WACZ-y; testuje wszystkie podstrony najnowszej i drugiej reprezentatywnej migawki. Test zależności MultiWACZ uruchamia się tylko wtedy, gdy istnieje zweryfikowany manifest; w przeciwnym razie sprawdzany jest bezpieczny tryb standalone.
 
 
 ### Dodatkowe zabezpieczenia i dostępność interfejsu (30.12.2026)
