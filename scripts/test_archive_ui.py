@@ -131,6 +131,21 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("audyt dnia kompletny", COMPARE)
         self.assertIn("embed=\"replayonly\"", COMPARE)
 
+    def test_replay_history_lists_individual_capture_snapshots(self):
+        self.assertIn("matches.slice(0,60)", REPLAY)
+        self.assertIn("m.name", REPLAY)
+        self.assertIn("fmtTime(m.capturedAt)", REPLAY)
+        self.assertNotIn("const daily=new Map()", REPLAY)
+
+    def test_wacz_integrity_and_change_summary_are_visible(self):
+        self.assertIn("m.qualityStatus", REPLAY)
+        self.assertIn("m.qualityChecks", REPLAY)
+        self.assertIn("WARC gzip", REPLAY)
+        self.assertIn("id=\"changeSummary\"", COMPARE)
+        self.assertIn("Dodane w B", COMPARE)
+        self.assertIn("Nieobecne w B", COMPARE)
+        self.assertIn("const ap=new Set(a?.pages||[])", COMPARE)
+
     def test_readme_matches_removed_home_address_bar(self):
         self.assertNotIn("Strona główna ma pasek adresu i przycisk Go", README)
         self.assertNotIn("Po kliknięciu Go na stronie głównej", README)
