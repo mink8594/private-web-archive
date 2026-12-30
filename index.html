@@ -8,7 +8,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,Helvetica,sans-serif}
 .wrap{max-width:1100px;margin:26px auto;padding:0 16px}.brand-line{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}h1{font-size:27px;margin:0}.sub{color:var(--muted);margin:0}
 .card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;margin:14px 0}
-.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}.head-tools{display:flex;align-items:center;gap:6px}.head-tools select,.head-tools button{height:30px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);padding:4px 8px;cursor:pointer}
 .year-title{font-size:23px;font-weight:bold;text-align:center}
 .nav{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 15px;cursor:pointer;font-size:20px}.nav:disabled{opacity:.35;cursor:default}
 /* Compact annual view: six small month calendars per row on desktop. */
@@ -37,23 +37,26 @@
 .primary{background:#1a73e8;color:#fff}.secondary{border:1px solid var(--line);color:#174ea6;background:#fff}
 .notice{line-height:1.5;margin:13px 0 0}.status{padding:12px 14px;border-radius:8px;background:#eef3fd;color:#174ea6;margin:12px 0}
 .status.error{background:#fce8e6;color:#b3261e}
+body.dark{color-scheme:dark;--ink:#edf1f7;--muted:#aab4c2;--line:#394352;--bg:#20252d}body.dark .card,body.dark .month-card{background:#171b22;border-color:#394352}body.dark .day{background:#29313d;color:#aab4c2}body.dark .day.available{background:#173c2a;color:#8ee0a8;border-color:#2d6542}body.dark .day.selected{background:#253d61;color:#c5d9ff}body.dark .nav,body.dark .secondary,body.dark .head-tools select,body.dark .head-tools button{background:#171b22;color:#d4e2ff;border-color:#394352}body.dark .status{background:#293547;color:#c5d9ff}body.dark .dot{background:#173c2a;border-color:#2d6542}
+dialog{border:1px solid var(--line);border-radius:12px;max-width:min(440px,calc(100vw - 28px));width:100%;padding:16px;background:#fff;color:#202124;box-shadow:0 12px 40px #0003}dialog::backdrop{background:#10182888}.snapshot-options{display:grid;gap:7px;max-height:55vh;overflow:auto}.snapshot-option{padding:9px;border:1px solid #d5dbe2;border-radius:7px;background:#f8fafc;text-align:left;cursor:pointer}.snapshot-option:hover{background:#eaf0f8}.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.dialog-close{border:0;background:transparent;font-size:20px}
 @media(max-width:600px){.wrap{margin:14px auto;padding:0 9px}.card{padding:12px}}
 </style></head>
 <body><main class="wrap">
 <div class="brand-line"><h1>Archiwum strony</h1><p class="sub">taniecerotycznygdansk.pl · cotygodniowe migawki strony</p></div>
 <section class="card">
- <div class="head"><button class="nav" id="prev" aria-label="Poprzedni rok">‹</button><div class="year-title" id="yearTitle">Ładowanie archiwów…</div><button class="nav" id="next" aria-label="Następny rok">›</button></div>
+ <div class="head"><button class="nav" id="prev" aria-label="Poprzedni rok">‹</button><div class="year-title" id="yearTitle">Ładowanie archiwów…</div><button class="nav" id="next" aria-label="Następny rok">›</button><div class="head-tools"><select id="copyFilter" aria-label="Filtr liczby kopii"><option value="1">Wszystkie dni</option><option value="2">Co najmniej 2 kopie</option><option value="3">Co najmniej 3 kopie</option></select><button id="themeToggle" type="button" aria-label="Zmień motyw">☾</button></div></div>
  <div class="year-grid" id="yearGrid"></div>
  <div class="legend"><span class="dot"></span>Dzień z dostępną migawką — kliknij, aby ją otworzyć. <span class="day-count-legend">Mała liczba oznacza liczbę kopii z tego dnia.</span></div>
  <p class="notice">Widok obejmuje cały rok. Strzałkami przechodź między latami; zielone dni oznaczają dostępne migawki. Kliknięcie dnia od razu otwiera archiwum.</p>
  <div id="status" class="status" role="status">Pobieranie listy archiwów…</div>
+<dialog id="snapshotDialog"><div class="dialog-head"><strong id="snapshotDialogTitle">Wybierz migawkę</strong><button class="dialog-close" id="snapshotDialogClose" aria-label="Zamknij">×</button></div><div class="snapshot-options" id="snapshotOptions"></div></dialog>
 </section>
 <section class="card" id="details"><div class="empty">Kliknij zielony dzień w kalendarzu, aby od razu otworzyć tę migawkę w odtwarzaczu.</div></section>
 <p class="notice">Odtwarzanie odbywa się w ReplayWeb.page. Strzałki w odtwarzaczu przełączają migawki z zachowaniem adresu aktualnej podstrony.</p>
 </main>
 <script>
 const API='./archives/index.json';
-let archives=[],years=[],yearIndex=0,selected=null;
+let archives=[],catalog=[],years=[],yearIndex=0,selected=null,minCopies=1;
 const grid=document.getElementById('yearGrid'),title=document.getElementById('yearTitle'),statusEl=document.getElementById('status');
 const pad=n=>String(n).padStart(2,'0');
 function copyWord(n){return n===1?'kopia':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'kopie':'kopii';}
@@ -78,9 +81,10 @@ function render(){
   for(let i=0;i<offset;i++)days.append(document.createElement('span'));
   for(let d=1;d<=count;d++){
    const date=year+'-'+pad(m)+'-'+pad(d),copies=byDate.get(date)||[],a=copies[0],b=document.createElement('button');
-   b.type='button';b.className='day'+(copies.length?' available':'')+(date===selected?' selected':'');b.textContent=d;b.disabled=!copies.length;
-   b.setAttribute('aria-label',copies.length?'Otwórz najnowszą migawkę z '+date+'. Liczba kopii: '+copies.length:'Brak migawki '+date);
-   if(copies.length){b.title=date+' — '+copies.length+' '+copyWord(copies.length);if(copies.length>1){const badge=document.createElement('span');badge.className='day-count';badge.textContent=copies.length>99?'99+':copies.length;badge.setAttribute('aria-hidden','true');b.append(badge);}b.addEventListener('click',()=>choose(a));}
+   const visible=copies.length>=minCopies;
+   b.type='button';b.className='day'+(visible?' available':'')+(date===selected?' selected':'');b.textContent=d;b.disabled=!visible;
+   b.setAttribute('aria-label',visible?'Otwórz migawki z '+date+'. Liczba kopii: '+copies.length:'Brak migawki spełniającej filtr '+date);
+   if(visible){b.title=date+' — '+copies.length+' '+copyWord(copies.length);if(copies.length>1){const badge=document.createElement('span');badge.className='day-count';badge.textContent=copies.length>99?'99+':copies.length;badge.setAttribute('aria-hidden','true');b.append(badge);}b.addEventListener('click',()=>choose(a));}
    days.append(b);
   }
   card.append(days);grid.append(card);
@@ -88,15 +92,16 @@ function render(){
 }
 function choose(a){
  selected=a.date;
- // The redundant address bar was intentionally removed from the calendar.
- // Open the site's main calendar page in the selected standalone snapshot.
- const url='https://taniecerotycznygdansk.pl/grafik.htm';
- window.location.href=replayLink(a,url);
+ const copies=archives.filter(x=>x.date===a.date);
+ const dialog=document.getElementById('snapshotDialog'),options=document.getElementById('snapshotOptions');
+ const time=x=>{const m=catalog.find(v=>v.name===x.name);if(!m||!m.capturedAt)return 'godzina nieustalona';return new Intl.DateTimeFormat('pl-PL',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/Warsaw'}).format(new Date(m.capturedAt));};
+ if(copies.length>1){options.replaceChildren();document.getElementById('snapshotDialogTitle').textContent='Migawki z '+a.date+' ('+copies.length+')';copies.forEach(x=>{const b=document.createElement('button');b.className='snapshot-option';b.textContent=time(x)+' · '+(catalog.find(v=>v.name===x.name)?.pageCount||'—')+' podstron';b.addEventListener('click',()=>{dialog.close();window.location.href=replayLink(x,'https://taniecerotycznygdansk.pl/grafik.htm');});options.append(b);});dialog.showModal();return;}
+ window.location.href=replayLink(a,'https://taniecerotycznygdansk.pl/grafik.htm');
 }
 async function load(){
  try{
-  const response=await fetch(API,{cache:'no-store'});if(!response.ok)throw new Error('GitHub API zwróciło HTTP '+response.status);
-  const items=await response.json();
+  const [response,catResponse]=await Promise.all([fetch(API,{cache:'no-store'}),fetch('./archives/catalog.json',{cache:'no-store'})]);if(!response.ok)throw new Error('GitHub API zwróciło HTTP '+response.status);
+  const items=await response.json();if(catResponse.ok){const cat=await catResponse.json();catalog=cat.snapshots||[];}
   archives=items.filter(x=>/^taniecerotycznygdansk-\d{4}-\d{2}-\d{2}(?:-\d+)?\.wacz$/i.test(x.name)).map(x=>({name:x.name,date:x.date,size:x.size,url:x.url}));
   const version=n=>{const m=n.match(/-(\d+)\.wacz$/);return m?Number(m[1]):0;};
   // Same-day attempts are ordered by run number: the newest successful snapshot wins.
@@ -111,5 +116,8 @@ async function load(){
 }
 document.getElementById('prev').addEventListener('click',()=>{if(yearIndex>0){yearIndex--;render();}});
 document.getElementById('next').addEventListener('click',()=>{if(yearIndex<years.length-1){yearIndex++;render();}});
+document.getElementById('copyFilter').addEventListener('change',e=>{minCopies=Number(e.target.value)||1;render();});
+document.getElementById('snapshotDialogClose').addEventListener('click',()=>document.getElementById('snapshotDialog').close());
+const setTheme=dark=>{document.body.classList.toggle('dark',dark);document.getElementById('themeToggle').textContent=dark?'☀':'☾';};try{setTheme(localStorage.getItem('archive-theme')==='dark');}catch(e){}document.getElementById('themeToggle').addEventListener('click',()=>{const d=!document.body.classList.contains('dark');setTheme(d);try{localStorage.setItem('archive-theme',d?'dark':'light');}catch(e){}});
 load();
 </script></body></html>
