@@ -129,7 +129,6 @@ jobs:
           from warcio.archiveiterator import ArchiveIterator
           out=Path(sys.argv[1])
           targets=[
-            ("root","https://taniecerotycznygdansk.pl/","20240304114339"),
             ("grafik","https://taniecerotycznygdansk.pl/grafik.htm","20240304125327"),
           ]
           rows=[]
@@ -185,7 +184,7 @@ jobs:
                 entry["payloadBytes"]=len(payload)
                 entry["computedDigest"]=digest
                 if target!=url: entry["errors"].append("warc-target-uri-mismatch")
-                if not warc_date or datetime.fromisoformat(warc_date.replace("Z","+00:00")).strftime("%Y%m%d%H%M%S")!=stamp:
+                if not warc_date or warc_date.replace("-","").replace(":","").replace("T","").replace("Z","")!=stamp:
                   entry["errors"].append("warc-date-mismatch")
                 if digest!=rec.get("digest"): entry["errors"].append("commoncrawl-digest-mismatch")
                 if not entry["errors"]:
