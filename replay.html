@@ -138,6 +138,8 @@ button{cursor:pointer}
   rows.push('Integralność pliku WACZ: '+(quality==='healthy'?'kontrole techniczne zaliczone':quality==='healthy-with-warnings'?'kontrole zaliczone z ostrzeżeniami':quality==='failed'?'wykryto problem techniczny': 'niezweryfikowana'));
   if(m.qualityChecks)rows.push('Kontrole WACZ: ZIP/CRC '+(m.qualityChecks.crcValid?'OK':'—')+' · datapackage '+(m.qualityChecks.packageValid?'OK':'—')+' · WARC gzip '+(m.qualityChecks.warcGzipValid?'OK':'—')+' · indeks WACZ '+(m.qualityChecks.indexValid?'OK':'brak lub nieprawidłowy'));
   if(m.qualityChecks?.httpResponses!=null)rows.push('Odpowiedzi HTTP w WARC: '+m.qualityChecks.httpResponses+' · błędy HTTP: '+(m.qualityChecks.httpErrorResponses||0));
+  if(m.qualityChecks?.warcRecordTypes)rows.push('Typy rekordów WARC: '+Object.entries(m.qualityChecks.warcRecordTypes).map(([k,v])=>k+': '+v).join(', '));
+  if(m.qualityChecks?.revisitRecords)rows.push('Revisit: '+m.qualityChecks.revisitRecords+' rekordów — wymagają wskazania źródła w innym archiwum.');
   if(m.qualityChecks?.indexFiles?.length)rows.push('Pliki indeksów: '+m.qualityChecks.indexFiles.join(', '));
   (m.qualityChecks?.failedResourceUrls||[]).slice(0,20).forEach(u=>rows.push('Nieudany zasób HTTP: '+u));
   (m.qualityErrors||[]).forEach(x=>rows.push('Błąd WACZ: '+x));
