@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Browser smoke test for an isolated WACZ using the project's ReplayWeb.page UI."""
 from __future__ import annotations
-import argparse, csv, json, re, shutil, socket, subprocess, sys, tempfile, time, zipfile
+import argparse, csv, json, re, shutil, socket, subprocess, sys, tempfile, time, zipfile, urllib.request
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 from playwright.sync_api import sync_playwright
@@ -53,6 +53,10 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
         }
         (archives/"index.json").write_text(json.dumps(index),encoding="utf-8")
         (archives/"catalog.json").write_text(json.dumps(catalog),encoding="utf-8")
+        staged_ui=root/"replay"/"ui.js"
+        staged_sw=root/"replay"/"sw.js"
+        if not staged_ui.is_file() or not staged_sw.is_file():
+            raise SystemExit("ReplayWeb.page assets were not copied into the local replay base directory")
         with socket.socket() as sock:
             sock.bind(("127.0.0.1",0));port=sock.getsockname()[1]
         server=subprocess.Popen(
@@ -62,6 +66,10 @@ def run(wacz: Path, replay_html: Path, replay_assets: Path, output: Path, target
         page_errors=[];resource_failures=[];external_resource_failures=[];api_warnings=[];local_http_failures=[];proxy_responses=[];rendered_text="";frame_snapshots=[];frame_title=None;viewer_url=None;status=""
         try:
             time.sleep(1)
+            for asset in ("ui.js","sw.js"):
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/replay/{asset}",timeout=10) as response:
+                    if response.status!=200 or response.read(1)==b"":
+                        raise SystemExit(f"Local ReplayWeb.page asset failed HTTP smoke test: {asset}")
             with sync_playwright() as playwright:
                 browser=playwright.chromium.launch(headless=True)
                 page=browser.new_page()
