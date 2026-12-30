@@ -22,9 +22,14 @@ class ArchiveUITests(unittest.TestCase):
         self.assertIn("Liczba kopii: "+"'+copies.length", INDEX)
         self.assertIn("Najnowsza migawka: "+"'+latest", INDEX)
 
-    def test_calendar_day_opens_default_grafik_snapshot(self):
+    def test_calendar_day_opens_latest_daily_snapshot_directly(self):
         self.assertIn("https://taniecerotycznygdansk.pl/grafik.htm", INDEX)
-        self.assertIn("replayLink(a,", INDEX)
+        self.assertIn("const copies=archives.filter(x=>x.date===a.date)", INDEX)
+        self.assertIn("ty.localeCompare(tx)||y.name.localeCompare(x.name)", INDEX)
+        self.assertIn("replayLink(latest,", INDEX)
+        self.assertNotIn('id="snapshotDialog"', INDEX)
+        self.assertNotIn("showModal()", INDEX)
+        self.assertNotIn("snapshot-option", INDEX)
 
     def test_compact_calendar_layout_is_responsive(self):
         self.assertIn("grid-template-columns:repeat(6,minmax(0,1fr))", INDEX)
