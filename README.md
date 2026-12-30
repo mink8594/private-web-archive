@@ -8,7 +8,7 @@ Cotygodniowe archiwum publicznej witryny https://taniecerotycznygdansk.pl/.
 - Nie korzystamy z Google Drive, Cloudflare R2, FTP ani SFTP.
 - Nie są wymagane dane płatnicze ani dodatkowe sekrety.
 - Migawki WACZ są publikowane w repozytorium i jako GitHub Releases.
-- Odtwarzanie odbywa się w przeglądarce, bez ręcznego pobierania pliku na komputer.
+- Odtwarzanie odbywa się w przeglądarce, bez ręcznego pobierania pliku na komputer. Odtwarzacz udostępnia listę podstron dostępnych w wybranej migawce, zapamiętuje ostatnią podstronę i obsługuje skróty klawiaturowe.
 - Witryna źródłowa jest publiczna; publiczne są również jej migawki.
 
 ## Automatyzacja
