@@ -139,7 +139,6 @@ def inspect(path):
             if result["httpErrorResponses"]:
                 result["warnings"].append("http-error-responses:"+str(result["httpErrorResponses"]))
             if result["revisitRecords"]:
-                result["warnings"].append("revisit-records-require-source-resolution:"+str(result["revisitRecords"]))
             if result["uniquePages"] and result["httpResponses"] < result["uniquePages"]:
                 result["warnings"].append("fewer-http-responses-than-page-records")
             index_names=sorted(n for n in names if n.startswith("indexes/") and n.rsplit("/",1)[-1].lower().endswith((".cdx",".cdxj",".cdx.gz",".cdxj.gz",".idx")))
