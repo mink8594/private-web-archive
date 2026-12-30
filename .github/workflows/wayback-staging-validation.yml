@@ -32,7 +32,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: wayback-staging-validation-replay-fix
+  group: wayback-staging-validation-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
