@@ -52,6 +52,32 @@ def test_standalone_manifest_can_coexist_with_older_indexed_archives():
             os.chdir(previous)
 
 
+def test_rejects_multiwacz_crawl_id_that_differs_from_index_metadata():
+    with tempfile.TemporaryDirectory() as tmp:
+        root=Path(tmp);archives=root/"archives";archives.mkdir()
+        current=archives/"current-standalone.wacz";make_wacz(current)
+        import hashlib
+        (archives/"index.json").write_text(json.dumps([
+            {"name":current.name,"size":current.stat().st_size,"crawlId":"authoritative-crawl-id"}
+        ]))
+        (archives/"multiwacz.json").write_text(json.dumps({"resources":[{
+            "name":current.name,"hash":hashlib.sha256(current.read_bytes()).hexdigest(),
+            "size":current.stat().st_size,"crawlId":"wrong-crawl-id"
+        }]}))
+        (root/"replay.html").write_text("ok");(root/"index.html").write_text("ok")
+        previous=Path.cwd()
+        try:
+            os.chdir(root)
+            try:
+                agent.verify_published()
+            except RuntimeError as exc:
+                assert "does not match archive index metadata" in str(exc)
+            else:
+                raise AssertionError("Expected mismatched crawl ID to fail verification")
+        finally:
+            os.chdir(previous)
+
+
 def test_publication_verification_retry_schedule_is_bounded_and_exponential():
     state={}
     delays=[agent.schedule_verification_retry(state) for _ in range(5)]
@@ -102,3 +128,5 @@ if __name__ == "__main__":
     print("PASS: missing indexed WACZ fails verification")
     test_publication_verification_retry_schedule_is_bounded_and_exponential()
     print("PASS: publication verification retries are limited to 1h/2h/4h/8h")
+    test_rejects_multiwacz_crawl_id_that_differs_from_index_metadata()
+    print("PASS: MultiWACZ crawl ID must match archive index metadata")
