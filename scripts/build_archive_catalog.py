@@ -102,7 +102,7 @@ def main():
             "qualityStatus":quality_item.get("status"),
             "qualityErrors":quality_item.get("errors",[]),
             "qualityWarnings":quality_item.get("warnings",[]),
-            "qualityChecks":{k:quality_item.get(k) for k in ("zipValid","crcValid","packageValid","pagesFile","warcFiles","warcGzipValid","cdxjFiles") if k in quality_item},
+            "qualityChecks":{k:quality_item.get(k) for k in ("zipValid","crcValid","packageValid","pagesFile","extraPagesFile","warcFiles","warcGzipValid","cdxjFiles") if k in quality_item},
             "pageHistoryScope":"snapshot" if metadata else "day",
             "auditComplete":audit.get("complete") if audit.get("audit_available") else None,
             "auditScope":"day" if audit else None,
