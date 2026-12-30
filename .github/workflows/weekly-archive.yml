@@ -136,6 +136,21 @@ jobs:
           # This prevents WARC revisit records from pointing to unavailable originals.
           DEDUPE_ARGS=()
           echo "SAFE REPLAY MODE: standalone capture; cross-snapshot dedupe disabled."
+          # Retry transient registry 429/5xx failures before starting Browsertrix.
+          IMAGE="webrecorder/browsertrix-crawler:latest"
+          pulled=false
+          for attempt in 1 2 3 4 5; do
+            if docker pull "$IMAGE"; then
+              pulled=true
+              break
+            fi
+            echo "Docker registry pull failed (attempt $attempt/5); retrying."
+            sleep "$((attempt * 10))"
+          done
+          if [ "$pulled" != "true" ]; then
+            echo "ERROR: unable to pull Browsertrix image after five attempts."
+            exit 1
+          fi
           docker run --rm --network host \
             -v "$RUNNER_TEMP/crawls:/crawls" \
             webrecorder/browsertrix-crawler:latest \
