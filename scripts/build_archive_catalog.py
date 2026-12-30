@@ -102,6 +102,13 @@ def main():
                 replay_dependencies=[x.get("name") for x in json.loads(manifest_path.read_text(encoding="utf-8")).get("resources",[]) if x.get("name")!=name]
             except Exception:
                 replay_source="./archives/"+name
+        own_resource_hashes=quality_item.get("resourceHashes",{})
+        effective_resource_hashes={}
+        for dependency_name in replay_dependencies:
+            dependency_quality=quality.get(dependency_name,{})
+            effective_resource_hashes.update(dependency_quality.get("resourceHashes",{}))
+        # The primary WACZ wins on URL collisions, matching replay package order.
+        effective_resource_hashes.update(own_resource_hashes)
         if not metadata and isinstance(audit.get("captured_urls"),list):
             urls.update(audit["captured_urls"])
         snapshots.append({
@@ -113,7 +120,8 @@ def main():
             "pageCount":len(urls) if metadata else None,
             "pages":sorted(urls),
             "pageTextHashes":page_text_hashes,
-            "resourceHashes":quality_item.get("resourceHashes",{}),
+            "resourceHashes":effective_resource_hashes,
+            "ownResourceHashes":own_resource_hashes,
             "replaySource":replay_source,
             "replayDependencies":replay_dependencies,
             "metadataAvailable":metadata,
