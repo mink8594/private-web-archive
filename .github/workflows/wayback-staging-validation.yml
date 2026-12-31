@@ -265,7 +265,7 @@ jobs:
 
       - name: Acquire and audit all 2024-03-04 HTML pages and nearest historical resources
         id: acquire2024
-        timeout-minutes: 60
+        timeout-minutes: 75
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
