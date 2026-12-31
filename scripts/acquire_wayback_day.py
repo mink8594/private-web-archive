@@ -36,36 +36,70 @@ def response_metadata(response):
     content_type=headers.get("X-Archive-Orig-Content-Type") or headers.get("Content-Type","")
     return memento,origin_code,content_type
 
+def capture_urls(timestamp:str,original:str)->list[str]:
+    """Return bounded exact-capture endpoint variants; CDX validation remains authoritative."""
+    suffix="/web/"+timestamp
+    return [
+        "https://web.archive.org"+suffix+"id_/"+original,
+        "http://web.archive.org"+suffix+"id_/"+original,
+        "https://web.archive.org"+suffix+"if_/"+original,
+        "http://web.archive.org"+suffix+"if_/"+original,
+    ]
+
 def acquire_one(row,root:Path,delay:float,timeout:int,retries:int):
-    label=row["label"];url=capture_url(row["timestamp"],row.get("capture_original") or row["original"])
+    label=row["label"]
+    urls=capture_urls(row["timestamp"],row.get("capture_original") or row["original"])
     if delay: time.sleep(delay)
-    last_error=None
-    for attempt in range(retries+1):
-        request=urllib.request.Request(url,headers={"User-Agent":USER_AGENT,"Accept-Encoding":"identity"})
-        try:
-            with urllib.request.urlopen(request,timeout=timeout) as response:
-                body=response.read()
-                headers=header_dump(response.status,response.reason,response.headers)
-                memento,origin_code,content_type=response_metadata(response)
-                transport=response.status
-                last_error=None
+    body=b"";headers="";memento="";origin_code="";content_type="";transport=0
+    last_error="No Wayback endpoint returned a response"
+    for url_index,url in enumerate(urls):
+        endpoint_error=None
+        for attempt in range(retries+1):
+            request=urllib.request.Request(url,headers={"User-Agent":USER_AGENT,"Accept-Encoding":"identity"})
+            try:
+                with urllib.request.urlopen(request,timeout=timeout) as response:
+                    body=response.read()
+                    headers=header_dump(response.status,response.reason,response.headers)
+                    memento,origin_code,content_type=response_metadata(response)
+                    transport=response.status
+                    endpoint_error=None
+                    last_error=None
+                    break
+            except urllib.error.HTTPError as exc:
+                candidate_body=exc.read()
+                candidate_headers=header_dump(exc.code,exc.reason,exc.headers)
+                candidate_memento,candidate_origin,candidate_type=response_metadata(exc)
+                candidate_transport=exc.code
+                # Preserve a legitimate CDX 404 only if its archived response is exact.
+                if (exc.code==404 and str(row.get("http_status"))=="404"
+                        and candidate_origin=="404" and candidate_body):
+                    body,headers,memento,origin_code,content_type,transport=(
+                        candidate_body,candidate_headers,candidate_memento,
+                        candidate_origin,candidate_type,candidate_transport)
+                    endpoint_error=None;last_error=None
+                    break
+                endpoint_error=f"HTTP {exc.code}"
+                last_error=endpoint_error
+                if exc.code in {429,503} and attempt<retries:
+                    time.sleep(min(30,5*(attempt+1)));continue
                 break
-        except urllib.error.HTTPError as exc:
-            body=exc.read()
-            headers=header_dump(exc.code,exc.reason,exc.headers)
-            memento,origin_code,content_type=response_metadata(exc)
-            transport=exc.code
-            last_error=f"HTTP {exc.code}"
-            if exc.code==404 and str(row.get("http_status"))=="404" and origin_code=="404":
-                last_error=None
-            if exc.code in {429,503} and attempt<retries:
-                time.sleep(min(30,5*(attempt+1)));continue
+            except (urllib.error.URLError,TimeoutError,OSError) as exc:
+                endpoint_error=str(exc)
+                last_error=endpoint_error
+                if attempt<retries:
+                    time.sleep(min(30,5*(attempt+1)));continue
+                break
+        # A successful HTTP response is validated below against CDX. Do not
+        # switch endpoints after receiving one: mismatches are evidence, not
+        # transient transport failures. Alternate endpoints are for access errors.
+        if transport and (body or headers) and endpoint_error is None:
             break
-        except (urllib.error.URLError,TimeoutError,OSError) as exc:
-            last_error=str(exc)
-            if attempt<retries:
-                time.sleep(min(30,5*(attempt+1)));continue
-            body=b"";headers="";memento="";origin_code="";content_type="";transport=0
+        # Do not multiply rate-limit traffic across aliases.
+        if endpoint_error and endpoint_error.startswith("HTTP ") and endpoint_error not in {"HTTP 404"}:
+            break
+        # A transport failure or Wayback front-door 404 may be an endpoint-specific
+        # failure; try the next bounded scheme/modifier variant.
+        if url_index==len(urls)-1:
             break
     body_path=root/f"{label}.body";headers_path=root/f"{label}.headers"
     body_path.write_bytes(body);headers_path.write_text(headers,encoding="latin-1")
