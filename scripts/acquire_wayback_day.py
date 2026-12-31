@@ -91,7 +91,7 @@ def acquire_one(row,root:Path,delay:float,timeout:int,retries:int):
         "transportStatus":transport,"originStatus":origin_code,"retrievalError":last_error,
     }
 
-def acquire_with_recovery(row,root:Path,delay:float,timeout:int,retries:int,recovery_attempts:int=2):
+def acquire_with_recovery(row,root:Path,delay:float,timeout:int,retries:int,recovery_attempts:int=4):
     """Retry transient transport failures without retrying deterministic CDX mismatches."""
     result=acquire_one(row,root,delay,timeout,retries)
     recovered=0
