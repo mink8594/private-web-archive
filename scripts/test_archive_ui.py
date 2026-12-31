@@ -176,6 +176,9 @@ class ArchiveUITests(unittest.TestCase):
     def test_compare_validates_domain_and_distinguishes_unknown_hashes(self):
         self.assertIn("safeArchivedUrl", COMPARE)
         self.assertIn("Nieprawidłowy adres podstrony", COMPARE)
+        self.assertIn("const allowedHosts=new Set(['taniecerotycznygdansk.pl','www.taniecerotycznygdansk.pl'])", COMPARE)
+        self.assertIn("isAllowedArchivedUrl", COMPARE)
+        self.assertIn("!u.username&&!u.password&&!u.port", COMPARE)
         self.assertIn("brak danych: '+textUnknown", COMPARE)
         self.assertIn("brak danych: '+resourceUnknown", COMPARE)
         self.assertIn('id="leftState"', COMPARE)
