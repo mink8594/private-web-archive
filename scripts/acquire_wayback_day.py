@@ -101,7 +101,6 @@ def acquire_with_recovery(row,root:Path,delay:float,timeout:int,retries:int,reco
         error=str(result.get("retrievalError") or "")
         transient=(
             result.get("transportStatus") in {0,429,503}
-            or (error=="HTTP 404" and str(row.get("http_status"))=="200")
             or error.startswith(("timed out","Temporary failure","Connection reset",
                                  "Connection refused","Remote end closed","<urlopen error"))
         )
