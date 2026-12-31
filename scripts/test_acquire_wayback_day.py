@@ -258,17 +258,18 @@ class AcquireWaybackDayTests(unittest.TestCase):
         acquire.assert_called_once()
 
 
-    def test_does_not_retry_origin_404_when_cdx_expected_success(self):
+    def test_retries_wayback_frontdoor_404_when_cdx_expected_success(self):
         rejected={"label":"missing","result":"rejected","retrievalError":"HTTP 404","transportStatus":404}
-        with patch.object(MOD,"acquire_one",return_value=rejected) as acquire, \
+        recovered={"label":"missing","result":"ok","retrievalError":None,"transportStatus":200}
+        with patch.object(MOD,"acquire_one",side_effect=[rejected,recovered]) as acquire, \
              patch.object(MOD.time,"sleep") as sleep:
             result=MOD.acquire_with_recovery(
-                {"label":"missing"},Path("unused"),delay=0,timeout=10,retries=1
+                {"label":"missing","http_status":"200"},Path("unused"),delay=0,timeout=10,retries=1
             )
-        self.assertEqual(result["result"],"rejected")
-        self.assertEqual(result["recoveryAttempts"],0)
+        self.assertEqual(result["result"],"ok")
+        self.assertEqual(result["recoveryAttempts"],1)
         acquire.assert_called_once()
-        sleep.assert_not_called()
+        sleep.assert_called_once_with(10)
 
     def test_retries_wayback_rate_limit(self):
         failed={"label":"page-02","result":"rejected","retrievalError":"HTTP 503","transportStatus":503}
