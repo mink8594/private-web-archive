@@ -101,6 +101,7 @@ def acquire_with_recovery(row,root:Path,delay:float,timeout:int,retries:int,reco
         error=str(result.get("retrievalError") or "")
         transient=(
             result.get("transportStatus") in {0,429,503}
+            or (error=="HTTP 404" and str(row.get("http_status"))=="200")
             or error.startswith(("timed out","Temporary failure","Connection reset",
                                  "Connection refused","Remote end closed","<urlopen error"))
         )
@@ -169,7 +170,10 @@ def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=
         # Fetch a small bounded batch concurrently, but persist each completed
         # response immediately. A slow Wayback URL must not erase progress from
         # faster requests if the workflow is cancelled or reaches its timeout.
-        workers=min(4,len(batch))
+        # Wayback's replay front door rejects bursts with connection-refused
+        # responses. Keep acquisition strictly sequential; bounded concurrency
+        # was counterproductive and made otherwise valid CDX captures flaky.
+        workers=1
         with ThreadPoolExecutor(max_workers=workers) as pool:
             futures={
                 pool.submit(
