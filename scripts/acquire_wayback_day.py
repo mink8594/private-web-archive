@@ -54,7 +54,8 @@ def acquire_one(row,root:Path,delay:float,timeout:int,retries:int):
     last_error="No Wayback endpoint returned a response"
     for url_index,url in enumerate(urls):
         endpoint_error=None
-        for attempt in range(retries+1):
+        endpoint_retries=retries if url_index==0 else 0
+        for attempt in range(endpoint_retries+1):
             request=urllib.request.Request(url,headers={"User-Agent":USER_AGENT,"Accept-Encoding":"identity"})
             try:
                 with urllib.request.urlopen(request,timeout=timeout) as response:
