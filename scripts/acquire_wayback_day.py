@@ -16,7 +16,7 @@ from select_wayback_resources import select as select_resources
 from validate_wayback_payloads import validate
 from audit_wayback_resource_coverage import audit
 
-FIELDS=["label","timestamp","original","capture_original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result","mimetype"]
+FIELDS=["label","timestamp","original","capture_original","expected_digest","http_status","content_type","bytes","sha256","memento_datetime","result","mimetype","transportStatus","originStatus","retrievalError","recoveryAttempts"]
 USER_AGENT="KopiaStronyResearch/1.0 (read-only exact Wayback capture acquisition)"
 
 def capture_url(timestamp:str,original:str)->str:
