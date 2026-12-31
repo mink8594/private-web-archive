@@ -341,7 +341,13 @@ class AcquireWaybackDayTests(unittest.TestCase):
                 persisted.append(len(rows))
                 with path.open("w",encoding="utf-8") as stream:
                     stream.write("persisted")
-            with patch.object(MOD,"select_pages",return_value=[page]), \
+            executor_factory=MOD.ThreadPoolExecutor
+            executor_workers=[]
+            def recording_executor(*,max_workers):
+                executor_workers.append(max_workers)
+                return executor_factory(max_workers=max_workers)
+            with patch.object(MOD,"ThreadPoolExecutor",side_effect=recording_executor), \
+                 patch.object(MOD,"select_pages",return_value=[page]), \
                  patch.object(MOD,"select_resources",return_value=selection), \
                  patch.object(MOD,"acquire_with_recovery",side_effect=fake_acquire), \
                  patch.object(MOD,"validate",return_value=validation), \
@@ -350,5 +356,6 @@ class AcquireWaybackDayTests(unittest.TestCase):
                 MOD.run(cdx_path,"20240304",root/"stage",delay=0,max_resources=10)
             self.assertGreaterEqual(persisted.count(2),1)
             self.assertGreaterEqual(persisted.count(3),1)
+            self.assertEqual(executor_workers,[3])
 
 if __name__=="__main__":unittest.main(verbosity=2)
