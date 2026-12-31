@@ -61,6 +61,7 @@ jobs:
           set -euo pipefail
           python -m py_compile \
             scripts/wayback_staging.py \
+            scripts/validate_wayback_404.py \
             scripts/validate_wayback_payloads.py \
             scripts/build_wayback_warc.py \
             scripts/audit_wayback_resource_coverage.py \
@@ -70,6 +71,7 @@ jobs:
             scripts/acquire_wayback_day.py
           python -m unittest \
             scripts.test_wayback_staging \
+            scripts.test_validate_wayback_404 \
             scripts.test_validate_wayback_payloads \
             scripts.test_build_wayback_warc \
             scripts.test_audit_wayback_resource_coverage \
@@ -110,6 +112,8 @@ jobs:
           STAGE="$RUNNER_TEMP/wayback-staging/2023-08-30"
           python - "$STAGE" <<'PY'
           import base64,csv,hashlib,sys
+          sys.path.insert(0,"scripts")
+          from validate_wayback_404 import header_value
           from email.utils import parsedate_to_datetime
           from datetime import timezone
           from pathlib import Path
@@ -122,9 +126,7 @@ jobs:
           headers=(root/"expected-404-button3.headers").read_text(encoding="latin-1",errors="replace")
           transport=(root/"expected-404-button3.transport-status").read_text().strip()
           def header(name):
-              import re
-              match=re.search(r"(?im)^"+re.escape(name)+r":\s*(.*?)\s*$",headers)
-              return match.group(1).strip() if match else ""
+              return header_value(headers,name)
           digest=base64.b32encode(hashlib.sha1(body).digest()).decode("ascii").rstrip("=")
           if transport!="404": raise SystemExit(f"Expected archived transport 404, got {transport}")
           if digest!=env.get("WAYBACK_DIGEST"): raise SystemExit("Previously verified 404 body digest no longer matches CDX")
