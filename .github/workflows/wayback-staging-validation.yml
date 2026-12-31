@@ -277,9 +277,9 @@ jobs:
             --day 20240304 \
             --output-dir "$STAGE" \
             --max-delta-days 3650 \
-            --delay 1.0 \
-            --timeout 30 \
-            --retries 4 \
+            --delay 0.1 \
+            --timeout 20 \
+            --retries 1 \
             --max-resources 250 \
             --github-output "$GITHUB_OUTPUT"
           python - "$STAGE/acquisition-summary.json" <<'PY'
