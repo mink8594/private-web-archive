@@ -123,7 +123,7 @@ jobs:
           transport=(root/"expected-404-button3.transport-status").read_text().strip()
           def header(name):
               import re
-              match=re.search(r"(?im)^"+re.escape(name)+r":\s*(.*?)\\s*$",headers)
+              match=re.search(r"(?im)^"+re.escape(name)+r":\s*(.*?)\s*$",headers)
               return match.group(1).strip() if match else ""
           digest=base64.b32encode(hashlib.sha1(body).digest()).decode("ascii").rstrip("=")
           if transport!="404": raise SystemExit(f"Expected archived transport 404, got {transport}")
