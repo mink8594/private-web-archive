@@ -52,12 +52,12 @@ def main():
     parser.add_argument("--timeout", type=int, default=15)
     args = parser.parse_args()
     with args.report.open(encoding="utf-8", newline="") as stream:
-        rows = list(csv.DictReader(stream, delimiter="\\t"))
+        rows = list(csv.DictReader(stream, delimiter="\t"))
     rejected = [row for row in rows if row.get("result") != "ok"]
     results = [probe(row, args.timeout) for row in rejected]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps({"schemaVersion": 1, "diagnosticOnly": True,
-        "probedCaptureCount": len(results), "captures": results}, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        "probedCaptureCount": len(results), "captures": results}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     matches = [(item["label"], attempt["url"]) for item in results
                for attempt in item["attempts"] if attempt.get("digestMatchesCdx")]
     print(json.dumps({"probedCaptureCount": len(results), "exactDigestMatches": matches}, ensure_ascii=False))
