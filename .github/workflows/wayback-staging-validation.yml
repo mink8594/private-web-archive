@@ -68,7 +68,8 @@ jobs:
             scripts/test_wayback_wacz_replay.py \
             scripts/select_wayback_day.py \
             scripts/select_wayback_resources.py \
-            scripts/acquire_wayback_day.py
+            scripts/acquire_wayback_day.py \
+            scripts/diagnose_wayback_capture_access.py
           python -m unittest \
             scripts.test_wayback_staging \
             scripts.test_validate_wayback_404 \
@@ -78,7 +79,8 @@ jobs:
             scripts.test_legacy_http_replay_policy \
             scripts.test_select_wayback_day \
             scripts.test_select_wayback_resources \
-            scripts.test_acquire_wayback_day -v
+            scripts.test_acquire_wayback_day \
+            scripts.test_diagnose_wayback_capture_access -v
           python scripts/test_archive_audit.py
           python scripts/test_archive_catalog.py
           python scripts/test_wacz_quality.py
@@ -291,6 +293,20 @@ jobs:
               raise SystemExit(f"Expected 18 pages in 2024-03-04 candidate, got {result['pageCount']}")
           print(f"Acquired {result['pageCount']} pages and {result['selectedResourceCount']} nearest CDX resources; unresolved={result['unresolvedResourceCount']}; external={result['externalReferenceCount']}.")
           PY
+
+      - name: Probe alternate Wayback endpoints for rejected 2024 captures
+        if: always()
+        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/wayback-staging/2024-03-04"
+          if [ -s "$STAGE/report.tsv" ]; then
+            python scripts/diagnose_wayback_capture_access.py \
+              --report "$STAGE/report.tsv" \
+              --output "$STAGE/wayback-access-diagnostic.json" \
+              --timeout 15
+          else
+            echo "No 2024 acquisition report exists; diagnostic probe skipped."
+          fi
 
       - name: Build and quality-audit the 2024-03-04 standalone WACZ candidate
         if: steps.acquire2024.outputs.buildable == 'true'
