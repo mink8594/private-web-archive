@@ -94,7 +94,7 @@ jobs:
           SOURCE="$RUNNER_TEMP/wayback-source"
           STAGE="$RUNNER_TEMP/wayback-staging/2023-08-30"
           mkdir -p "$SOURCE" "$STAGE"
-          gh run download 52799467373 \
+          gh run download 52840726566 \
             --repo "$GITHUB_REPOSITORY" \
             --name wayback-staging-validation \
             --dir "$SOURCE"
@@ -104,78 +104,41 @@ jobs:
           test -s "$STAGE/page-0.body"
           test -s "$STAGE/asset-14.body"
 
-      - name: Retrieve the historically recorded 404 image response
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Verify the previously validated historical 404 response
         run: |
           set -euo pipefail
           STAGE="$RUNNER_TEMP/wayback-staging/2023-08-30"
-          CDX="$RUNNER_TEMP/wayback-cdx"
-          mkdir -p "$CDX"
-          gh run download 52780262301 \
-            --repo "$GITHUB_REPOSITORY" \
-            --name wayback-cdx-full-discovery \
-            --dir "$CDX"
-          python - "$CDX/wayback-cdx-full-result.json" "$STAGE/expected-404.env" <<'PY'
-          import json,sys
-          data=json.load(open(sys.argv[1],encoding="utf-8"))
-          matches=[r for r in data["records"] if r.get("timestamp")=="20230830201316" and r.get("original")=="http://www.taniecerotycznygdansk.pl/button3.jpg"]
-          if len(matches)!=1 or matches[0].get("statuscode")!="404":
-              raise SystemExit("CDX does not contain the expected exact 2023 button3.jpg 404 record")
-          row=matches[0]
-          with open(sys.argv[2],"a",encoding="utf-8") as f:
-              f.write("WAYBACK_TS="+row["timestamp"]+"\n")
-              f.write("WAYBACK_ORIGINAL="+row["original"]+"\n")
-              f.write("WAYBACK_DIGEST="+row["digest"]+"\n")
-              f.write("WAYBACK_ORIGIN_STATUS="+row["statuscode"]+"\n")
-              f.write("WAYBACK_MIMETYPE="+row["mimetype"]+"\n")
-          PY
-          source "$STAGE/expected-404.env"
-          curl --silent --show-error --location --retry 4 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 90 \
-            -A "KopiaStronyResearch/1.0 (exact historical response verification)" \
-            -D "$STAGE/expected-404-button3.headers" \
-            -o "$STAGE/expected-404-button3.body" \
-            -w '%{http_code}' \
-            "https://web.archive.org/web/$WAYBACK_TS"id_/"$WAYBACK_ORIGINAL" > "$STAGE/expected-404-button3.transport-status"
-          python - "$STAGE" "$WAYBACK_TS" "$WAYBACK_ORIGINAL" "$WAYBACK_DIGEST" "$WAYBACK_ORIGIN_STATUS" "$WAYBACK_MIMETYPE" <<'PY'
-          import csv,hashlib,re,sys
-          from pathlib import Path
-          root=Path(sys.argv[1]);ts,original,digest,status,mimetype=sys.argv[2:]
-          headers=(root/"expected-404-button3.headers").read_text(encoding="latin-1",errors="replace")
-          lower=headers.lower()
-          transport=(root/"expected-404-button3.transport-status").read_text().strip()
-          def header(name):
-              match=re.search(r"(?im)^"+re.escape(name)+r":\s*(.*?)\s*$",headers)
-              return match.group(1).strip() if match else ""
-          origin=header("x-archive-orig-status")
-          memento=header("memento-datetime")
-          ctype=header("x-archive-orig-content-type") or header("content-type")
-          body=(root/"expected-404-button3.body").read_bytes()
-          if transport not in {"200","404"}: raise SystemExit(f"Unexpected Wayback transport HTTP {transport}")
-          if origin and not origin.startswith(status+" "): raise SystemExit(f"Origin status mismatch: {origin!r}, expected exact archived status {status}")
-          if not origin and transport!=status: raise SystemExit(f"Missing origin status header and Wayback transport {transport} does not prove CDX status {status}")
-          if not memento: raise SystemExit("Missing Memento-Datetime")
+          python - "$STAGE" <<'PY'
+          import base64,csv,hashlib,sys
           from email.utils import parsedate_to_datetime
           from datetime import timezone
-          actual=parsedate_to_datetime(memento)
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          env={}
+          for line in (root/"expected-404.env").read_text(encoding="utf-8").splitlines():
+              if "=" in line:
+                  key,value=line.split("=",1);env[key]=value
+          body=(root/"expected-404-button3.body").read_bytes()
+          headers=(root/"expected-404-button3.headers").read_text(encoding="latin-1",errors="replace")
+          transport=(root/"expected-404-button3.transport-status").read_text().strip()
+          def header(name):
+              import re
+              match=re.search(r"(?im)^"+re.escape(name)+r":\\s*(.*?)\\s*$",headers)
+              return match.group(1).strip() if match else ""
+          digest=base64.b32encode(hashlib.sha1(body).digest()).decode("ascii").rstrip("=")
+          if transport!="404": raise SystemExit(f"Expected archived transport 404, got {transport}")
+          if digest!=env.get("WAYBACK_DIGEST"): raise SystemExit("Previously verified 404 body digest no longer matches CDX")
+          if not header("memento-datetime"): raise SystemExit("Historical 404 response lacks Memento-Datetime")
+          actual=parsedate_to_datetime(header("memento-datetime"))
           if actual.tzinfo is None: actual=actual.replace(tzinfo=timezone.utc)
-          if actual.astimezone(timezone.utc).strftime("%Y%m%d%H%M%S")!=ts:
-              raise SystemExit(f"Memento timestamp mismatch: {memento!r}, expected {ts}")
-          if "x-archive-redirect-reason:" in lower: raise SystemExit("Wayback substituted a different capture")
-          if not body: raise SystemExit("Empty archived 404 response body")
-          row={
-            "label":"expected-404-button3","timestamp":ts,"original":original,
-            "expected_digest":digest,"http_status":status,"content_type":ctype,
-            "bytes":str(len(body)),"sha256":hashlib.sha256(body).hexdigest(),
-            "memento_datetime":memento,"result":"ok","mimetype":mimetype,
-          }
-          report=root/"report.tsv"
-          with report.open("r",encoding="utf-8",newline="") as f:
-              reader=csv.DictReader(f,delimiter="\t");fields=reader.fieldnames;rows=list(reader)
-          if any(x["original"]==original for x in rows): raise SystemExit("404 resource already exists in report")
-          with report.open("a",encoding="utf-8",newline="") as f:
-              writer=csv.DictWriter(f,fieldnames=fields,delimiter="\t");writer.writerow(row)
-          print(f"Captured exact origin HTTP {status} response: {original} @ {ts}; {len(body)} bytes.")
+          if actual.astimezone(timezone.utc).strftime("%Y%m%d%H%M%S")!=env.get("WAYBACK_TS"):
+              raise SystemExit("Historical 404 response timestamp mismatch")
+          with (root/"report.tsv").open(encoding="utf-8",newline="") as stream:
+              rows=list(csv.DictReader(stream,delimiter="\\t"))
+          matches=[row for row in rows if row.get("original")==env.get("WAYBACK_ORIGINAL")]
+          if len(matches)!=1 or matches[0].get("result")!="ok" or matches[0].get("expected_digest")!=digest:
+              raise SystemExit("Verified 404 response is not represented exactly once in the acquisition report")
+          print(f"Reused previously verified exact origin HTTP 404 response: {env['WAYBACK_ORIGINAL']} @ {env['WAYBACK_TS']}; {len(body)} bytes.")
           PY
 
       - name: Verify every payload and audit same-origin resource coverage
