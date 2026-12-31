@@ -96,7 +96,7 @@ jobs:
           mkdir -p "$SOURCE" "$STAGE"
           gh run download 52840726566 \
             --repo "$GITHUB_REPOSITORY" \
-            --name wayback-staging-validation \
+            --name wayback-historical-staging-candidates \
             --dir "$SOURCE"
           test -d "$SOURCE/2023-08-30"
           cp -a "$SOURCE/2023-08-30/." "$STAGE/"
