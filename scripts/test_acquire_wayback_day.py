@@ -147,12 +147,12 @@ class AcquireWaybackDayTests(unittest.TestCase):
             return Response()
         with tempfile.TemporaryDirectory() as d, patch("urllib.request.urlopen",side_effect=fake_open):
             result=MOD.acquire_one(row,Path(d),delay=0,timeout=5,retries=0)
+            self.assertEqual((Path(d)/"fallback.body").read_bytes(),body)
         self.assertEqual(len(calls),2)
         self.assertTrue(calls[0].startswith("https://web.archive.org/"))
         self.assertTrue(calls[1].startswith("http://web.archive.org/"))
         self.assertEqual(result["result"],"ok")
         self.assertIsNone(result["retrievalError"])
-        self.assertEqual((Path(d)/"fallback.body").read_bytes(),body)
 
     def test_does_not_fallback_after_successful_but_wrong_payload(self):
         from email.message import Message
