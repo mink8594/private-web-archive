@@ -36,7 +36,9 @@ replay-web-page{display:block;flex:1 1 auto;width:100%;height:auto;min-height:0}
 (async()=>{
  const params=new URLSearchParams(location.search),site='https://taniecerotycznygdansk.pl/',fallback=params.get('url')||site+'grafik.htm';
  const left=document.getElementById('left'),right=document.getElementById('right'),url=document.getElementById('url'),status=document.getElementById('status'),main=document.getElementById('compareMain'),reveal=document.getElementById('revealControl'),revealLabel=document.getElementById('revealLabel');
- const safeArchivedUrl=value=>{try{const u=new URL(value||fallback);if(u.protocol!=='https:'||u.origin!==new URL(site).origin||u.username||u.password)throw new Error('Adres musi należeć do archiwizowanej witryny.');return u.href;}catch(e){throw new Error('Nieprawidłowy adres podstrony. Wpisz adres z domeny taniecerotycznygdansk.pl.');}};
+ const allowedHosts=new Set(['taniecerotycznygdansk.pl','www.taniecerotycznygdansk.pl']);
+ const isAllowedArchivedUrl=value=>{try{const u=new URL(value);return ['http:','https:'].includes(u.protocol)&&allowedHosts.has(u.hostname.toLowerCase())&&!u.username&&!u.password&&!u.port;}catch(e){return false;}};
+ const safeArchivedUrl=value=>{const candidate=value||fallback;if(!isAllowedArchivedUrl(candidate))throw new Error('Nieprawidłowy adres podstrony. Wpisz adres z domeny taniecerotycznygdansk.pl.');return new URL(candidate).href;};
  url.value=fallback;let items=[],catalog=[];
  const time=s=>{if(!s)return 'godzina nieustalona';const d=new Date(s);return new Intl.DateTimeFormat('pl-PL',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Warsaw'}).format(d);};
  function fill(select,selected){select.replaceChildren();items.forEach(x=>{const o=document.createElement('option');o.value=x.name;o.textContent=x.date+' '+time(x.capturedAt)+' · '+(x.pageCount??x.auditCapturedCount??'—')+' stron';select.append(o);});if(selected&&items.some(x=>x.name===selected))select.value=selected;}
@@ -106,7 +108,7 @@ replay-web-page{display:block;flex:1 1 auto;width:100%;height:auto;min-height:0}
   let rememberedLeft='',rememberedRight='',rememberedUrl='';try{rememberedLeft=localStorage.getItem('archive-compare-left')||'';rememberedRight=localStorage.getItem('archive-compare-right')||'';rememberedUrl=localStorage.getItem('archive-compare-url')||'';}catch(e){}
   if(!l&&rememberedLeft&&items.some(x=>x.name===rememberedLeft))left.value=rememberedLeft;
   if(!r&&rememberedRight&&items.some(x=>x.name===rememberedRight))right.value=rememberedRight;
-  if(!params.get('url')&&rememberedUrl.startsWith(site))url.value=rememberedUrl;
+  if(!params.get('url')&&isAllowedArchivedUrl(rememberedUrl))url.value=rememberedUrl;
   update();
   const remember=()=>{try{localStorage.setItem('archive-compare-left',left.value);localStorage.setItem('archive-compare-right',right.value);localStorage.setItem('archive-compare-url',url.value);}catch(e){}};
   left.addEventListener('change',remember);right.addEventListener('change',remember);
