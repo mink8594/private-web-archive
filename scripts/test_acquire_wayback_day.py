@@ -268,7 +268,7 @@ class AcquireWaybackDayTests(unittest.TestCase):
             )
         self.assertEqual(result["result"],"ok")
         self.assertEqual(result["recoveryAttempts"],1)
-        acquire.assert_called_once()
+        self.assertEqual(acquire.call_count,2)
         sleep.assert_called_once_with(10)
 
     def test_retries_wayback_rate_limit(self):
