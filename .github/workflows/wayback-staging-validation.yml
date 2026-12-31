@@ -123,7 +123,7 @@ jobs:
           transport=(root/"expected-404-button3.transport-status").read_text().strip()
           def header(name):
               import re
-              match=re.search(r"(?im)^"+re.escape(name)+r":\\s*(.*?)\\s*$",headers)
+              match=re.search(r"(?im)^"+re.escape(name)+r":\s*(.*?)\\s*$",headers)
               return match.group(1).strip() if match else ""
           digest=base64.b32encode(hashlib.sha1(body).digest()).decode("ascii").rstrip("=")
           if transport!="404": raise SystemExit(f"Expected archived transport 404, got {transport}")
@@ -134,7 +134,7 @@ jobs:
           if actual.astimezone(timezone.utc).strftime("%Y%m%d%H%M%S")!=env.get("WAYBACK_TS"):
               raise SystemExit("Historical 404 response timestamp mismatch")
           with (root/"report.tsv").open(encoding="utf-8",newline="") as stream:
-              rows=list(csv.DictReader(stream,delimiter="\\t"))
+              rows=list(csv.DictReader(stream,delimiter="\t"))
           matches=[row for row in rows if row.get("original")==env.get("WAYBACK_ORIGINAL")]
           if len(matches)!=1 or matches[0].get("result")!="ok" or matches[0].get("expected_digest")!=digest:
               raise SystemExit("Verified 404 response is not represented exactly once in the acquisition report")
