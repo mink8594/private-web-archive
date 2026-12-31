@@ -166,13 +166,12 @@ def run(cdx_path:Path,day:str,output_dir:Path,max_delta_days:int=90,delay:float=
         if not batch:
             break
 
-        # Fetch a small bounded batch concurrently, but persist each completed
-        # response immediately. A slow Wayback URL must not erase progress from
-        # faster requests if the workflow is cancelled or reaches its timeout.
-        # Wayback's replay front door rejects bursts with connection-refused
-        # responses. Keep acquisition strictly sequential; bounded concurrency
-        # was counterproductive and made otherwise valid CDX captures flaky.
-        workers=1
+        # Fetch a small, staggered batch concurrently and persist each completed
+        # response immediately. One worker made large historical days exceed the
+        # GitHub Actions step timeout even when most captures were healthy.
+        # Keep concurrency deliberately low and stagger request starts to avoid
+        # burst traffic against Wayback while still overlapping slow responses.
+        workers=3
         with ThreadPoolExecutor(max_workers=workers) as pool:
             futures={
                 pool.submit(
