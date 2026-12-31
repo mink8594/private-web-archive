@@ -314,9 +314,9 @@ jobs:
             --day 20240304 \
             --output-dir "$STAGE" \
             --max-delta-days 3650 \
-            --delay 0.25 \
-            --timeout 20 \
-            --retries 0 \
+            --delay 0.75 \
+            --timeout 30 \
+            --retries 2 \
             --max-resources 250 \
             --github-output "$GITHUB_OUTPUT"
           python - "$STAGE/acquisition-summary.json" <<'PY'
@@ -410,9 +410,9 @@ jobs:
             --day 20260114 \
             --output-dir "$STAGE" \
             --max-delta-days 3650 \
-            --delay 0.5 \
-            --timeout 20 \
-            --retries 0 \
+            --delay 0.75 \
+            --timeout 30 \
+            --retries 2 \
             --max-resources 100 \
             --github-output "$GITHUB_OUTPUT"
           python - "$STAGE/acquisition-summary.json" <<'PY'
