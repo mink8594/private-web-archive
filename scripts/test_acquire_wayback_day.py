@@ -121,6 +121,60 @@ class AcquireWaybackDayTests(unittest.TestCase):
                 result=MOD.acquire_one(row,root,delay=0,timeout=5,retries=0)
             self.assertEqual(result["result"],"rejected")
 
+    def test_falls_back_to_http_wayback_endpoint_after_https_transport_timeout(self):
+        from email.message import Message
+        body=b"exact archived image bytes"
+        digest=base64.b32encode(hashlib.sha1(body).digest()).decode("ascii").rstrip("=")
+        class Response:
+            status=200
+            reason="OK"
+            headers=Message()
+            def __init__(self):
+                self.headers["Memento-Datetime"]="Mon, 04 Mar 2024 12:00:00 GMT"
+                self.headers["X-Archive-Orig-Status"]="200 OK"
+                self.headers["X-Archive-Orig-Content-Type"]="image/gif"
+            def read(self): return body
+            def __enter__(self): return self
+            def __exit__(self,*args): return False
+        row={"label":"fallback","timestamp":"20240304120000",
+             "original":"https://taniecerotycznygdansk.pl/logo.gif",
+             "expected_digest":digest,"http_status":"200","mimetype":"image/gif"}
+        calls=[]
+        def fake_open(request,timeout):
+            calls.append(request.full_url)
+            if len(calls)==1:
+                raise urllib.error.URLError("timed out")
+            return Response()
+        with tempfile.TemporaryDirectory() as d, patch("urllib.request.urlopen",side_effect=fake_open):
+            result=MOD.acquire_one(row,Path(d),delay=0,timeout=5,retries=0)
+        self.assertEqual(len(calls),2)
+        self.assertTrue(calls[0].startswith("https://web.archive.org/"))
+        self.assertTrue(calls[1].startswith("http://web.archive.org/"))
+        self.assertEqual(result["result"],"ok")
+        self.assertIsNone(result["retrievalError"])
+        self.assertEqual((Path(d)/"fallback.body").read_bytes(),body)
+
+    def test_does_not_fallback_after_successful_but_wrong_payload(self):
+        from email.message import Message
+        class Response:
+            status=200
+            reason="OK"
+            headers=Message()
+            def __init__(self):
+                self.headers["Memento-Datetime"]="Mon, 04 Mar 2024 12:00:00 GMT"
+                self.headers["X-Archive-Orig-Status"]="200 OK"
+                self.headers["X-Archive-Orig-Content-Type"]="text/html"
+            def read(self): return b"not the CDX payload"
+            def __enter__(self): return self
+            def __exit__(self,*args): return False
+        row={"label":"mismatch","timestamp":"20240304120000",
+             "original":"https://taniecerotycznygdansk.pl/logo.gif",
+             "expected_digest":"A"*32,"http_status":"200","mimetype":"image/gif"}
+        with tempfile.TemporaryDirectory() as d, patch("urllib.request.urlopen",return_value=Response()) as open_url:
+            result=MOD.acquire_one(row,Path(d),delay=0,timeout=5,retries=0)
+        self.assertEqual(result["result"],"rejected")
+        self.assertEqual(open_url.call_count,1)
+
     def test_builds_http_header_dump_and_exact_capture_url(self):
         class Headers(dict):
             pass
