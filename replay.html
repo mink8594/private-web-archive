@@ -73,7 +73,9 @@ button{cursor:pointer}
 (async()=>{
  const params=new URLSearchParams(location.search),initial=params.get('file'),api='./archives/index.json',catalogUrl='./archives/catalog.json',site='https://taniecerotycznygdansk.pl/';
  const host=document.getElementById('viewerHost'),panel=document.getElementById('detailPanel'),viewerStatus=document.getElementById('viewerStatusText'),viewerFallback=document.getElementById('viewerFallback'),viewerRetry=document.getElementById('viewerRetry');
- const safeArchivedUrl=value=>{try{const u=new URL(value||site+'grafik.htm');if(u.protocol!=='https:'||u.origin!==new URL(site).origin||u.username||u.password)return site+'grafik.htm';return u.href;}catch(e){return site+'grafik.htm';}};
+ const allowedHosts=new Set(['taniecerotycznygdansk.pl','www.taniecerotycznygdansk.pl']);
+ const isAllowedArchivedUrl=value=>{try{const u=new URL(value);return ['http:','https:'].includes(u.protocol)&&allowedHosts.has(u.hostname.toLowerCase())&&!u.username&&!u.password&&!u.port;}catch(e){return false;}};
+ const safeArchivedUrl=value=>{const candidate=value||site+'grafik.htm';return isAllowedArchivedUrl(candidate)?new URL(candidate).href:site+'grafik.htm';};
  let items=[],catalog=[],current=0,currentUrl=safeArchivedUrl(params.get('url')),viewer=null,catalogAvailable=true;
  function setViewerStatus(message,warning=false,showFallback=false){viewerStatus.textContent=message;document.getElementById('viewerStatus').classList.toggle('warning',warning);viewerFallback.hidden=!showFallback;}
  const fmtDate=d=>new Intl.DateTimeFormat('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));
@@ -115,7 +117,7 @@ button{cursor:pointer}
   sameDay.forEach((x)=>{const o=document.createElement('option');o.value=x.name;const m=meta(x.name);o.textContent=fmtTime(m.capturedAt)+' · '+(m.pageCount||'—')+' podstr.';sel.append(o);});
   if(active)sel.value=active.name;
  }
- function currentPages(){const active=meta(items[current]?.name);return [...new Set((active.pages||[]).filter(u=>typeof u==='string'&&u.startsWith(site)))].sort((a,b)=>a.localeCompare(b));}
+ function currentPages(){const active=meta(items[current]?.name);return [...new Set((active.pages||[]).filter(isAllowedArchivedUrl))].sort((a,b)=>a.localeCompare(b));}
  function renderPageSelect(){
   const sel=document.getElementById('pageSelect');sel.replaceChildren();
   const pages=currentPages();
