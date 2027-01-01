@@ -23,7 +23,7 @@ class DiagnoseWaybackCaptureAccessTests(unittest.TestCase):
                 "original":"https://taniecerotycznygdansk.pl/a.jpg",
                 "capture_original":"http://www.taniecerotycznygdansk.pl/a.JPG",
                 "expected_digest":digest},timeout=1)
-        self.assertEqual(len(result["attempts"]),9)
+        self.assertEqual(len(result["attempts"]),12)
         self.assertTrue(all(x["digestMatchesCdx"] for x in result["attempts"]))
 
     def test_never_marks_wayback_error_page_as_matching_payload(self):
@@ -34,7 +34,7 @@ class DiagnoseWaybackCaptureAccessTests(unittest.TestCase):
             result=MOD.probe({"label":"r2","timestamp":"20240304120000",
                 "original":"https://taniecerotycznygdansk.pl/a.jpg",
                 "expected_digest":"A"*32},timeout=1)
-        self.assertEqual(len(result["attempts"]),9)
+        self.assertEqual(len(result["attempts"]),12)
         self.assertFalse(any(x.get("digestMatchesCdx") for x in result["attempts"]))
 
 if __name__=="__main__": unittest.main(verbosity=2)
