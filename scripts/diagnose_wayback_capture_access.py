@@ -7,7 +7,7 @@ from __future__ import annotations
 import argparse, base64, csv, hashlib, json, urllib.error, urllib.request
 from pathlib import Path
 
-HOSTS = ("https://web.archive.org", "http://web.archive.org", "https://wayback.archive.org")
+HOSTS = ("https://web.archive.org", "http://web.archive.org", "https://wayback.archive.org", "http://wayback.archive.org")
 MODIFIERS = ("id_", "", "if_")
 
 def probe(row, timeout=15):
