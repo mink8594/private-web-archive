@@ -202,9 +202,9 @@ def main():
                 save(s); git_commit([str(STATE)],"Agent: record scheduled archive no-op")
                 print("Weekly workflow was a no-op (capture and publish were skipped); existing files are not counted as a new successful archive.")
                 return
-            if attempt_status!="published":
-                raise RuntimeError("Workflow reported success but capture and publication steps did not both succeed")
             try:
+                if attempt_status!="published":
+                    raise RuntimeError("Workflow reported success but capture and publication steps did not both succeed")
                 verify_published()
             except Exception as exc:
                 s["failure_streak"]=int(s.get("failure_streak",0))+1
