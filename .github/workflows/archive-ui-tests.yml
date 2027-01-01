@@ -16,6 +16,8 @@ on:
       - "scripts/test_archive_frontend_syntax.py"
       - "README.md"
       - "scripts/test_archive_ui.py"
+      - "scripts/archive_agent.py"
+      - "scripts/test_archive_agent.py"
       - ".github/workflows/archive-ui-tests.yml"
   workflow_dispatch:
 
@@ -42,3 +44,4 @@ jobs:
           python3 scripts/test_archive_catalog.py
           python3 scripts/test_wacz_quality.py
           python3 scripts/test_archive_frontend_syntax.py
+          python3 scripts/test_archive_agent.py
