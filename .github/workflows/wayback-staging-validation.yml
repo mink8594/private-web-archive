@@ -27,6 +27,8 @@ on:
       - scripts/test_select_wayback_resources.py
       - scripts/acquire_wayback_day.py
       - scripts/test_acquire_wayback_day.py
+      - scripts/diagnose_wayback_capture_access.py
+      - scripts/test_diagnose_wayback_capture_access.py
   workflow_dispatch:
 
 permissions:
