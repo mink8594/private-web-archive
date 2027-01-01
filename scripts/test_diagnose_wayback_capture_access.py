@@ -23,7 +23,7 @@ class DiagnoseWaybackCaptureAccessTests(unittest.TestCase):
                 "original":"https://taniecerotycznygdansk.pl/a.jpg",
                 "capture_original":"http://www.taniecerotycznygdansk.pl/a.JPG",
                 "expected_digest":digest},timeout=1)
-        self.assertEqual(len(result["attempts"]),9)
+        self.assertEqual(len(result["attempts"]),12)
         self.assertTrue(all(x["digestMatchesCdx"] for x in result["attempts"]))
 
     def test_never_marks_wayback_error_page_as_matching_payload(self):
