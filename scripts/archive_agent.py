@@ -198,7 +198,7 @@ def main():
                 return
             if attempt_status=="not-attempted":
                 s.update({"status":"no-archive-attempt","last_noop_run":RUN_ID,
-                          "last_noop_at":NOW.isoformat(),"next_retry_at":None})
+                          "last_noop_at":NOW.isoformat()})
                 save(s); git_commit([str(STATE)],"Agent: record scheduled archive no-op")
                 print("Weekly workflow was a no-op (capture and publish were skipped); existing files are not counted as a new successful archive.")
                 return
