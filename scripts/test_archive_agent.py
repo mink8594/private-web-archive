@@ -121,16 +121,6 @@ def test_missing_indexed_archive_fails():
             os.chdir(previous)
 
 
-if __name__ == "__main__":
-    test_standalone_manifest_can_coexist_with_older_indexed_archives()
-    print("PASS: standalone manifest may contain only the current archive")
-    test_missing_indexed_archive_fails()
-    print("PASS: missing indexed WACZ fails verification")
-    test_publication_verification_retry_schedule_is_bounded_and_exponential()
-    print("PASS: publication verification retries are limited to 1h/2h/4h/8h")
-    test_rejects_multiwacz_crawl_id_that_differs_from_index_metadata()
-    print("PASS: MultiWACZ crawl ID must match archive index metadata")
-
 def test_archive_attempt_status_rejects_noop_as_publication():
     jobs=[{"steps":[
         {"name":"Check website and create WACZ","conclusion":"skipped"},
@@ -154,3 +144,20 @@ def test_archive_attempt_status_requires_both_step_evidences():
         assert "missing capture or publication" in str(exc)
     else:
         raise AssertionError("Missing step evidence must fail closed")
+
+if __name__ == "__main__":
+    test_standalone_manifest_can_coexist_with_older_indexed_archives()
+    print("PASS: standalone manifest may contain only the current archive")
+    test_missing_indexed_archive_fails()
+    print("PASS: missing indexed WACZ fails verification")
+    test_publication_verification_retry_schedule_is_bounded_and_exponential()
+    print("PASS: publication verification retries are limited to 1h/2h/4h/8h")
+    test_rejects_multiwacz_crawl_id_that_differs_from_index_metadata()
+    print("PASS: MultiWACZ crawl ID must match archive index metadata")
+
+    test_archive_attempt_status_rejects_noop_as_publication()
+    print("PASS: no-op archive run is not counted as a publication")
+    test_archive_attempt_status_requires_capture_and_publish_success()
+    print("PASS: both capture and publish steps must succeed")
+    test_archive_attempt_status_requires_both_step_evidences()
+    print("PASS: missing workflow step evidence fails closed")
