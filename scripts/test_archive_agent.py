@@ -130,3 +130,27 @@ if __name__ == "__main__":
     print("PASS: publication verification retries are limited to 1h/2h/4h/8h")
     test_rejects_multiwacz_crawl_id_that_differs_from_index_metadata()
     print("PASS: MultiWACZ crawl ID must match archive index metadata")
+
+def test_archive_attempt_status_rejects_noop_as_publication():
+    jobs=[{"steps":[
+        {"name":"Check website and create WACZ","conclusion":"skipped"},
+        {"name":"Publish WACZ and archive manifest","conclusion":"skipped"},
+    ]}]
+    assert agent.archive_attempt_status(jobs)=="not-attempted"
+
+def test_archive_attempt_status_requires_capture_and_publish_success():
+    jobs=[{"steps":[
+        {"name":"Check website and create WACZ","conclusion":"success"},
+        {"name":"Publish WACZ and archive manifest","conclusion":"success"},
+    ]}]
+    assert agent.archive_attempt_status(jobs)=="published"
+    jobs[0]["steps"][1]["conclusion"]="skipped"
+    assert agent.archive_attempt_status(jobs)=="incomplete"
+
+def test_archive_attempt_status_requires_both_step_evidences():
+    try:
+        agent.archive_attempt_status([{"steps":[]}])
+    except RuntimeError as exc:
+        assert "missing capture or publication" in str(exc)
+    else:
+        raise AssertionError("Missing step evidence must fail closed")
