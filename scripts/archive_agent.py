@@ -67,6 +67,39 @@ def log_text():
     p=subprocess.run(["gh","run","view",RUN_ID,"--repo",REPO,"--log-failed"],text=True,capture_output=True)
     return p.stdout + "\n" + p.stderr
 
+def fetch_run_jobs():
+    """Read workflow step outcomes so a skipped/no-op run cannot be called a publication."""
+    endpoint=f"repos/{REPO}/actions/runs/{RUN_ID}/jobs?per_page=100"
+    p=subprocess.run(["gh","api",endpoint],text=True,capture_output=True,check=True)
+    payload=json.loads(p.stdout)
+    jobs=payload.get("jobs",[])
+    if not isinstance(jobs,list) or not jobs:
+        raise RuntimeError("Workflow run has no readable jobs; publication cannot be verified")
+    return jobs
+
+def archive_attempt_status(jobs):
+    """Classify capture+publish steps; only two successful steps count as a run."""
+    wanted={
+        "Check website and create WACZ":None,
+        "Publish WACZ and archive manifest":None,
+    }
+    for job in jobs:
+        for step in job.get("steps",[]):
+            name=step.get("name")
+            if name in wanted:
+                outcome=step.get("conclusion") or step.get("status")
+                if wanted[name] is not None and wanted[name] != outcome:
+                    raise RuntimeError(f"Duplicate workflow step with conflicting outcome: {name}")
+                wanted[name]=outcome
+    if any(value is None for value in wanted.values()):
+        raise RuntimeError("Workflow run is missing capture or publication step evidence")
+    values=list(wanted.values())
+    if values==["skipped","skipped"]:
+        return "not-attempted"
+    if values==["success","success"]:
+        return "published"
+    return "incomplete"
+
 def deterministic_repair(log):
     text=WORKFLOW.read_text()
     changed=False
@@ -152,6 +185,26 @@ def main():
         s["last_processed_run"]=RUN_ID
         if CONCLUSION=="success":
             try:
+                attempt_status=archive_attempt_status(fetch_run_jobs())
+            except Exception as exc:
+                s["failure_streak"]=int(s.get("failure_streak",0))+1
+                delay_hours=schedule_verification_retry(s)
+                s.update({"last_failure_run":RUN_ID,"last_error_excerpt":str(exc)})
+                save(s); git_commit([str(STATE)],"Agent: schedule retry after missing archive run evidence")
+                if delay_hours is None:
+                    print(f"Archive run evidence unavailable: {exc}; retry budget exhausted")
+                else:
+                    print(f"Archive run evidence unavailable: {exc}; retry in {delay_hours} hour(s)")
+                return
+            if attempt_status=="not-attempted":
+                s.update({"status":"no-archive-attempt","last_noop_run":RUN_ID,
+                          "last_noop_at":NOW.isoformat()})
+                save(s); git_commit([str(STATE)],"Agent: record scheduled archive no-op")
+                print("Weekly workflow was a no-op (capture and publish were skipped); existing files are not counted as a new successful archive.")
+                return
+            try:
+                if attempt_status!="published":
+                    raise RuntimeError("Workflow reported success but capture and publication steps did not both succeed")
                 verify_published()
             except Exception as exc:
                 s["failure_streak"]=int(s.get("failure_streak",0))+1
