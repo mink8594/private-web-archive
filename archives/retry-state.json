@@ -1,10 +1,10 @@
 {
   "last_scheduled_date": "2027-01-02",
-  "retry_after": "2027-01-02T03:45:24.575314+00:00",
-  "retry_count": 1,
+  "retry_after": "2027-01-02T11:41:20.561290+00:00",
+  "retry_count": 2,
   "last_success_date": "2026-12-30",
   "last_full_backup_quarter": "2026-Q4",
-  "last_failed_run_id": "53237461938",
-  "last_error_at": "2027-01-02T02:45:24.575314+00:00",
-  "last_failed_run_number": "61"
+  "last_failed_run_id": "53279627120",
+  "last_error_at": "2027-01-02T09:41:20.561290+00:00",
+  "last_failed_run_number": "62"
 }
